@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.performScrollTo
@@ -101,6 +102,14 @@ class LargeTextTest {
             db.trainingRecordDao().insertRecord(TrainingRecord(exerciseId = id, valueRight = 9, setNumber = 1, date = MainScreenFixture.TODAY.toString(), time = "08:00"))
         }
         show("Climb", "Skill tree", label = "Climb, trained", scrollTo = "Wall push-up")
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-mdpi")
+    fun `climb with a trained chain on a very small phone`() {
+        `climb with a trained chain`()
+        // Beside the step number the chain's name was once squeezed to one letter a line.
+        val name = compose.onNodeWithText("Push-up", useUnmergedTree = true).fetchSemanticsNode().size
+        assertTrue("$name", name.width > name.height)
     }
 
     @Test fun progress() = show("Progress", "Progress")

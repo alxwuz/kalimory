@@ -481,6 +481,7 @@
     <string name="delete_exercise_confirm_title">Удалить «%s»?</string>
     <string name="delete_exercise_record_count">Будет удалено записей: %d</string>
     <string name="delete_exercise_kept_sets">Подходов останется в прогрессе: %d</string>
+    <string name="delete_exercise_rank">XP и ранг могут снизиться.</string>
     <string name="delete_exercise_in_use">Это упражнение используется:</string>
     <string name="delete_exercise_used_in_programs">• Программы: %s</string>
     <string name="delete_exercise_used_in_intervals">• Интервалы: %s</string>

@@ -501,6 +501,7 @@
     <string name="delete_exercise_confirm_title">حذف «%s»؟</string>
     <string name="delete_exercise_record_count">السجلات التي ستُحذف: %d</string>
     <string name="delete_exercise_kept_sets">المجموعات التي تبقى في التقدم: %d</string>
+    <string name="delete_exercise_rank">قد تنخفض XP والرتبة.</string>
     <string name="delete_exercise_in_use">هذا التمرين مستخدم في:</string>
     <string name="delete_exercise_used_in_programs">• البرامج: %s</string>
     <string name="delete_exercise_used_in_intervals">• الفترات: %s</string>

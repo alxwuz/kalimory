@@ -85,16 +85,19 @@ private fun ChainCard(progress: ChainProgress, onStart: (() -> Unit)? = null, on
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
+        // Large text leaves no room for the chain's name beside the step number, so it gets a line of its own.
+        val large = isLargeFontScale()
         Column(Modifier.fillMaxWidth().padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            // The chain's name is only news when it is not the exercise's own, as "Push-up" under "Push-up" was.
+            val chainName = stringResource(progress.chain.name)
+            val chainLabel: @Composable () -> Unit = {
+                if (chainName != progress.exercise.name) {
+                    Text(chainName, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 StepPicture(progress.step)
-                Box(Modifier.weight(1f)) {
-                    // The chain's name is only news when it is not the exercise's own, as "Push-up" under "Push-up" was.
-                    val chainName = stringResource(progress.chain.name)
-                    if (chainName != progress.exercise.name) {
-                        Text(chainName, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+                Box(Modifier.weight(1f)) { if (!large) chainLabel() }
                 Text(
                     stringResource(R.string.progressions_step_of, steps.indexOf(progress.step) + 1, steps.size),
                     style = MaterialTheme.typography.labelLarge,
@@ -102,6 +105,7 @@ private fun ChainCard(progress: ChainProgress, onStart: (() -> Unit)? = null, on
                 )
                 Icon(AppIcons.Forward, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            if (large) chainLabel()
             Text(progress.exercise.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             // The chain itself: a rung per step, spruce for the steps behind you, brass for the one you are on
             // (or, once its standard is met, the next one to try). Every rung can be started; none is a gate.
@@ -135,7 +139,7 @@ private fun ChainCard(progress: ChainProgress, onStart: (() -> Unit)? = null, on
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (isLargeFontScale()) Column { facts(Modifier) } else Row { facts(Modifier.weight(1f)) }
+            if (large) Column { facts(Modifier) } else Row { facts(Modifier.weight(1f)) }
             if (progress.mastered && progress.next != null) {
                 KalReadyChip(stringResource(R.string.progressions_ready))
                 if (onStart != null) KalButton(stringResource(R.string.today_start), onStart, Modifier.fillMaxWidth(), icon = AppIcons.Play)

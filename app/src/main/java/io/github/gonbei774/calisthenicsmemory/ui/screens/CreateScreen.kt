@@ -363,6 +363,7 @@ internal fun ExerciseDeleteDialog(viewModel: TrainingViewModel, exercise: Exerci
                 if (deleteImpact != null) {
                     Spacer(Modifier.height(12.dp))
                     if (deleteImpact.keptSets > 0) Text(stringResource(R.string.delete_exercise_kept_sets, deleteImpact.keptSets))
+                    if (deleteImpact.keptSets + deleteImpact.recordCount > 0) Text(stringResource(R.string.delete_exercise_rank))
                     if (deleteImpact.recordCount > 0 || deleteImpact.keptSets == 0) {
                         Text(stringResource(R.string.delete_exercise_record_count, deleteImpact.recordCount))
                     }

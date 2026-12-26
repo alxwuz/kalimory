@@ -645,6 +645,7 @@
     <string name="delete_exercise_confirm_title">\"%s\" löschen?</string>
     <string name="delete_exercise_record_count">Einträge löschen: %d</string>
     <string name="delete_exercise_kept_sets">Sätze, die im Fortschritt bleiben: %d</string>
+    <string name="delete_exercise_rank">Deine XP und dein Rang können sinken.</string>
     <string name="status_complete">Abgeschlossen</string>
     <string name="import_anomalies_notice">Einträge, die nicht dem Format der App entsprechen: %1$d. Sie werden unverändert importiert.</string>
     <string name="db_unavailable_title">Deine Trainingsdaten konnten nicht geöffnet werden</string>

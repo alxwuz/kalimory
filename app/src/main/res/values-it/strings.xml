@@ -896,6 +896,7 @@
     <string name="delete_exercise_in_use">Questo esercizio è in uso:</string>
     <string name="delete_exercise_record_count">Registrazioni da eliminare: %d</string>
     <string name="delete_exercise_kept_sets">Serie che restano in Progressi: %d</string>
+    <string name="delete_exercise_rank">I tuoi XP e il tuo grado possono scendere.</string>
     <string name="delete_exercise_removed_note">Verrà rimosso anche da questi.</string>
     <string name="delete_exercise_used_in_intervals">• Intervalli: %s</string>
     <string name="delete_exercise_used_in_programs">• Programmi: %s</string>

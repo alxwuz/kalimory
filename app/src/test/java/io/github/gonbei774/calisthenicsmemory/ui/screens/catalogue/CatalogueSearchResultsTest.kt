@@ -1,5 +1,6 @@
 package io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue
 
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -78,7 +79,7 @@ class CatalogueSearchResultsTest {
         compose.setContent {
             CalisthenicsMemoryTheme {
                 results = CatalogueSearch.search(searchEntries(), "diamond")
-                CatalogueSearchResults(results, linked = setOf("push.diamond")) { opened = it.step.id }
+                LazyColumn { catalogueSearchResults(results, linked = setOf("push.diamond")) { opened = it.step.id } }
             }
         }
         val diamond = results.first { it.step.id == "push.diamond" }
@@ -89,7 +90,7 @@ class CatalogueSearchResultsTest {
     }
 
     @Test fun `no match says so`() {
-        compose.setContent { CalisthenicsMemoryTheme { CatalogueSearchResults(emptyList(), emptySet()) {} } }
+        compose.setContent { CalisthenicsMemoryTheme { LazyColumn { catalogueSearchResults(emptyList(), emptySet()) {} } } }
         compose.onNodeWithText("No results found").assertExists()
     }
 
@@ -98,7 +99,10 @@ class CatalogueSearchResultsTest {
         RuntimeEnvironment.setFontScale(2f)
         try {
             compose.setContent {
-                CalisthenicsMemoryTheme { CatalogueSearchResults(CatalogueSearch.search(searchEntries(), "push").take(3), setOf("push.wall")) {} }
+                CalisthenicsMemoryTheme {
+                    val results = CatalogueSearch.search(searchEntries(), "push").take(3)
+                    LazyColumn { catalogueSearchResults(results, setOf("push.wall")) {} }
+                }
             }
             compose.waitForIdle()
             val text = textFitProblems(compose)

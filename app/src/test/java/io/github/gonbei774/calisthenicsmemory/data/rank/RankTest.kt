@@ -5,6 +5,7 @@ import io.github.gonbei774.calisthenicsmemory.data.IntervalRecord
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.CatalogueStep
 import io.github.gonbei774.calisthenicsmemory.data.review.MovementFamily
+import io.github.gonbei774.calisthenicsmemory.data.v2.DeletedExercise
 import io.github.gonbei774.calisthenicsmemory.data.v2.ExerciseKind
 import io.github.gonbei774.calisthenicsmemory.data.v2.HistorySet
 import io.github.gonbei774.calisthenicsmemory.data.v2.HistorySource
@@ -69,6 +70,14 @@ class RankTest {
         val history = sets(wall, 5, wall.working.value)
         val deleted = history.map { it.copy(exerciseId = -5) }
         assertTrue(Standing.of(emptyList(), deleted, emptyList()).xp in 1..standing(listOf(wall), history).xp)
+    }
+
+    @Test fun `adding a deleted step again brings its rank and XP back`() {
+        listOf("push.wall", "core.plank").map(::step).forEach { step ->
+            val deleted = met(step).map { it.copy(exerciseId = DeletedExercise.idOf(step.id, step.kind)) }
+            assertEquals(Rank.UNRANKED, Standing.of(emptyList(), deleted, emptyList()).ranks.overall.rank)
+            assertEquals(standing(listOf(step), met(step)), standing(listOf(step), deleted))
+        }
     }
 
     @Test fun `intervals earn XP up to a daily cap`() {

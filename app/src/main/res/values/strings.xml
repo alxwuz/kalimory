@@ -227,6 +227,7 @@
     <string name="delete_exercise_confirm_title">Delete \"%s\"?</string>
     <string name="delete_exercise_record_count">Records to be deleted: %d</string>
     <string name="delete_exercise_kept_sets">Sets that stay in Progress: %d</string>
+    <string name="delete_exercise_rank">Your XP and rank can drop.</string>
     <string name="delete_exercise_in_use">This exercise is in use:</string>
     <string name="delete_exercise_used_in_programs">• Programs: %s</string>
     <string name="delete_exercise_used_in_intervals">• Intervals: %s</string>

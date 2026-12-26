@@ -605,6 +605,7 @@
     <string name="stat_previous_label">Попереднє</string>
     <string name="delete_exercise_record_count">Буде видалено записів: %d</string>
     <string name="delete_exercise_kept_sets">Підходів залишиться в прогресі: %d</string>
+    <string name="delete_exercise_rank">XP і ранг можуть знизитися.</string>
     <string name="delete_exercise_removed_note">звідки її також буде видалено.</string>
     <string name="add_exercise_to_group">Додати нову вправу до групи</string>
     <string name="legend_weight">Вага</string>

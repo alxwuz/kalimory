@@ -650,6 +650,7 @@
     <string name="delete_exercise_confirm_title">¿Borrar \"%s\"?</string>
     <string name="delete_exercise_record_count">Registros que se van a eliminar: %d</string>
     <string name="delete_exercise_kept_sets">Series que se quedan en Progreso: %d</string>
+    <string name="delete_exercise_rank">Tus XP y tu rango pueden bajar.</string>
     <string name="delete_exercise_in_use">Este ejercicio está en uso:</string>
     <string name="delete_exercise_used_in_programs">• Programas: %s</string>
     <string name="delete_exercise_used_in_intervals">• Intervalos: %s</string>

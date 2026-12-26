@@ -22,6 +22,8 @@ from which Kalimory was forked; their version numbers are the original app's, no
 ### Fixed
 
 - The skill tree starts with the main ladder of each movement.
+- Deleting an exercise now says that your XP and rank can drop. If you add a deleted step from the catalogue again, the workouts still in Progress under that name count for it.
+- Searching the catalogue is quicker, and names on Climb stay readable at the largest text size.
 
 ## [1.6.0.1] - 2026-12-27
 

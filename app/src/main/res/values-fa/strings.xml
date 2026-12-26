@@ -226,6 +226,7 @@
     <string name="delete_exercise_confirm_title">«%s» حذف شود؟</string>
     <string name="delete_exercise_record_count">سوابقی که حذف می‌شوند: %d</string>
     <string name="delete_exercise_kept_sets">ست‌هایی که در پیشرفت می‌مانند: %d</string>
+    <string name="delete_exercise_rank">ممکن است XP و رتبهٔ شما کم شود.</string>
     <string name="delete_exercise_in_use">این حرکت در حال استفاده است:</string>
     <string name="delete_exercise_used_in_programs">• برنامه‌ها: %s</string>
     <string name="delete_exercise_used_in_intervals">• اینتروال‌ها: %s</string>

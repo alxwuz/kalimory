@@ -49,6 +49,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import io.github.gonbei774.calisthenicsmemory.ui.design.component.SegmentGap
+import androidx.compose.ui.unit.Dp
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -131,23 +137,28 @@ fun CatalogueScreen(viewModel: TrainingViewModel, onNavigateBack: () -> Unit, on
     // The chain list follows the profile too: a chain with no step you can do is left out.
     val chains = remember(profile) { Catalogue.chains.filter { chain -> chain.steps.any { !it.retired && EquipmentFit.fits(it, profile) } } }
     val shown = if (query.isBlank() && !filtering) entries.count { EquipmentFit.fits(it.step, profile) } else results.size
-    CatalogueScaffold(stringResource(R.string.library_catalogue), onNavigateBack) {
+    // Search results sit close together, as rows of one list, so everything above them brings its own space.
+    val apart = Modifier.padding(bottom = Spacing.l - SegmentGap)
+    CatalogueScaffold(stringResource(R.string.library_catalogue), onNavigateBack, gap = SegmentGap) {
         item {
-            CalmSearchField(query = query, onQueryChange = { query = it }, placeholder = stringResource(R.string.search_exercise))
+            Box(apart) { CalmSearchField(query = query, onQueryChange = { query = it }, placeholder = stringResource(R.string.search_exercise)) }
         }
-        item { EquipmentProfileRow(owned) { choosing = true } }
+        item { Box(apart) { EquipmentProfileRow(owned) { choosing = true } } }
         item {
-            FilterChips(
-                families = families,
-                muscles = muscles,
-                onFamily = { families = if (it in families) families - it else families + it },
-                onMuscle = { muscles = if (it in muscles) muscles - it else muscles + it },
-            )
+            Box(apart) {
+                FilterChips(
+                    families = families,
+                    muscles = muscles,
+                    onFamily = { families = if (it in families) families - it else families + it },
+                    onMuscle = { muscles = if (it in muscles) muscles - it else muscles + it },
+                )
+            }
         }
         item {
             Text(
                 if (shown == entries.size) stringResource(R.string.catalogue_count_all, entries.size)
                 else pluralStringResource(R.plurals.catalogue_count_of, entries.size, shown, entries.size),
+                modifier = apart,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -161,10 +172,11 @@ fun CatalogueScreen(viewModel: TrainingViewModel, onNavigateBack: () -> Unit, on
                 }
             }
         } else {
-            item { CatalogueSearchResults(results, linked, onClear = { query = ""; families = emptySet(); muscles = emptySet() }) { openId = it.step.id } }
+            catalogueSearchResults(results, linked, onClear = { query = ""; families = emptySet(); muscles = emptySet() }) { openId = it.step.id }
             if (hidden > 0) item {
                 Text(
                     pluralStringResource(R.plurals.equipment_hidden_steps, hidden, hidden),
+                    modifier = Modifier.padding(top = Spacing.l - SegmentGap),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -292,10 +304,10 @@ internal fun searchEntries(): List<CatalogueSearch.Entry> {
     }
 }
 
-/** Search results: each step with its chain and place in it, so similar names can be told apart. */
-@Composable
-internal fun CatalogueSearchResults(results: List<CatalogueSearch.Entry>, linked: Set<String>, onClear: (() -> Unit)? = null, onOpen: (CatalogueSearch.Entry) -> Unit) {
-    if (results.isEmpty()) {
+/** Search results: each step with its chain and place in it, so similar names can be told apart. Only the rows on screen are built. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal fun LazyListScope.catalogueSearchResults(results: List<CatalogueSearch.Entry>, linked: Set<String>, onClear: (() -> Unit)? = null, onOpen: (CatalogueSearch.Entry) -> Unit) {
+    if (results.isEmpty()) item {
         Column(Modifier.padding(horizontal = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Text(
                 stringResource(R.string.no_results),
@@ -304,14 +316,12 @@ internal fun CatalogueSearchResults(results: List<CatalogueSearch.Entry>, linked
             )
             onClear?.let { KalTonalButton(stringResource(R.string.catalogue_clear_filters), it) }
         }
-        return
     }
-    KalListGroup(count = results.size) { i, shapes ->
-        val entry = results[i]
+    itemsIndexed(results, key = { _, entry -> entry.step.id }, contentType = { _, _ -> "step" }) { i, entry ->
         KalListRow(
             headline = entry.name,
             supporting = if (entry.chain.progression) entry.chainName + " · " + stringResource(R.string.progressions_step_of, entry.number, entry.chain.steps.size) else entry.chainName,
-            shapes = shapes,
+            shapes = ListItemDefaults.segmentedShapes(i, results.size),
             onClick = { onOpen(entry) },
             leading = { StepPicture(entry.step) },
             trailing = {
@@ -472,7 +482,8 @@ internal fun StepSheet(
 private fun CatalogueScaffold(
     title: String,
     onNavigateBack: () -> Unit,
-    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
+    gap: Dp = Spacing.l,
+    content: LazyListScope.() -> Unit,
 ) {
     // The app's header, as on every other screen: a large title that settles into the bar on scroll.
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -486,7 +497,7 @@ private fun CatalogueScaffold(
         LazyColumn(
             Modifier.fillMaxSize().navigationBarsPadding(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Spacing.l, vertical = Spacing.m),
-            verticalArrangement = Arrangement.spacedBy(Spacing.l),
+            verticalArrangement = Arrangement.spacedBy(gap),
             content = content,
         )
     }

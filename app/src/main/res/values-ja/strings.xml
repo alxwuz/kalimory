@@ -208,6 +208,7 @@
     <string name="delete_exercise_confirm_title">「%s」を削除しますか？</string>
     <string name="delete_exercise_record_count">削除される記録: %d件</string>
     <string name="delete_exercise_kept_sets">進捗に残るセット: %d件</string>
+    <string name="delete_exercise_rank">XPとランクが下がることがあります。</string>
     <string name="delete_exercise_in_use">この種目を使用中:</string>
     <string name="delete_exercise_used_in_programs">・プログラム: %s</string>
     <string name="delete_exercise_used_in_intervals">・インターバル: %s</string>

@@ -870,6 +870,7 @@
     <string name="delete_exercise_in_use">此动作正在使用中：</string>
     <string name="delete_exercise_record_count">将删除的记录：%d</string>
     <string name="delete_exercise_kept_sets">保留在进度中的组数：%d</string>
+    <string name="delete_exercise_rank">你的 XP 和等级可能会下降。</string>
     <string name="delete_exercise_removed_note">也会从这些中移除。</string>
     <string name="delete_exercise_used_in_intervals">• 间歇训练：%s</string>
     <string name="delete_exercise_used_in_programs">• 计划：%s</string>
