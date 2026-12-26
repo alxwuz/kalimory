@@ -38,7 +38,9 @@ import io.github.gonbei774.calisthenicsmemory.R
 import io.github.gonbei774.calisthenicsmemory.ui.screens.today.suggestionWhy
 import io.github.gonbei774.calisthenicsmemory.data.progression.Suggestions
 import io.github.gonbei774.calisthenicsmemory.data.progression.SuggestionReason
+import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Standard
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExerciseAnimation
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.gonbei774.calisthenicsmemory.data.Exercise
@@ -227,6 +229,8 @@ fun SettingsStep(
         val allHistory by viewModel.history.collectAsState()
         val showSuggestions by viewModel.showSuggestions.collectAsState()
 
+        // How it is done, before it starts; lower than elsewhere, so the numbers to set stay in sight.
+        exercise.catalogId?.let { Catalogue.step(it) }?.let { ExerciseAnimation(it, ratio = 2.2f) }
         if (previousSessionRecords.isNotEmpty()) {
             val last = resultsText(previousSessionRecords)
             Text(stringResource(R.string.last_record_short, last), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

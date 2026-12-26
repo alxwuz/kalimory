@@ -53,6 +53,9 @@ jobs:
       - name: Check the generated catalogue
         run: python3 -I scripts/catalogue/generate_catalogue.py . --check
 
+      - name: Check the exercise animations
+        run: python3 scripts/motion/generate.py --check
+
       # Runs before the build, which would otherwise regenerate the schema first.
       - name: Check Room schemas
         timeout-minutes: 15

@@ -61,6 +61,8 @@ fun KalLadder(
     rungs: List<LadderRung>,
     onRungClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** A small decorative picture of the step, beside its marker. */
+    picture: (@Composable (Int) -> Unit)? = null,
     expanded: @Composable (Int) -> Unit = {},
 ) {
     val colors = LocalKalColors.current
@@ -74,6 +76,7 @@ fun KalLadder(
                 supporting = rung.summary,
                 trailing = if (rung.inLibrary) { { Icon(AppIcons.Check, contentDescription = rung.inLibraryDescription, tint = MaterialTheme.colorScheme.primary) } } else null,
                 leading = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(KalSpace.s)) {
                     Box(
                         Modifier.size(24.dp)
                             .then(
@@ -84,6 +87,8 @@ fun KalLadder(
                                 },
                             ),
                     )
+                    picture?.invoke(index)
+                    }
                 },
             )
             if (rung.state == RungState.Current || rung.open) expanded(index)

@@ -2,7 +2,7 @@
 
 ## The catalogue
 
-Library › Exercise catalogue holds 325 steps: 54 chains, plus 6 groups of warm-up and stretching exercises. A chain goes from an easier step to a harder one: for example, the Push-up chain starts at the wall push-up and ends at the one-arm push-up.
+Library › Exercise catalogue holds 349 steps: 57 chains, plus 6 groups of warm-up and stretching exercises. A chain goes from an easier step to a harder one: for example, the Push-up chain starts at the wall push-up and ends at the one-arm push-up.
 
 The chains cover pushing, pulling, dips, rows, squats, lunges, calves, hips and back extensions, core, rotation and side core, grip, explosive work and conditioning; skills such as the handstand, L-sit, muscle-up, front lever, back lever, planche, human flag, back bridge and rings; and mobility and stretching. The [Exercise catalogue](Catalogue.md) lists every chain.
 

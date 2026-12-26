@@ -30,6 +30,7 @@ import io.github.gonbei774.calisthenicsmemory.data.TodoTask
 import io.github.gonbei774.calisthenicsmemory.data.restoreMissingGroups
 import io.github.gonbei774.calisthenicsmemory.ui.UiMessage
 import io.github.gonbei774.calisthenicsmemory.data.v2.CompatibilityHistory
+import io.github.gonbei774.calisthenicsmemory.data.motion.ExerciseMotions
 import io.github.gonbei774.calisthenicsmemory.data.rank.Gains
 import io.github.gonbei774.calisthenicsmemory.data.rank.Standing
 import io.github.gonbei774.calisthenicsmemory.data.v2.HistorySet
@@ -616,6 +617,11 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
             started = SharingStarted.Eagerly,
             initialValue = emptyList()
         )
+
+    init {
+        // Ready before the first screen that draws an exercise.
+        viewModelScope.launch(Dispatchers.Default) { ExerciseMotions.all(application) }
+    }
 
     /** XP, level, ranks and mastered steps, worked out from the history; null until it has been read. */
     val standing: StateFlow<Standing?> = combine(exerciseDao.getAllExercises(), loadedHistory, loadedIntervals) { library, sets, intervals -> Standing.of(library, sets, intervals) }

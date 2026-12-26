@@ -18,7 +18,7 @@
 
 <p align="center">
   <b>Kalimory</b> plans your bodyweight training, runs it with you, and remembers every set.<br>
-  It has 54 progressions, from the wall push-up to the planche, and every step is open from the start.
+  It has 57 progressions, from the wall push-up to the planche, and every step is open from the start.
 </p>
 
 > [!NOTE]
@@ -103,7 +103,7 @@ The app is in English, Arabic, Chinese, French, German, Italian, Japanese, Persi
 
 <h2 id="progressions">Progressions</h2>
 
-The catalogue has 325 steps in 54 progressions and 6 groups for warming up and stretching. Each step has form cues, a muscle map, the equipment it needs, and a standard to start and to move on.
+The catalogue has 349 steps in 57 progressions and 6 groups for warming up and stretching. Each step has form cues, a muscle map, the equipment it needs, and a standard to start and to move on.
 
 When a session meets the standard, Kalimory suggests the next step. Skills such as the muscle-up and the planche show the steps they build on. Nothing is locked.
 
@@ -116,7 +116,7 @@ When a session meets the standard, Kalimory suggests the next step. Skills such 
 </table>
 
 <details>
-<summary><b>All 54 progressions</b></summary>
+<summary><b>All 57 progressions</b></summary>
 <br>
 
 | Push | Pull | Legs | Core | Conditioning | Mobility | Balance |
@@ -129,9 +129,9 @@ When a session meets the standard, Kalimory suggests the next step. Skills such 
 | Rings | Grip | Back extension | Rollout and dragon flag |  |  |  |
 | Triceps | Floor pulls | Standing hinge | Rotation |  |  |  |
 | One-arm push-up path | Biceps curls | Step-ups and step-downs | Crunch |  |  |  |
-|  | Shrug | Inner thigh | Plank foundations |  |  |  |
-|  | Band rows | Outer hip | Front core strength |  |  |  |
-|  |  | Lower leg strength | Twist resistance |  |  |  |
+| Planche push-up | Shrug | Inner thigh | Plank foundations |  |  |  |
+| Ring strength | Band rows | Outer hip | Front core strength |  |  |  |
+|  | Front lever pulls | Lower leg strength | Twist resistance |  |  |  |
 |  |  | Glute kickback | Band anti-rotation |  |  |  |
 |  |  | One-leg squat path |  |  |  |  |
 |  |  | Hamstring curl |  |  |  |  |
@@ -213,7 +213,7 @@ request that did it.
 - [x] Exercise notes
 - [x] A year heatmap
 - [x] A "what I own" equipment profile
-- [x] A larger catalogue of 325 curated steps, with warm-up, mobility, stretching and conditioning
+- [x] A larger catalogue of 349 curated steps, with warm-up, mobility, stretching and conditioning
 - [x] Body weight, counted in the volume of bodyweight exercises
 - [x] Choose the muscles for your own exercises
 - [x] Search that finds anything a section shows

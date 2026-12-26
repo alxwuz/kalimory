@@ -11,6 +11,7 @@ import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalListGroup
 import androidx.compose.material3.Icon
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalDropdownMenu
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExerciseAnimation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -157,6 +158,7 @@ fun ExerciseScreen(
                     ExerciseBadges(exercise)
                 }
             }
+            if (step != null) item { ExerciseAnimation(step) }
             item {
                 // At large text a third of the width cannot hold "Yesterday", so the tiles stack.
                 val tiles: @Composable (Modifier) -> Unit = { tile ->

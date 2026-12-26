@@ -25,6 +25,9 @@ import io.github.gonbei774.calisthenicsmemory.data.progression.Climb
 import io.github.gonbei774.calisthenicsmemory.util.rememberToday
 import io.github.gonbei774.calisthenicsmemory.ui.components.muscles.muscleLabel
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.CalmSearchField
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.isLargeFontScale
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExerciseAnimation
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExerciseThumbnail
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.TopAppBarDefaults
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.recommendedRestSeconds
@@ -42,6 +45,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
@@ -308,7 +312,7 @@ internal fun CatalogueSearchResults(results: List<CatalogueSearch.Entry>, linked
             supporting = if (entry.chain.progression) entry.chainName + " · " + stringResource(R.string.progressions_step_of, entry.number, entry.chain.steps.size) else entry.chainName,
             shapes = shapes,
             onClick = { onOpen(entry) },
-            leading = { LevelBadge(entry.number) },
+            leading = { StepPicture(entry.step) },
             trailing = {
                 if (entry.step.id in linked) Icon(AppIcons.Check, contentDescription = stringResource(R.string.catalogue_in_library), tint = MaterialTheme.colorScheme.primary)
             },
@@ -417,6 +421,7 @@ fun CatalogueChainScreen(viewModel: TrainingViewModel, chainId: String, onNaviga
             KalLadder(
                 rungs = rungs,
                 onRungClick = { openId = chain.steps[it].id },
+                picture = if (isLargeFontScale()) null else { index -> ExerciseThumbnail(chain.steps[index], Modifier.size(48.dp)) },
                 expanded = { index ->
                     Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)) {
                         if (index == here) Text(stringResource(R.string.catalogue_you_are_here), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -518,6 +523,14 @@ private fun FollowRow(followed: Boolean, onChange: (Boolean) -> Unit) {
     KalChip(stringResource(R.string.catalogue_follow), followed, { onChange(!followed) })
 }
 
+/** The step's working position on a quiet tile, so a list can be scanned by shape. */
+@Composable
+private fun StepPicture(step: CatalogueStep) {
+    Box(Modifier.clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.secondaryContainer).padding(Spacing.xs)) {
+        ExerciseThumbnail(step, Modifier.size(48.dp), MaterialTheme.colorScheme.onSecondaryContainer)
+    }
+}
+
 @Composable
 private fun LevelBadge(level: Int) {
     val step = stringResource(R.string.catalogue_step_number, level)
@@ -545,6 +558,7 @@ private fun StepDetails(step: CatalogueStep, number: Int, inLibrary: Boolean, no
                 modifier = Modifier.semantics { heading() },
             )
         }
+        ExerciseAnimation(step)
         note?.let { Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         Text(stringResource(step.description), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
 

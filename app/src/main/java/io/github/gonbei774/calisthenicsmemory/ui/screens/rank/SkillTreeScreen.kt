@@ -65,6 +65,7 @@ import io.github.gonbei774.calisthenicsmemory.data.rank.Standing
 import io.github.gonbei774.calisthenicsmemory.data.rank.TreeNode
 import io.github.gonbei774.calisthenicsmemory.data.review.MovementFamily
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.fadingHorizontalScroll
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExerciseThumbnail
 import io.github.gonbei774.calisthenicsmemory.ui.design.color.LocalKalColors
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalChip
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalLargeTopBar
@@ -253,7 +254,7 @@ private fun Node(node: TreeNode, chain: String, modifier: Modifier, onOpen: () -
             },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        KalSkillStone(node.state.mark, node.percent, node.step.difficulty)
+        KalSkillStone(node.state.mark, node.percent, node.step.difficulty) { size, tint -> ExerciseThumbnail(node.step, size, tint) }
         // On the page's own colour, so the line to the next step does not run through the name.
         Text(
             name,

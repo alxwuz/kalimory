@@ -10,6 +10,14 @@ from which Kalimory was forked; their version numbers are the original app's, no
 
 ## [Unreleased]
 
+## [1.6.0.2] - 2026-12-27
+
+### Added
+
+- An animation for every one of the 349 steps, with the working muscles in colour. You see it on a step, on an exercise's page and before you start a workout. It works offline, and stands still when motion is reduced.
+- 24 new steps, among them the dragon squat, 90-degree push-up, strict muscle-up, hefesto, manna, front lever pulls, planche push-ups, the iron cross and the maltese.
+- Small figures in the skill tree, the ladders and the exercise search, so you can find a step by its shape.
+
 ## [1.6.0.1] - 2026-12-27
 
 The first release of Kalimory Ranks, a fork. Everything in Kalimory 1.6.0 is here too.
@@ -1028,7 +1036,8 @@ This release includes contributions from @unsealed211, @SomeTr, and @balaraz.
 - Multi-language support (Japanese, English)
 - Completely offline, privacy-focused design
 
-[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.1...HEAD
+[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.2...HEAD
+[1.6.0.2]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.2
 [1.6.0.1]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.1
 [1.6.0]: https://github.com/WildeBeast2521/kalimory/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/WildeBeast2521/kalimory/compare/v1.4.1...v1.5.0

@@ -3,7 +3,9 @@ package io.github.gonbei774.calisthenicsmemory.ui.design.component
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -14,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
@@ -24,22 +27,22 @@ import io.github.gonbei774.calisthenicsmemory.ui.icons.AppIcons
 /** How a step of the skill tree is drawn. */
 enum class SkillMark { Mastered, Passed, InProgress, Ready, Ahead }
 
-val KalSkillStoneSize = 56.dp
+val KalSkillStoneSize = 76.dp
 
 /**
- * One step of the skill tree: a check when it is behind you (on the medal colour when its own standard was
- * met), the [percent] in a ring while you work on it, else its [difficulty]. A step ahead is drawn in full:
- * nothing is locked. It says nothing to TalkBack; the caller describes the step.
+ * One step of the skill tree: its [picture], ringed by how far along it is, with a small mark that says the
+ * same in a sign: a check when it is behind you (on the medal colour when its own standard was met), the
+ * [percent] while you work on it, else its [difficulty]. A step ahead is drawn in full: nothing is locked.
+ * It says nothing to TalkBack; the caller describes the step.
  */
 @Composable
-fun KalSkillStone(mark: SkillMark, percent: Int, difficulty: Int) {
+fun KalSkillStone(mark: SkillMark, percent: Int, difficulty: Int, picture: @Composable (Modifier, Color) -> Unit) {
     val colors = LocalKalColors.current
     val scheme = MaterialTheme.colorScheme
     val fill = when (mark) {
         SkillMark.Mastered -> colors.medalContainer
-        SkillMark.Passed -> scheme.surfaceContainerHigh
         SkillMark.Ready -> scheme.primaryContainer
-        SkillMark.InProgress, SkillMark.Ahead -> scheme.surfaceContainerLow
+        SkillMark.InProgress, SkillMark.Passed, SkillMark.Ahead -> scheme.surfaceContainerLow
     }
     val content = when (mark) {
         SkillMark.Mastered -> colors.onMedalContainer
@@ -52,8 +55,9 @@ fun KalSkillStone(mark: SkillMark, percent: Int, difficulty: Int) {
         SkillMark.Ready -> scheme.primary
         else -> colors.border
     }
-    val strong = mark == SkillMark.Mastered || mark == SkillMark.Ready
-    Box(Modifier.size(KalSkillStoneSize).background(fill, CircleShape), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(KalSkillStoneSize), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(fill, CircleShape))
+        picture(Modifier.size(56.dp), content)
         Canvas(Modifier.fillMaxSize()) {
             if (mark == SkillMark.InProgress) {
                 val wide = 4.dp.toPx()
@@ -62,16 +66,23 @@ fun KalSkillStone(mark: SkillMark, percent: Int, difficulty: Int) {
                 drawArc(colors.workTrack, 0f, 360f, false, at, box, style = Stroke(wide))
                 drawArc(colors.workNumeral, -90f, 360f * percent / 100, false, at, box, style = Stroke(wide, cap = StrokeCap.Round))
             } else {
-                val line = (if (strong) 2.dp else 1.dp).toPx()
+                val line = (if (mark == SkillMark.Mastered || mark == SkillMark.Ready) 2.5.dp else 1.dp).toPx()
                 drawCircle(ring, (size.minDimension - line) / 2, style = Stroke(line))
             }
         }
-        // The stone keeps its size at large text, so what is in it does too: the name below it is what grows.
-        val fixed = with(LocalDensity.current) { (if (mark == SkillMark.InProgress) 14.dp else 18.dp).toSp() }
-        when (mark) {
-            SkillMark.Mastered, SkillMark.Passed -> Icon(AppIcons.Check, contentDescription = null, tint = content)
-            SkillMark.InProgress -> Text("$percent%", style = MaterialTheme.typography.labelLarge.copy(fontSize = fixed), color = content)
-            SkillMark.Ready, SkillMark.Ahead -> Text("$difficulty", style = MaterialTheme.typography.titleMedium.copy(fontSize = fixed), color = content)
+        // The stone keeps its size at large text, so its mark does too: the name below it is what grows.
+        val fixed = with(LocalDensity.current) { 12.dp.toSp() }
+        Box(
+            Modifier.align(Alignment.BottomEnd).defaultMinSize(24.dp, 24.dp)
+                .background(if (mark == SkillMark.Mastered) colors.medal else scheme.surfaceContainerHighest, CircleShape).padding(horizontal = 5.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            when (mark) {
+                SkillMark.Mastered, SkillMark.Passed ->
+                    Icon(AppIcons.Check, contentDescription = null, tint = if (mark == SkillMark.Mastered) scheme.surface else scheme.onSurface, modifier = Modifier.size(16.dp))
+                SkillMark.InProgress -> Text("$percent%", style = MaterialTheme.typography.labelMedium.copy(fontSize = fixed), color = scheme.onSurface)
+                SkillMark.Ready, SkillMark.Ahead -> Text("$difficulty", style = MaterialTheme.typography.labelMedium.copy(fontSize = fixed), color = scheme.onSurface)
+            }
         }
     }
 }

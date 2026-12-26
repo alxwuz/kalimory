@@ -2,7 +2,7 @@
 
 <!-- Generated from scripts/catalogue/catalogue_spec.py by scripts/catalogue/generate_catalogue.py. Do not edit by hand. -->
 
-325 steps in 54 chains and 6 groups, written for this project. Each step has a starting standard and a move-on standard; they guide what to train next and never lock anything. See [Progressions and the catalogue](Progressions-and-the-Catalogue.md) for how they are used. Found a mistake or a missing exercise? Use the link on a step to open a catalogue issue.
+349 steps in 57 chains and 6 groups, written for this project. Each step has a starting standard and a move-on standard; they guide what to train next and never lock anything. See [Progressions and the catalogue](Progressions-and-the-Catalogue.md) for how they are used. Found a mistake or a missing exercise? Use the link on a step to open a catalogue issue.
 
 ## Push
 
@@ -17,8 +17,9 @@
 | 5. Diamond push-up | 4 | 3 × 5 | 3 × 10 | triceps; chest, shoulders | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Push-up%20%E2%80%BA%20Diamond%20push-up) |
 | 6. Decline push-up | 4 | 3 × 5 | 3 × 10 | chest, shoulders; triceps | bench or chair | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Push-up%20%E2%80%BA%20Decline%20push-up) |
 | 7. Archer push-up | 6 | 3 × 4 | 3 × 8 | chest; triceps, shoulders | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Push-up%20%E2%80%BA%20Archer%20push-up) |
-| 8. Pseudo-planche push-up | 7 | 3 × 3 | 3 × 8 | chest; shoulders, triceps, abdominals | none | Planche lean | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Push-up%20%E2%80%BA%20Pseudo-planche%20push-up) |
-| 9. One-arm push-up | 8 | 3 × 2 | 3 × 6 | chest, triceps; shoulders, abdominals | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Push-up%20%E2%80%BA%20One-arm%20push-up) |
+| 8. Typewriter push-up | 7 | 3 × 2 | 3 × 6 | chest; triceps, shoulders, abdominals | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Push-up%20%E2%80%BA%20Typewriter%20push-up) |
+| 9. Pseudo-planche push-up | 7 | 3 × 3 | 3 × 8 | chest; shoulders, triceps, abdominals | none | Planche lean | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Push-up%20%E2%80%BA%20Pseudo-planche%20push-up) |
+| 10. One-arm push-up | 8 | 3 × 2 | 3 × 6 | chest, triceps; shoulders, abdominals | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Push-up%20%E2%80%BA%20One-arm%20push-up) |
 
 ### Handstand push-up
 
@@ -32,6 +33,8 @@
 | 6. Wall handstand push-up negative | 6 | 3 × 3 | 3 × 6 | shoulders, triceps | wall | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Handstand%20push-up%20%E2%80%BA%20Wall%20handstand%20push-up%20negative) |
 | 7. Wall handstand push-up | 7 | 3 × 3 | 3 × 8 | shoulders, triceps; traps | wall | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Handstand%20push-up%20%E2%80%BA%20Wall%20handstand%20push-up) |
 | 8. Freestanding handstand push-up | 9 | 3 × 1 | 3 × 5 | shoulders; triceps, traps, abdominals | none | Freestanding handstand | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Handstand%20push-up%20%E2%80%BA%20Freestanding%20handstand%20push-up) |
+| 9. Tiger bend handstand push-up | 9 | 3 × 1 | 3 × 5 | triceps; shoulders, forearms, abdominals | wall | Wall handstand push-up | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Handstand%20push-up%20%E2%80%BA%20Tiger%20bend%20handstand%20push-up) |
+| 10. 90-degree push-up | 10 | 3 × 1 | 3 × 4 | shoulders; triceps, chest, abdominals, lower back | none | Straddle planche | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Handstand%20push-up%20%E2%80%BA%2090-degree%20push-up) |
 
 ### Dip
 
@@ -41,6 +44,7 @@
 | 2. Support hold | 3 | 3 × 10 s | 3 × 30 s | triceps, shoulders; chest | parallel bars | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Dip%20%E2%80%BA%20Support%20hold) |
 | 3. Dip negative | 4 | 3 × 3 | 3 × 6 | chest, triceps; shoulders | parallel bars | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Dip%20%E2%80%BA%20Dip%20negative) |
 | 4. Dip | 5 | 3 × 5 | 3 × 10 | chest, triceps; shoulders | parallel bars | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Dip%20%E2%80%BA%20Dip) |
+| 5. Weighted dip | 7 | 3 × 3 | 3 × 8 | chest, triceps; shoulders | parallel bars | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Dip%20%E2%80%BA%20Weighted%20dip) |
 
 ### Handstand
 
@@ -94,6 +98,23 @@
 | 5. Incline one-arm push-up | 6 | 3 × 3 | 3 × 8 | chest, triceps; shoulders, abdominals | bench or chair | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=One-arm%20push-up%20path%20%E2%80%BA%20Incline%20one-arm%20push-up) |
 | 6. One-arm push-up negative | 7 | 3 × 2 | 3 × 4 | chest, triceps; shoulders, abdominals | none | Archer push-up | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=One-arm%20push-up%20path%20%E2%80%BA%20One-arm%20push-up%20negative) |
 
+### Planche push-up
+
+| Step | Level | Start | Move on | Muscles | Equipment | Builds on | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Tuck planche push-up | 8 | 3 × 2 | 3 × 6 | shoulders, chest; triceps, abdominals | none | Tuck planche | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Planche%20push-up%20%E2%80%BA%20Tuck%20planche%20push-up) |
+| 2. Advanced tuck planche push-up | 9 | 3 × 2 | 3 × 5 | shoulders, chest; triceps, abdominals | none | Advanced tuck planche | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Planche%20push-up%20%E2%80%BA%20Advanced%20tuck%20planche%20push-up) |
+| 3. Straddle planche push-up | 10 | 3 × 1 | 3 × 4 | shoulders, chest; triceps, abdominals, glutes | none | Straddle planche | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Planche%20push-up%20%E2%80%BA%20Straddle%20planche%20push-up) |
+
+### Ring strength
+
+| Step | Level | Start | Move on | Muscles | Equipment | Builds on | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Band-assisted iron cross | 8 | 3 × 3 s | 3 × 10 s | chest, lats; shoulders, biceps | gymnastic rings, resistance band | Ring dip | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ring%20strength%20%E2%80%BA%20Band-assisted%20iron%20cross) |
+| 2. Iron cross negative | 9 | 3 × 1 | 3 × 3 | chest, lats; shoulders, biceps, forearms | gymnastic rings | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ring%20strength%20%E2%80%BA%20Iron%20cross%20negative) |
+| 3. Iron cross | 10 | 3 × 2 s | 3 × 8 s | chest, lats; shoulders, biceps, forearms | gymnastic rings | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ring%20strength%20%E2%80%BA%20Iron%20cross) |
+| 4. Maltese | 10 | 3 × 1 s | 3 × 5 s | shoulders, chest; biceps, abdominals, forearms | gymnastic rings | Planche | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ring%20strength%20%E2%80%BA%20Maltese) |
+
 ## Pull
 
 ### Pull-up
@@ -107,10 +128,12 @@
 | 5. Chin-up | 4 | 3 × 4 | 3 × 8 | lats, biceps; middle back | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20Chin-up) |
 | 6. Pull-up | 5 | 3 × 4 | 3 × 8 | lats; biceps, middle back, forearms | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20Pull-up) |
 | 7. L-sit pull-up | 6 | 3 × 3 | 3 × 8 | lats; biceps, abdominals, middle back | pull-up bar | L-sit | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20L-sit%20pull-up) |
-| 8. Typewriter pull-up | 7 | 3 × 2 | 3 × 6 | lats; biceps, middle back | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20Typewriter%20pull-up) |
-| 9. Archer pull-up | 7 | 3 × 3 | 3 × 6 | lats; biceps, forearms | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20Archer%20pull-up) |
-| 10. One-arm pull-up negative | 8 | 3 × 2 | 3 × 4 | lats, biceps; forearms | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20One-arm%20pull-up%20negative) |
-| 11. One-arm pull-up | 9 | 3 × 1 | 3 × 3 | lats, biceps; forearms, middle back | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20One-arm%20pull-up) |
+| 8. Weighted pull-up | 7 | 3 × 3 | 3 × 8 | lats; biceps, middle back, forearms | pull-up bar | Pull-up | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20Weighted%20pull-up) |
+| 9. Typewriter pull-up | 7 | 3 × 2 | 3 × 6 | lats; biceps, middle back | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20Typewriter%20pull-up) |
+| 10. Archer pull-up | 7 | 3 × 3 | 3 × 6 | lats; biceps, forearms | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20Archer%20pull-up) |
+| 11. Assisted one-arm pull-up | 8 | 3 × 2 | 3 × 5 | lats, biceps; forearms, middle back | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20Assisted%20one-arm%20pull-up) |
+| 12. One-arm pull-up negative | 8 | 3 × 2 | 3 × 4 | lats, biceps; forearms | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20One-arm%20pull-up%20negative) |
+| 13. One-arm pull-up | 9 | 3 × 1 | 3 × 3 | lats, biceps; forearms, middle back | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Pull-up%20%E2%80%BA%20One-arm%20pull-up) |
 
 ### Row
 
@@ -126,10 +149,12 @@
 
 | Step | Level | Start | Move on | Muscles | Equipment | Builds on | |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1. Chest-to-bar pull-up | 6 | 3 × 3 | 3 × 8 | lats; biceps, middle back | pull-up bar | Pull-up | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Muscle-up%20%E2%80%BA%20Chest-to-bar%20pull-up) |
-| 2. Muscle-up negative | 7 | 3 × 3 | 3 × 6 | chest, triceps; lats, shoulders | pull-up bar | Dip | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Muscle-up%20%E2%80%BA%20Muscle-up%20negative) |
-| 3. Band-assisted muscle-up | 7 | 3 × 2 | 3 × 5 | lats, triceps; chest, biceps | pull-up bar, resistance band | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Muscle-up%20%E2%80%BA%20Band-assisted%20muscle-up) |
-| 4. Muscle-up | 8 | 3 × 1 | 3 × 5 | lats, triceps; chest, biceps, shoulders | pull-up bar | Pull-up, Dip | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Muscle-up%20%E2%80%BA%20Muscle-up) |
+| 1. Straight-bar dip | 6 | 3 × 3 | 3 × 8 | chest, triceps; shoulders, abdominals | pull-up bar | Dip | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Muscle-up%20%E2%80%BA%20Straight-bar%20dip) |
+| 2. Chest-to-bar pull-up | 6 | 3 × 3 | 3 × 8 | lats; biceps, middle back | pull-up bar | Pull-up | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Muscle-up%20%E2%80%BA%20Chest-to-bar%20pull-up) |
+| 3. Muscle-up negative | 7 | 3 × 3 | 3 × 6 | chest, triceps; lats, shoulders | pull-up bar | Dip | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Muscle-up%20%E2%80%BA%20Muscle-up%20negative) |
+| 4. Band-assisted muscle-up | 7 | 3 × 2 | 3 × 5 | lats, triceps; chest, biceps | pull-up bar, resistance band | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Muscle-up%20%E2%80%BA%20Band-assisted%20muscle-up) |
+| 5. Muscle-up | 8 | 3 × 1 | 3 × 5 | lats, triceps; chest, biceps, shoulders | pull-up bar | Pull-up, Dip | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Muscle-up%20%E2%80%BA%20Muscle-up) |
+| 6. Strict muscle-up | 9 | 3 × 1 | 3 × 5 | lats, triceps; chest, biceps, forearms, shoulders | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Muscle-up%20%E2%80%BA%20Strict%20muscle-up) |
 
 ### Front lever
 
@@ -149,8 +174,10 @@
 | 2. German hang | 4 | 3 × 10 s | 3 × 30 s | shoulders; chest, biceps | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Back%20lever%20%E2%80%BA%20German%20hang) |
 | 3. Tuck back lever | 5 | 3 × 8 s | 3 × 20 s | shoulders; lats, lower back, biceps | pull-up bar | Skin the cat | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Back%20lever%20%E2%80%BA%20Tuck%20back%20lever) |
 | 4. Advanced tuck back lever | 6 | 3 × 8 s | 3 × 20 s | shoulders; lats, lower back, biceps | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Back%20lever%20%E2%80%BA%20Advanced%20tuck%20back%20lever) |
-| 5. Straddle back lever | 8 | 3 × 5 s | 3 × 15 s | shoulders; lats, lower back, glutes | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Back%20lever%20%E2%80%BA%20Straddle%20back%20lever) |
-| 6. Back lever | 9 | 3 × 5 s | 3 × 15 s | shoulders; lats, lower back, glutes | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Back%20lever%20%E2%80%BA%20Back%20lever) |
+| 5. One-leg back lever | 7 | 3 × 5 s | 3 × 15 s | shoulders; lats, lower back, biceps | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Back%20lever%20%E2%80%BA%20One-leg%20back%20lever) |
+| 6. Straddle back lever | 8 | 3 × 5 s | 3 × 15 s | shoulders; lats, lower back, glutes | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Back%20lever%20%E2%80%BA%20Straddle%20back%20lever) |
+| 7. Back lever | 9 | 3 × 5 s | 3 × 15 s | shoulders; lats, lower back, glutes | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Back%20lever%20%E2%80%BA%20Back%20lever) |
+| 8. Hefesto | 9 | 3 × 1 | 3 × 5 | biceps; shoulders, forearms, chest | pull-up bar | German hang | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Back%20lever%20%E2%80%BA%20Hefesto) |
 
 ### Grip
 
@@ -198,6 +225,15 @@
 | 2. Single-arm band row | 2 | 3 × 8 | 3 × 15 | lats, middle back; biceps, forearms, abdominals | resistance band, door anchor | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Band%20rows%20%E2%80%BA%20Single-arm%20band%20row) |
 | 3. Band face pull | 2 | 3 × 8 | 3 × 15 | middle back, shoulders; lats, biceps | resistance band, door anchor | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Band%20rows%20%E2%80%BA%20Band%20face%20pull) |
 
+### Front lever pulls
+
+| Step | Level | Start | Move on | Muscles | Equipment | Builds on | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. Tuck front lever raise | 7 | 3 × 3 | 3 × 8 | lats; abdominals, middle back, biceps | pull-up bar | Tuck front lever | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Front%20lever%20pulls%20%E2%80%BA%20Tuck%20front%20lever%20raise) |
+| 2. Tuck front lever pull-up | 8 | 3 × 3 | 3 × 8 | lats, middle back; biceps, abdominals | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Front%20lever%20pulls%20%E2%80%BA%20Tuck%20front%20lever%20pull-up) |
+| 3. Front lever raise | 9 | 3 × 2 | 3 × 6 | lats; abdominals, middle back, triceps | pull-up bar | Straddle front lever | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Front%20lever%20pulls%20%E2%80%BA%20Front%20lever%20raise) |
+| 4. Front lever pull-up | 10 | 3 × 1 | 3 × 5 | lats, middle back; biceps, abdominals, forearms | pull-up bar | Front lever | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Front%20lever%20pulls%20%E2%80%BA%20Front%20lever%20pull-up) |
+
 ## Legs
 
 ### Squat
@@ -212,6 +248,7 @@
 | 6. Assisted pistol squat | 5 | 3 × 5 | 3 × 10 | quadriceps, glutes; hamstrings, abdominals | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Squat%20%E2%80%BA%20Assisted%20pistol%20squat) |
 | 7. Shrimp squat | 6 | 3 × 3 | 3 × 8 | quadriceps, glutes; hamstrings | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Squat%20%E2%80%BA%20Shrimp%20squat) |
 | 8. Pistol squat | 7 | 3 × 3 | 3 × 8 | quadriceps, glutes; hamstrings, abdominals | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Squat%20%E2%80%BA%20Pistol%20squat) |
+| 9. Dragon squat | 8 | 3 × 2 | 3 × 6 | quadriceps, glutes; adductors, abdominals, hamstrings | none | Pistol squat | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Squat%20%E2%80%BA%20Dragon%20squat) |
 
 ### Hip hinge
 
@@ -380,6 +417,7 @@
 | 3. One-leg L-sit | 5 | 3 × 10 s | 3 × 20 s | abdominals; quadriceps, triceps | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=L-sit%20%E2%80%BA%20One-leg%20L-sit) |
 | 4. L-sit | 6 | 3 × 10 s | 3 × 30 s | abdominals; quadriceps, triceps, shoulders | parallel bars | Support hold | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=L-sit%20%E2%80%BA%20L-sit) |
 | 5. V-sit | 9 | 3 × 5 s | 3 × 15 s | abdominals; quadriceps, shoulders, triceps | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=L-sit%20%E2%80%BA%20V-sit) |
+| 6. Manna | 10 | 3 × 2 s | 3 × 8 s | abdominals, shoulders; triceps, hamstrings, forearms | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=L-sit%20%E2%80%BA%20Manna) |
 
 ### Side core
 
@@ -493,7 +531,8 @@
 | 4. Broad jump | 4 | 3 × 4 | 3 × 8 | quadriceps, glutes; hamstrings, calves | none | Bodyweight squat | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Explosive%20%E2%80%BA%20Broad%20jump) |
 | 5. Clap push-up | 5 | 3 × 3 | 3 × 8 | chest; triceps, shoulders | none | Push-up | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Explosive%20%E2%80%BA%20Clap%20push-up) |
 | 6. Explosive pull-up | 6 | 3 × 3 | 3 × 6 | lats; biceps, middle back | pull-up bar | Pull-up | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Explosive%20%E2%80%BA%20Explosive%20pull-up) |
-| 7. Superman push-up | 8 | 3 × 2 | 3 × 5 | chest; triceps, shoulders, abdominals | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Explosive%20%E2%80%BA%20Superman%20push-up) |
+| 7. Clapping pull-up | 8 | 3 × 1 | 3 × 5 | lats; biceps, middle back, forearms | pull-up bar | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Explosive%20%E2%80%BA%20Clapping%20pull-up) |
+| 8. Superman push-up | 8 | 3 × 2 | 3 × 5 | chest; triceps, shoulders, abdominals | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Explosive%20%E2%80%BA%20Superman%20push-up) |
 
 ### Crawl
 
