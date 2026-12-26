@@ -3,6 +3,7 @@ package io.github.gonbei774.calisthenicsmemory.data.catalogue
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.gonbei774.calisthenicsmemory.data.AppDatabase
+import io.github.gonbei774.calisthenicsmemory.data.Exercise
 import io.github.gonbei774.calisthenicsmemory.data.rank.Standing
 import io.github.gonbei774.calisthenicsmemory.data.v2.CompatibilityHistory
 import io.github.gonbei774.calisthenicsmemory.data.v2.ExerciseKind
@@ -61,6 +62,15 @@ class CatalogueReclaimTest {
         assertEquals(before, standing())
         assertTrue(history().all { it.exerciseId == again })
         assertTrue(db.workoutSessionDao().observeDeletedExercises().first().isEmpty())
+    }
+
+    @Test fun `they come back to an exercise made by hand and then linked`() = runBlocking {
+        val first = add()
+        train(first)
+        delete(first)
+        val own = db.exerciseDao().insertExercise(Exercise(name = "Wall push-up", type = "Dynamic"))
+        assertEquals(own, add())
+        assertTrue(history().all { it.exerciseId == own })
     }
 
     @Test fun `another exercise's sets stay where they are`() = runBlocking {

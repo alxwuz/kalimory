@@ -142,9 +142,9 @@ interface WorkoutSessionDao {
     )
     fun observeDeletedExercises(): Flow<List<DeletedExercise>>
 
-    /** Gives the sets a deleted exercise left behind to [exerciseId], a catalogue step added again under the same name and kind. */
-    @Query("UPDATE session_exercises SET exerciseId = :exerciseId WHERE exerciseId IS NULL AND exerciseNameSnapshot = :name AND exerciseKindSnapshot = :kind")
-    suspend fun reclaimDeletedExercise(exerciseId: Long, name: String, kind: ExerciseKind)
+    /** Gives the sets a deleted exercise left behind to [exerciseId], a catalogue step added again as the same name, kind and sides. */
+    @Query("UPDATE session_exercises SET exerciseId = :exerciseId WHERE exerciseId IS NULL AND exerciseNameSnapshot = :name AND exerciseKindSnapshot = :kind AND lateralitySnapshot = :laterality")
+    suspend fun reclaimDeletedExercise(exerciseId: Long, name: String, kind: ExerciseKind, laterality: Laterality)
 
     /** How many sets of [exerciseId] stay in Progress when it is deleted: a set done right and left counts once. */
     @Query(

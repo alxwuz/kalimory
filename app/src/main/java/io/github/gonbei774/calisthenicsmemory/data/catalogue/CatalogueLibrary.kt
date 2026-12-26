@@ -41,6 +41,8 @@ object CatalogueLibrary {
             exercises.findExerciseByNameIgnoringCase(text.name, type)?.let { existing ->
                 return@withTransaction if (existing.catalogId == null) {
                     exercises.updateExercise(existing.copy(catalogId = step.id))
+                    val sides = if (existing.laterality == "Unilateral") Laterality.UNILATERAL else Laterality.BILATERAL
+                    database.workoutSessionDao().reclaimDeletedExercise(existing.id, existing.name, step.kind, sides)
                     CatalogueAddResult.Linked(existing.id)
                 } else {
                     CatalogueAddResult.NameTaken(existing.id)
@@ -68,7 +70,7 @@ object CatalogueLibrary {
                     catalogId = step.id,
                 )
             )
-            database.workoutSessionDao().reclaimDeletedExercise(id, text.name, step.kind)
+            database.workoutSessionDao().reclaimDeletedExercise(id, text.name, step.kind, step.laterality)
             CatalogueAddResult.Added(id)
         }
 }
