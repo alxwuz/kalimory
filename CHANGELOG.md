@@ -10,6 +10,14 @@ from which Kalimory was forked; their version numbers are the original app's, no
 
 ## [Unreleased]
 
+## [1.6.0.3] - 2026-12-27
+
+### Fixed
+
+- When you delete a step and add it again from the catalogue under the same name, the sets that stayed in Progress belong to it again: they count on Climb and for your rank and XP.
+- Deleting an exercise now says that your XP and rank can drop.
+- Searching the catalogue is quicker, and names on Climb stay readable at the largest text size.
+
 ## [1.6.0.2] - 2026-12-27
 
 ### Added
@@ -22,8 +30,6 @@ from which Kalimory was forked; their version numbers are the original app's, no
 ### Fixed
 
 - The skill tree starts with the main ladder of each movement.
-- Deleting an exercise now says that your XP and rank can drop. If you add a deleted step from the catalogue again, the workouts still in Progress under that name count for it.
-- Searching the catalogue is quicker, and names on Climb stay readable at the largest text size.
 
 ## [1.6.0.1] - 2026-12-27
 
@@ -1043,7 +1049,8 @@ This release includes contributions from @unsealed211, @SomeTr, and @balaraz.
 - Multi-language support (Japanese, English)
 - Completely offline, privacy-focused design
 
-[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.2...HEAD
+[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.3...HEAD
+[1.6.0.3]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.3
 [1.6.0.2]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.2
 [1.6.0.1]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.1
 [1.6.0]: https://github.com/WildeBeast2521/kalimory/compare/v1.5.0...v1.6.0

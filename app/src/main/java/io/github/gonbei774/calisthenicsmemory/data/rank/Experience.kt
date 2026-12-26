@@ -3,8 +3,6 @@ package io.github.gonbei774.calisthenicsmemory.data.rank
 import io.github.gonbei774.calisthenicsmemory.data.Exercise
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.CatalogueStep
-import io.github.gonbei774.calisthenicsmemory.data.v2.DeletedExercise
-import io.github.gonbei774.calisthenicsmemory.data.v2.ExerciseKind
 import io.github.gonbei774.calisthenicsmemory.data.v2.HistorySet
 import io.github.gonbei774.calisthenicsmemory.data.v2.IntervalHistoryItem
 import io.github.gonbei774.calisthenicsmemory.data.v2.countsAsWork
@@ -86,19 +84,10 @@ data class Standing(val xp: Int, val level: LevelProgress, val ranks: RankCard, 
     val mastered: Set<String> get() = skills.values.filter { it.masteredOn != null }.map { it.step.id }.toSet()
 
     companion object {
-        fun of(exercises: List<Exercise>, saved: List<HistorySet>, intervals: List<IntervalHistoryItem>): Standing {
-            val history = reclaimed(exercises, saved)
+        fun of(exercises: List<Exercise>, history: List<HistorySet>, intervals: List<IntervalHistoryItem>): Standing {
             val skills = SkillTrees.progress(exercises, history)
             val xp = Experience.total(exercises, history, intervals, skills)
             return Standing(xp, Experience.level(xp), Ranks.card(skills), skills)
-        }
-
-        /** Sets kept from a deleted exercise count again once a catalogue step of the same name and kind is back in the library. */
-        private fun reclaimed(exercises: List<Exercise>, history: List<HistorySet>): List<HistorySet> {
-            val back = exercises.filter { it.catalogId != null }.associate {
-                DeletedExercise.idOf(it.name, if (it.type == "Isometric") ExerciseKind.ISOMETRIC else ExerciseKind.DYNAMIC) to it.id
-            }
-            return history.map { set -> back[set.exerciseId]?.let { set.copy(exerciseId = it) } ?: set }
         }
     }
 }

@@ -68,6 +68,7 @@ object CatalogueLibrary {
                     catalogId = step.id,
                 )
             )
+            database.workoutSessionDao().reclaimDeletedExercise(id, text.name, step.kind)
             CatalogueAddResult.Added(id)
         }
 }

@@ -1,0 +1,1 @@
+A step you delete and add again under the same name keeps the sets that stayed in Progress, and its rank and XP. Searching the catalogue is quicker, names on Climb stay readable at the largest text size, and deleting an exercise says what it does to your rank.
