@@ -439,11 +439,22 @@ fun CatalogueChainScreen(viewModel: TrainingViewModel, chainId: String, onNaviga
 /** A step's details in a sheet, where it can be added to the library: the same from its chain or a search. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun StepSheet(viewModel: TrainingViewModel, step: CatalogueStep, number: Int, chainName: String, inLibrary: Boolean, onDismiss: () -> Unit) {
+internal fun StepSheet(
+    viewModel: TrainingViewModel,
+    step: CatalogueStep,
+    number: Int,
+    chainName: String,
+    inLibrary: Boolean,
+    /** One line under the name, such as what the step is worth. */
+    note: String? = null,
+    /** Starts the step once it is in the library; without it the sheet only says that it is. */
+    onStart: (() -> Unit)? = null,
+    onDismiss: () -> Unit,
+) {
     val name = stringResource(step.name)
     val description = stringResource(step.description)
     KalSheet(onDismiss = onDismiss) {
-        StepDetails(step, number = number, inLibrary = inLibrary) {
+        StepDetails(step, number = number, inLibrary = inLibrary, note = note, onStart = onStart) {
             viewModel.addFromCatalogue(step, name, description, chainName)
             onDismiss()
         }
@@ -519,7 +530,7 @@ private fun LevelBadge(level: Int) {
 }
 
 @Composable
-private fun StepDetails(step: CatalogueStep, number: Int, inLibrary: Boolean, onAdd: () -> Unit) {
+private fun StepDetails(step: CatalogueStep, number: Int, inLibrary: Boolean, note: String?, onStart: (() -> Unit)?, onAdd: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
@@ -534,6 +545,7 @@ private fun StepDetails(step: CatalogueStep, number: Int, inLibrary: Boolean, on
                 modifier = Modifier.semantics { heading() },
             )
         }
+        note?.let { Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         Text(stringResource(step.description), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
 
         Section(stringResource(R.string.catalogue_how_to)) {
@@ -581,7 +593,9 @@ private fun StepDetails(step: CatalogueStep, number: Int, inLibrary: Boolean, on
             Text(stringResource(R.string.catalogue_rest, step.recommendedRestSeconds()), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        if (inLibrary) {
+        if (inLibrary && onStart != null) {
+            KalButton(stringResource(R.string.today_start), onStart, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), icon = AppIcons.Play)
+        } else if (inLibrary) {
             KalOutlinedButton(stringResource(R.string.catalogue_in_library), {}, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), icon = AppIcons.Check, enabled = false)
         } else {
             KalButton(stringResource(R.string.catalogue_add), onAdd, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), icon = AppIcons.Add)

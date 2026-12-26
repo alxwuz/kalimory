@@ -1410,4 +1410,24 @@
     <string name="settings_cue_test">Prova</string>
     <string name="program_loop_time_limit">Limite di tempo del circuito</string>
     <string name="program_loop_time_up">Tempo del circuito scaduto</string>
+    <string name="rank_none">Senza grado</string>
+    <string name="rank_name">Grado %1$s</string>
+    <string name="rank_score">Punteggio %1$d. Il grado %2$s inizia da %3$d.</string>
+    <string name="rank_first">Raggiungi l\'obiettivo di un passo per ottenere un grado.</string>
+    <string name="rank_top">Il grado più alto</string>
+    <string name="level_reached">Livello %1$d</string>
+    <string name="level_xp">XP: %1$d / %2$d</string>
+    <string name="skill_tree">Albero delle abilità</string>
+    <string name="skill_tree_count">Fatto: %1$d di %2$d</string>
+    <string name="skill_tree_hint">I numeri indicano la difficoltà di un passo, da 1 a 10. Le linee tratteggiate mostrano cos\'altro aiuta prima. Niente è bloccato.</string>
+    <string name="skill_mastered">Padroneggiato</string>
+    <string name="skill_passed">Superato con un passo più difficile</string>
+    <string name="skill_in_progress">In corso</string>
+    <string name="skill_ready">Pronto da provare</string>
+    <string name="skill_ahead">Più avanti</string>
+    <string name="skill_first_time_xp">XP la prima volta: %1$d</string>
+    <string name="summary_xp">+%1$d XP</string>
+    <string name="summary_level_up">Livello %1$d raggiunto</string>
+    <string name="summary_rank_up">Nuovo grado: %1$s</string>
+    <string name="summary_mastered">Padroneggiato: %1$s</string>
 </resources>

@@ -30,6 +30,8 @@ import io.github.gonbei774.calisthenicsmemory.data.TodoTask
 import io.github.gonbei774.calisthenicsmemory.data.restoreMissingGroups
 import io.github.gonbei774.calisthenicsmemory.ui.UiMessage
 import io.github.gonbei774.calisthenicsmemory.data.v2.CompatibilityHistory
+import io.github.gonbei774.calisthenicsmemory.data.rank.Gains
+import io.github.gonbei774.calisthenicsmemory.data.rank.Standing
 import io.github.gonbei774.calisthenicsmemory.data.v2.HistorySet
 import io.github.gonbei774.calisthenicsmemory.data.v2.IntervalHistory
 import io.github.gonbei774.calisthenicsmemory.data.v2.IntervalHistoryItem
@@ -607,6 +609,17 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
             started = SharingStarted.Eagerly,
             initialValue = emptyList()
         )
+
+    /** XP, level, ranks and mastered steps, worked out from the history; null until it has been read. */
+    val standing: StateFlow<Standing?> = combine(exercises, history, intervalHistory) { library, sets, intervals -> Standing.of(library, sets, intervals) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = null)
+
+    /** What the saved workout [sessionId] added to the standing. */
+    suspend fun loadGains(sessionId: Long): Gains = withContext(Dispatchers.Default) {
+        val sets = CompatibilityHistory.read(database, ZoneId.systemDefault())
+        Gains.of(sessionId, exercises.value, sets, intervalHistory.value)
+    }
 
     /** Saves a finished or stopped interval workout as one v2 session. */
     fun recordIntervalWorkout(run: IntervalRun, onSaved: () -> Unit): Deferred<Boolean> =

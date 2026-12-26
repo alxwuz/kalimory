@@ -1334,4 +1334,24 @@
     <string name="settings_cue_test">テスト</string>
     <string name="program_loop_time_limit">ループの制限時間</string>
     <string name="program_loop_time_up">ループの制限時間に達しました</string>
+    <string name="rank_none">ランクなし</string>
+    <string name="rank_name">ランク %1$s</string>
+    <string name="rank_score">スコア %1$d。ランク %2$s は %3$d から。</string>
+    <string name="rank_first">ステップの目安を達成するとランクが付きます。</string>
+    <string name="rank_top">最高ランク</string>
+    <string name="level_reached">レベル %1$d</string>
+    <string name="level_xp">XP: %1$d / %2$d</string>
+    <string name="skill_tree">スキルツリー</string>
+    <string name="skill_tree_count">達成: %1$d / %2$d</string>
+    <string name="skill_tree_hint">数字はステップの難しさ（1〜10）です。破線は先にやっておくと役立つものを示します。ロックされているものはありません。</string>
+    <string name="skill_mastered">習得済み</string>
+    <string name="skill_passed">より難しいステップで達成</string>
+    <string name="skill_in_progress">練習中</string>
+    <string name="skill_ready">挑戦できます</string>
+    <string name="skill_ahead">これから</string>
+    <string name="skill_first_time_xp">初達成で獲得する XP: %1$d</string>
+    <string name="summary_xp">+%1$d XP</string>
+    <string name="summary_level_up">レベル %1$d に到達</string>
+    <string name="summary_rank_up">新しいランク: %1$s</string>
+    <string name="summary_mastered">習得: %1$s</string>
 </resources>

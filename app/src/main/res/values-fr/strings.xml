@@ -1405,4 +1405,24 @@
     <string name="settings_cue_test">Tester</string>
     <string name="program_loop_time_limit">Durée maximale du circuit</string>
     <string name="program_loop_time_up">Le temps du circuit est écoulé</string>
+    <string name="rank_none">Non classé</string>
+    <string name="rank_name">Rang %1$s</string>
+    <string name="rank_score">Score : %1$d. Le rang %2$s commence à %3$d.</string>
+    <string name="rank_first">Atteignez l\'objectif d\'une étape pour gagner un rang.</string>
+    <string name="rank_top">Le rang le plus élevé</string>
+    <string name="level_reached">Niveau %1$d</string>
+    <string name="level_xp">XP : %1$d / %2$d</string>
+    <string name="skill_tree">Arbre de compétences</string>
+    <string name="skill_tree_count">Fait : %1$d sur %2$d</string>
+    <string name="skill_tree_hint">Les chiffres indiquent la difficulté d\'une étape, de 1 à 10. Les pointillés montrent ce qui aide avant. Rien n\'est verrouillé.</string>
+    <string name="skill_mastered">Maîtrisé</string>
+    <string name="skill_passed">Dépassé par une étape plus difficile</string>
+    <string name="skill_in_progress">En cours</string>
+    <string name="skill_ready">Prêt à essayer</string>
+    <string name="skill_ahead">À venir</string>
+    <string name="skill_first_time_xp">XP la première fois : %1$d</string>
+    <string name="summary_xp">+%1$d XP</string>
+    <string name="summary_level_up">Niveau %1$d atteint</string>
+    <string name="summary_rank_up">Nouveau rang : %1$s</string>
+    <string name="summary_mastered">Maîtrisé : %1$s</string>
 </resources>

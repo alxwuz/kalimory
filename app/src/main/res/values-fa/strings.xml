@@ -1367,4 +1367,24 @@
     <string name="program_next_step_program">از این پس در برنامه</string>
     <string name="program_loop_time_limit">محدودیت زمانی چرخه</string>
     <string name="program_loop_time_up">زمان چرخه تمام شد</string>
+    <string name="rank_none">بدون رتبه</string>
+    <string name="rank_name">رتبهٔ %1$s</string>
+    <string name="rank_score">امتیاز %1$d. رتبهٔ %2$s از %3$d شروع می‌شود.</string>
+    <string name="rank_first">برای گرفتن رتبه، به معیار عبور یک مرحله برسید.</string>
+    <string name="rank_top">بالاترین رتبه</string>
+    <string name="level_reached">سطح %1$d</string>
+    <string name="level_xp">XP: %1$d / %2$d</string>
+    <string name="skill_tree">درخت مهارت‌ها</string>
+    <string name="skill_tree_count">انجام‌شده: %1$d از %2$d</string>
+    <string name="skill_tree_hint">عددها سختی هر مرحله را از ۱ تا ۱۰ نشان می‌دهند. خط‌چین‌ها نشان می‌دهند چه چیزی از پیش کمک می‌کند. هیچ چیز قفل نیست.</string>
+    <string name="skill_mastered">تسلط‌یافته</string>
+    <string name="skill_passed">با مرحلهٔ سخت‌تر رد شده</string>
+    <string name="skill_in_progress">در حال تمرین</string>
+    <string name="skill_ready">آمادهٔ امتحان</string>
+    <string name="skill_ahead">پیشِ رو</string>
+    <string name="skill_first_time_xp">XP برای بار اول: %1$d</string>
+    <string name="summary_xp">+%1$d XP</string>
+    <string name="summary_level_up">به سطح %1$d رسیدید</string>
+    <string name="summary_rank_up">رتبهٔ جدید: %1$s</string>
+    <string name="summary_mastered">تسلط بر: %1$s</string>
 </resources>

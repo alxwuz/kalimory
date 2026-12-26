@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- App Name -->
-    <string name="app_name" translatable="false">Kalimory</string>
+    <string name="app_name" translatable="false">Kalimory Ranks</string>
     <!-- Common -->
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
@@ -1369,4 +1369,25 @@
     <string name="settings_cue_test">Test</string>
     <string name="program_loop_time_limit">Loop time limit</string>
     <string name="program_loop_time_up">Loop time is up</string>
+    <!-- Ranks, XP and the skill tree -->
+    <string name="rank_none">Unranked</string>
+    <string name="rank_name">Rank %1$s</string>
+    <string name="rank_score">Score %1$d. Rank %2$s starts at %3$d.</string>
+    <string name="rank_first">Reach the move-on standard of a step to earn a rank.</string>
+    <string name="rank_top">The highest rank</string>
+    <string name="level_reached">Level %1$d</string>
+    <string name="level_xp">XP: %1$d / %2$d</string>
+    <string name="skill_tree">Skill tree</string>
+    <string name="skill_tree_count">Done: %1$d of %2$d</string>
+    <string name="skill_tree_hint">Numbers show how hard a step is, from 1 to 10. Dashed lines show what else helps first. Nothing is locked.</string>
+    <string name="skill_mastered">Mastered</string>
+    <string name="skill_passed">Passed by a harder step</string>
+    <string name="skill_in_progress">In progress</string>
+    <string name="skill_ready">Ready to try</string>
+    <string name="skill_ahead">Ahead</string>
+    <string name="skill_first_time_xp">XP for the first time: %1$d</string>
+    <string name="summary_xp">+%1$d XP</string>
+    <string name="summary_level_up">Level %1$d reached</string>
+    <string name="summary_rank_up">New rank: %1$s</string>
+    <string name="summary_mastered">Mastered: %1$s</string>
 </resources>

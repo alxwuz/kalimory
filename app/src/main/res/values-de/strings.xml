@@ -1363,4 +1363,24 @@
     <string name="settings_cue_test">Testen</string>
     <string name="program_loop_time_limit">Zeitlimit für die Schleife</string>
     <string name="program_loop_time_up">Zeitlimit erreicht</string>
+    <string name="rank_none">Ohne Rang</string>
+    <string name="rank_name">Rang %1$s</string>
+    <string name="rank_score">Wertung %1$d. Rang %2$s beginnt bei %3$d.</string>
+    <string name="rank_first">Erreiche das Ziel einer Stufe, um einen Rang zu erhalten.</string>
+    <string name="rank_top">Der höchste Rang</string>
+    <string name="level_reached">Level %1$d</string>
+    <string name="level_xp">XP: %1$d / %2$d</string>
+    <string name="skill_tree">Skill-Baum</string>
+    <string name="skill_tree_count">Geschafft: %1$d von %2$d</string>
+    <string name="skill_tree_hint">Die Zahlen zeigen, wie schwer eine Stufe ist, von 1 bis 10. Gestrichelte Linien zeigen, was vorher hilft. Nichts ist gesperrt.</string>
+    <string name="skill_mastered">Gemeistert</string>
+    <string name="skill_passed">Durch eine schwerere Stufe überholt</string>
+    <string name="skill_in_progress">In Arbeit</string>
+    <string name="skill_ready">Bereit zum Ausprobieren</string>
+    <string name="skill_ahead">Noch vor dir</string>
+    <string name="skill_first_time_xp">XP beim ersten Mal: %1$d</string>
+    <string name="summary_xp">+%1$d XP</string>
+    <string name="summary_level_up">Level %1$d erreicht</string>
+    <string name="summary_rank_up">Neuer Rang: %1$s</string>
+    <string name="summary_mastered">Gemeistert: %1$s</string>
 </resources>

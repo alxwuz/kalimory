@@ -48,6 +48,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.gonbei774.calisthenicsmemory.R
+import io.github.gonbei774.calisthenicsmemory.data.rank.Gains
+import io.github.gonbei774.calisthenicsmemory.ui.screens.rank.GainsCard
 import io.github.gonbei774.calisthenicsmemory.data.v2.ExerciseKind
 import io.github.gonbei774.calisthenicsmemory.data.v2.ExerciseResult
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.warmUpLabel
@@ -82,7 +84,11 @@ private val Overshoot = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
 @Composable
 fun WorkoutSummaryScreen(viewModel: TrainingViewModel, sessionId: Long, onDone: () -> Unit) {
     var summary by remember(sessionId) { mutableStateOf<WorkoutSummary?>(null) }
-    LaunchedEffect(sessionId) { summary = viewModel.loadWorkoutSummary(sessionId) }
+    var gains by remember(sessionId) { mutableStateOf<Gains?>(null) }
+    LaunchedEffect(sessionId) {
+        summary = viewModel.loadWorkoutSummary(sessionId)
+        gains = viewModel.loadGains(sessionId)
+    }
 
     Column(
         Modifier
@@ -114,7 +120,7 @@ fun WorkoutSummaryScreen(viewModel: TrainingViewModel, sessionId: Long, onDone: 
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            summary?.let { SummaryContent(viewModel, it) }
+            summary?.let { SummaryContent(viewModel, it, gains) }
             if (short) Column { share() }
         }
         Spacer(Modifier.height(Spacing.l))
@@ -124,7 +130,7 @@ fun WorkoutSummaryScreen(viewModel: TrainingViewModel, sessionId: Long, onDone: 
 }
 
 @Composable
-private fun SummaryContent(viewModel: TrainingViewModel, summary: WorkoutSummary) {
+private fun SummaryContent(viewModel: TrainingViewModel, summary: WorkoutSummary, gains: Gains?) {
     val title = remember { Animatable(0f) }
     val counts = remember { Animatable(0f) }
     val todayFill = remember { Animatable(0f) }
@@ -162,6 +168,8 @@ private fun SummaryContent(viewModel: TrainingViewModel, summary: WorkoutSummary
             PrChip("${pb.exerciseName} · ${stringResource(R.string.value_with_unit, pb.value, unitFor(pb.value, unit))}", "${pb.previousBest}")
         }
     }
+
+    gains?.takeIf { it.xp > 0 }?.let { GainsCard(it) }
 
     if (summary.exercises.isNotEmpty()) {
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {

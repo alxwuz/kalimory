@@ -13,6 +13,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import io.github.gonbei774.calisthenicsmemory.R
 import io.github.gonbei774.calisthenicsmemory.data.progression.Progressions
+import io.github.gonbei774.calisthenicsmemory.data.review.MovementFamily
+import io.github.gonbei774.calisthenicsmemory.ui.screens.rank.StandingCard
 import io.github.gonbei774.calisthenicsmemory.ui.screens.view.ChallengeView
 import io.github.gonbei774.calisthenicsmemory.viewmodel.TrainingViewModel
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalLargeTopBar
@@ -29,12 +31,14 @@ fun ClimbScreen(
     onOpenCatalogue: () -> Unit,
     onOpenExercise: (Long) -> Unit,
     onStartExercise: (Long) -> Unit = {},
+    onOpenTree: (MovementFamily) -> Unit = {},
 ) {
     val exercises by viewModel.exercises.collectAsState()
     val records by viewModel.history.collectAsState()
     val unfollowed by viewModel.unfollowedChains.collectAsState()
     val progressions = remember(exercises, records, unfollowed) { Progressions.chains(exercises, records, unfollowed) }
     val allUnfollowed = progressions.isEmpty() && exercises.any { it.catalogId != null }
+    val standing by viewModel.standing.collectAsState()
     val topBar = androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(topBar.nestedScrollConnection)) {
         KalLargeTopBar(stringResource(R.string.nav_climb), topBar)
@@ -53,6 +57,7 @@ fun ClimbScreen(
                 val next = exercises.firstOrNull { it.catalogId == progress.next?.id }
                 if (next != null) onStartExercise(next.id) else onOpenChain(progress.chain.id)
             },
+            header = standing?.let { { StandingCard(it, onOpenTree) } },
         )
     }
 }

@@ -1472,4 +1472,24 @@
     <string name="settings_cue_test">اختبار</string>
     <string name="program_loop_time_limit">الحد الزمني للجولة المتكررة</string>
     <string name="program_loop_time_up">انتهى وقت الجولة المتكررة</string>
+    <string name="rank_none">بلا رتبة</string>
+    <string name="rank_name">الرتبة %1$s</string>
+    <string name="rank_score">النتيجة %1$d. تبدأ الرتبة %2$s من %3$d.</string>
+    <string name="rank_first">حقّق معيار الانتقال في خطوة لتحصل على رتبة.</string>
+    <string name="rank_top">أعلى رتبة</string>
+    <string name="level_reached">المستوى %1$d</string>
+    <string name="level_xp">XP: %1$d / %2$d</string>
+    <string name="skill_tree">شجرة المهارات</string>
+    <string name="skill_tree_count">المنجز: %1$d من %2$d</string>
+    <string name="skill_tree_hint">توضّح الأرقام صعوبة الخطوة من 1 إلى 10. وتوضّح الخطوط المتقطعة ما يفيد التدرب عليه أولًا. لا شيء مقفل.</string>
+    <string name="skill_mastered">متقنة</string>
+    <string name="skill_passed">تجاوزتها بخطوة أصعب</string>
+    <string name="skill_in_progress">قيد التدريب</string>
+    <string name="skill_ready">جاهزة للتجربة</string>
+    <string name="skill_ahead">لاحقًا</string>
+    <string name="skill_first_time_xp">نقاط XP لأول مرة: %1$d</string>
+    <string name="summary_xp">+%1$d XP</string>
+    <string name="summary_level_up">بلغت المستوى %1$d</string>
+    <string name="summary_rank_up">رتبة جديدة: %1$s</string>
+    <string name="summary_mastered">أتقنت: %1$s</string>
 </resources>

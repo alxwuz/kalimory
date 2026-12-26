@@ -51,6 +51,8 @@ fun ChallengeView(
     selectedPeriod: Period?,
     onExerciseClick: (Exercise) -> Unit,
     onStartNext: (ChainProgress) -> Unit = {},
+    // What stands above the progressions and scrolls away with them.
+    header: (@Composable () -> Unit)? = null,
 ) {
     val firstDay = firstDayOfWeek()
     val viewModel: TrainingViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
@@ -94,6 +96,7 @@ fun ChallengeView(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        header?.let { item { it() } }
         // Followed chains first; the exercise targets the Challenge tab showed stay below.
         progressionsSection(progressions, onOpenChain, onOpenCatalogue, allUnfollowed, onStartNext)
 

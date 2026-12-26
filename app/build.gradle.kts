@@ -38,7 +38,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.wildebeast2521.kalimory"
+        applicationId = "io.github.alxwuz.kalimory"
         minSdk = 26
         targetSdk = 35
         // Kalimory's own numbering, starting fresh with its own application ID.

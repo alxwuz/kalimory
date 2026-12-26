@@ -1393,4 +1393,24 @@
     <string name="settings_cue_test">Перевірити</string>
     <string name="program_loop_time_limit">Обмеження часу циклу</string>
     <string name="program_loop_time_up">Час циклу вичерпано</string>
+    <string name="rank_none">Без рангу</string>
+    <string name="rank_name">Ранг %1$s</string>
+    <string name="rank_score">Рахунок: %1$d. Ранг %2$s починається з %3$d.</string>
+    <string name="rank_first">Виконайте норму будь-якого кроку, щоб отримати ранг.</string>
+    <string name="rank_top">Найвищий ранг</string>
+    <string name="level_reached">Рівень %1$d</string>
+    <string name="level_xp">XP: %1$d / %2$d</string>
+    <string name="skill_tree">Дерево навичок</string>
+    <string name="skill_tree_count">Пройдено: %1$d з %2$d</string>
+    <string name="skill_tree_hint">Числа показують складність кроку від 1 до 10. Пунктир показує, що ще корисно освоїти спочатку. Нічого не заблоковано.</string>
+    <string name="skill_mastered">Опановано</string>
+    <string name="skill_passed">Пройдено на складнішому кроці</string>
+    <string name="skill_in_progress">У процесі</string>
+    <string name="skill_ready">Можна пробувати</string>
+    <string name="skill_ahead">Попереду</string>
+    <string name="skill_first_time_xp">XP за перший раз: %1$d</string>
+    <string name="summary_xp">+%1$d XP</string>
+    <string name="summary_level_up">Досягнуто рівня %1$d</string>
+    <string name="summary_rank_up">Новий ранг: %1$s</string>
+    <string name="summary_mastered">Опановано: %1$s</string>
 </resources>

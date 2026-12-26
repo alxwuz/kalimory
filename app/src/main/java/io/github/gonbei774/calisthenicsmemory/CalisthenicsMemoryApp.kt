@@ -102,6 +102,7 @@ import io.github.gonbei774.calisthenicsmemory.ui.screens.today.ResumableWorkout
 import io.github.gonbei774.calisthenicsmemory.ui.screens.today.TodayScreen
 import io.github.gonbei774.calisthenicsmemory.ui.screens.summary.WorkoutSummaryScreen
 import io.github.gonbei774.calisthenicsmemory.ui.screens.climb.ClimbScreen
+import io.github.gonbei774.calisthenicsmemory.ui.screens.rank.SkillTreeScreen
 import io.github.gonbei774.calisthenicsmemory.ui.screens.RecordScreen
 import io.github.gonbei774.calisthenicsmemory.ui.screens.CreateScreen
 import io.github.gonbei774.calisthenicsmemory.ui.screens.SettingsScreenNew
@@ -222,7 +223,7 @@ fun CalisthenicsMemoryApp(
     // registered later and still take precedence.
     fun parentOf(screen: Screen): Screen? = when (screen) {
         Screen.Home -> null
-        Screen.ToDo, Screen.Create, Screen.Settings, Screen.ProgramList, Screen.IntervalList, Screen.Catalogue, Screen.WeeklyReview, Screen.Year, Screen.BodyWeight, Screen.RestTimer -> Screen.Home
+        Screen.ToDo, Screen.Create, Screen.Settings, Screen.ProgramList, Screen.IntervalList, Screen.Catalogue, Screen.WeeklyReview, Screen.Year, Screen.BodyWeight, Screen.RestTimer, is Screen.SkillTree -> Screen.Home
         is Screen.CatalogueChain -> screen.returnTo
         is Screen.BodyMap -> if (screen.fromReview) Screen.WeeklyReview else Screen.Home
         is Screen.ExerciseDetail -> if (screen.fromLibrary) Screen.Create else Screen.Home
@@ -504,6 +505,7 @@ fun CalisthenicsMemoryApp(
                                     // A target's exercise opens on its own page.
                                     onOpenExercise = { id -> currentScreen = Screen.ExerciseDetail(id) },
                                     onStartExercise = { id -> currentScreen = Screen.Workout(exerciseId = id, fromToday = true) },
+                                    onOpenTree = { family -> currentScreen = Screen.SkillTree(family) },
                                 )
                                 PrimaryDestination.PROGRESS -> ViewScreen(
                                     viewModel = viewModel,
@@ -643,6 +645,14 @@ fun CalisthenicsMemoryApp(
                     }
                     is Screen.RestTimer -> {
                         WorkoutGrows { WorkoutPhaseHost { RestTimerScreen(onClose = { currentScreen = Screen.Home }) } }
+                    }
+                    is Screen.SkillTree -> {
+                        SkillTreeScreen(
+                            viewModel = viewModel,
+                            startFamily = screen.family,
+                            onNavigateBack = { currentScreen = Screen.Home },
+                            onStartExercise = { id -> currentScreen = Screen.Workout(exerciseId = id, fromToday = true) },
+                        )
                     }
                     is Screen.BodyWeight -> {
                         BodyWeightScreen(viewModel = viewModel, onNavigateBack = { currentScreen = Screen.Home })

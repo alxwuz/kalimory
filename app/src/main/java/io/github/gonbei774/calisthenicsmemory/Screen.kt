@@ -2,6 +2,7 @@ package io.github.gonbei774.calisthenicsmemory
 
 import androidx.compose.runtime.saveable.mapSaver
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Standard
+import io.github.gonbei774.calisthenicsmemory.data.review.MovementFamily
 
 sealed class Screen {
     object Home : Screen()
@@ -13,6 +14,7 @@ sealed class Screen {
     object Year : Screen()
     data class BodyMap(val fromReview: Boolean = false) : Screen()
     object BodyWeight : Screen()
+    data class SkillTree(val family: MovementFamily = MovementFamily.PUSH) : Screen()
     object RestTimer : Screen()
     data class Record(val exerciseId: Long? = null, val fromToDo: Boolean = false) : Screen()
     // fromToday: opened from the Today destination, so back returns there.
@@ -83,6 +85,10 @@ internal val ScreenSaver = mapSaver(
                     put("fromReview", screen.fromReview)
                 }
                 Screen.BodyWeight -> put("type", "BodyWeight")
+                is Screen.SkillTree -> {
+                    put("type", "SkillTree")
+                    put("family", screen.family.name)
+                }
                 Screen.RestTimer -> put("type", "RestTimer")
                 Screen.ProgramList -> put("type", "ProgramList")
                 Screen.IntervalList -> put("type", "IntervalList")
@@ -154,6 +160,7 @@ internal val ScreenSaver = mapSaver(
             "Year" -> Screen.Year
             "BodyMap" -> Screen.BodyMap(map["fromReview"] as? Boolean ?: false)
             "BodyWeight" -> Screen.BodyWeight
+            "SkillTree" -> Screen.SkillTree(MovementFamily.entries.firstOrNull { it.name == map["family"] } ?: MovementFamily.PUSH)
             "RestTimer" -> Screen.RestTimer
             "ProgramList" -> Screen.ProgramList
             "IntervalList" -> Screen.IntervalList

@@ -1390,4 +1390,24 @@
     <string name="settings_cue_test">Проверить</string>
     <string name="program_loop_time_limit">Лимит времени цикла</string>
     <string name="program_loop_time_up">Время цикла истекло</string>
+    <string name="rank_none">Без ранга</string>
+    <string name="rank_name">Ранг %1$s</string>
+    <string name="rank_score">Счёт: %1$d. Ранг %2$s начинается с %3$d.</string>
+    <string name="rank_first">Выполните норму любого шага, чтобы получить ранг.</string>
+    <string name="rank_top">Высший ранг</string>
+    <string name="level_reached">Уровень %1$d</string>
+    <string name="level_xp">XP: %1$d / %2$d</string>
+    <string name="skill_tree">Дерево навыков</string>
+    <string name="skill_tree_count">Пройдено: %1$d из %2$d</string>
+    <string name="skill_tree_hint">Числа показывают сложность шага от 1 до 10. Пунктир показывает, что ещё полезно освоить сначала. Ничего не заблокировано.</string>
+    <string name="skill_mastered">Освоено</string>
+    <string name="skill_passed">Пройдено на более сложном шаге</string>
+    <string name="skill_in_progress">В процессе</string>
+    <string name="skill_ready">Можно пробовать</string>
+    <string name="skill_ahead">Впереди</string>
+    <string name="skill_first_time_xp">XP за первый раз: %1$d</string>
+    <string name="summary_xp">+%1$d XP</string>
+    <string name="summary_level_up">Достигнут уровень %1$d</string>
+    <string name="summary_rank_up">Новый ранг: %1$s</string>
+    <string name="summary_mastered">Освоено: %1$s</string>
 </resources>

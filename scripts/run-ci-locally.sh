@@ -31,7 +31,7 @@ scripts/check-apk-permissions.sh app/build/outputs/apk/debug/*.apk
 python3 -I scripts/apk-size-report.py app/build/outputs/apk/debug/*.apk
 
 if (( device )); then
-  adb -s "$ANDROID_SERIAL" uninstall io.github.wildebeast2521.kalimory >/dev/null 2>&1 || true
+  adb -s "$ANDROID_SERIAL" uninstall io.github.alxwuz.kalimory >/dev/null 2>&1 || true
   ./gradlew connectedDebugAndroidTest
 else
   note=" (device tests not run)"

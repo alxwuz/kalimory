@@ -1328,4 +1328,24 @@
     <string name="settings_cue_test">测试</string>
     <string name="program_loop_time_limit">循环时限</string>
     <string name="program_loop_time_up">循环时间已到</string>
+    <string name="rank_none">未定级</string>
+    <string name="rank_name">%1$s 级</string>
+    <string name="rank_score">得分 %1$d。%2$s 级从 %3$d 开始。</string>
+    <string name="rank_first">达到任一步骤的进阶标准即可获得等级。</string>
+    <string name="rank_top">最高等级</string>
+    <string name="level_reached">等级 %1$d</string>
+    <string name="level_xp">XP: %1$d / %2$d</string>
+    <string name="skill_tree">技能树</string>
+    <string name="skill_tree_count">已完成：%1$d / %2$d</string>
+    <string name="skill_tree_hint">数字表示步骤难度，从 1 到 10。虚线表示先练哪些会有帮助。没有任何内容被锁定。</string>
+    <string name="skill_mastered">已掌握</string>
+    <string name="skill_passed">已通过更难的步骤</string>
+    <string name="skill_in_progress">进行中</string>
+    <string name="skill_ready">可以尝试</string>
+    <string name="skill_ahead">后续</string>
+    <string name="skill_first_time_xp">首次达成获得 XP：%1$d</string>
+    <string name="summary_xp">+%1$d XP</string>
+    <string name="summary_level_up">达到等级 %1$d</string>
+    <string name="summary_rank_up">新等级：%1$s</string>
+    <string name="summary_mastered">已掌握：%1$s</string>
 </resources>

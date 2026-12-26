@@ -3,7 +3,9 @@ package io.github.gonbei774.calisthenicsmemory.ui.screens
 import androidx.compose.runtime.Composable
 import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.CatalogueChainScreen
 import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.CatalogueScreen
+import io.github.gonbei774.calisthenicsmemory.data.review.MovementFamily
 import io.github.gonbei774.calisthenicsmemory.ui.screens.exercise.ExerciseScreen
+import io.github.gonbei774.calisthenicsmemory.ui.screens.rank.SkillTreeScreen
 import io.github.gonbei774.calisthenicsmemory.ui.screens.review.BodyMapScreen
 import io.github.gonbei774.calisthenicsmemory.ui.screens.review.WeeklyReviewScreen
 import io.github.gonbei774.calisthenicsmemory.ui.screens.summary.WorkoutSummaryScreen
@@ -25,6 +27,7 @@ internal object ScreenCatalogue {
         "WeeklyReview" to { WeeklyReviewScreen(it, {}, {}) },
         "BodyMap" to { BodyMapScreen(it, {}) },
         "BodyWeight" to { BodyWeightScreen(it, {}) },
+        "SkillTree" to { SkillTreeScreen(it, MovementFamily.PUSH, {}, {}) },
         "RestTimer" to { RestTimerScreen({}) },
         "Record" to { RecordScreen(it, {}, initialExerciseId = 1L) },
         "Workout" to { WorkoutScreen(it, {}, initialExerciseId = 1L) },
