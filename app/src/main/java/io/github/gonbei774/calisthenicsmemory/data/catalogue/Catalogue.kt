@@ -2762,7 +2762,7 @@ object Catalogue {
                     DYNAMIC, BILATERAL, difficulty = 9,
                     working = Standard(3, 1), moveOn = Standard(3, 3),
                     primaryMuscles = setOf(Muscle.CHEST, Muscle.LATS), secondaryMuscles = setOf(Muscle.SHOULDERS, Muscle.BICEPS, Muscle.FOREARMS),
-                    equipment = setOf(Equipment.RINGS),
+                    equipment = setOf(Equipment.RINGS), prerequisites = setOf("rings.dip"),
                 ),
                 CatalogueStep(
                     "iron_cross.full", "iron_cross", R.string.cat_iron_cross_full, R.string.cat_iron_cross_full_desc, R.string.cat_iron_cross_full_cues,

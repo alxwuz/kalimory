@@ -111,7 +111,7 @@
 | Step | Level | Start | Move on | Muscles | Equipment | Builds on | |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1. Band-assisted iron cross | 8 | 3 × 3 s | 3 × 10 s | chest, lats; shoulders, biceps | gymnastic rings, resistance band | Ring dip | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ring%20strength%20%E2%80%BA%20Band-assisted%20iron%20cross) |
-| 2. Iron cross negative | 9 | 3 × 1 | 3 × 3 | chest, lats; shoulders, biceps, forearms | gymnastic rings | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ring%20strength%20%E2%80%BA%20Iron%20cross%20negative) |
+| 2. Iron cross negative | 9 | 3 × 1 | 3 × 3 | chest, lats; shoulders, biceps, forearms | gymnastic rings | Ring dip | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ring%20strength%20%E2%80%BA%20Iron%20cross%20negative) |
 | 3. Iron cross | 10 | 3 × 2 s | 3 × 8 s | chest, lats; shoulders, biceps, forearms | gymnastic rings | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ring%20strength%20%E2%80%BA%20Iron%20cross) |
 | 4. Maltese | 10 | 3 × 1 s | 3 × 5 s | shoulders, chest; biceps, abdominals, forearms | gymnastic rings | Planche | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ring%20strength%20%E2%80%BA%20Maltese) |
 

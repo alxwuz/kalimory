@@ -1407,7 +1407,7 @@
     <string name="program_loop_time_up">Se acabó el tiempo del circuito</string>
     <string name="rank_none">Sin rango</string>
     <string name="rank_name">Rango %1$s</string>
-    <string name="rank_score">Puntuación: %1$d de %3$d para el rango %2$s</string>
+    <string name="rank_score">Puntuación: %1$d / %3$d (rango %2$s)</string>
     <string name="rank_first">Cumple el estándar de avance de un paso de %1$s, %2$s, %3$s o %4$s para conseguir tu primer rango.</string>
     <string name="rank_top">El rango más alto</string>
     <string name="level_reached">Nivel %1$d</string>

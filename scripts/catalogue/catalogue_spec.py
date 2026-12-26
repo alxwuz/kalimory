@@ -1183,7 +1183,7 @@ CHAINS = [
          ["Arms straight, rings turned slightly out", "Open only as far as you can hold steady", "Build up over months, not weeks"], ["rings.dip"]),
         ("negative", "Iron cross negative", D, B, 9, (3, 1), (3, 3), ["chest", "lats"], ["shoulders", "biceps", "forearms"], ["RINGS"],
          "From a ring support, lowering slowly with straight arms out to the sides towards a cross.",
-         ["Start from a steady support", "Keep your elbows straight as the rings move out", "Stop while you still have control and come down"], []),
+         ["Start from a steady support", "Keep your elbows straight as the rings move out", "Stop while you still have control and come down"], ["rings.dip"]),
         ("full", "Iron cross", I, B, 10, (3, 2), (3, 8), ["chest", "lats"], ["shoulders", "biceps", "forearms"], ["RINGS"],
          "Holding yourself upright between the rings with straight arms stretched out level to each side.",
          ["Arms level and straight", "Pull your shoulders down", "Body still, legs together"], []),

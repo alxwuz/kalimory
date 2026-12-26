@@ -1,5 +1,17 @@
 package io.github.gonbei774.calisthenicsmemory.ui.components.motion
 
+import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.icon
+import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.glyph
+import io.github.gonbei774.calisthenicsmemory.ui.icons.AppIcons
+import io.github.gonbei774.calisthenicsmemory.ui.design.component.PatternGlyph
+import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalPatternGlyph
+import io.github.gonbei774.calisthenicsmemory.data.review.WeeklyReview
+import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
+import io.github.gonbei774.calisthenicsmemory.data.Exercise
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.size
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -17,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -25,6 +38,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.CatalogueStep
@@ -59,8 +73,10 @@ private class FigureColors(val near: Color, val far: Color, val working: Color, 
 @Composable
 private fun figureColors(): FigureColors {
     val scheme = MaterialTheme.colorScheme
+    // Two greys of its own: in high contrast the text colours are too alike, and too close to the muscle colour.
+    val ground = scheme.surfaceContainerHigh
     return FigureColors(
-        near = scheme.onSurface, far = scheme.onSurfaceVariant, working = TrainingColors.muscle(3), farWorking = TrainingColors.muscle(2),
+        near = lerp(scheme.onSurface, ground, 0.15f), far = lerp(scheme.onSurface, ground, 0.45f), working = TrainingColors.muscle(3), farWorking = TrainingColors.muscle(2),
         gear = LocalKalColors.current.border, soft = scheme.primary, floor = scheme.outline,
     )
 }
@@ -99,7 +115,30 @@ fun ExerciseThumbnail(step: CatalogueStep, modifier: Modifier = Modifier, tint: 
     val motion = remember(step.id) { ExerciseMotions.of(context, step.id) } ?: return
     val colors = figureColors()
     val plain = remember(tint, colors.gear) { FigureColors(tint, tint, tint, tint, colors.gear, colors.gear, colors.gear) }
-    Canvas(modifier.clearAndSetSemantics {}) { figure(motion, motion.still, plain, emptySet(), still = true) }
+    // Straps and walls run on past the picture, so it ends at its own edge.
+    Canvas(modifier.clipToBounds().clearAndSetSemantics {}) { figure(motion, motion.still, plain, emptySet(), still = true) }
+}
+
+/** The step's working position on a quiet tile, so a list can be scanned by shape. */
+@Composable
+fun StepPicture(step: CatalogueStep, modifier: Modifier = Modifier, size: Dp = 48.dp) {
+    Box(modifier.size(size).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.secondaryContainer).padding(Spacing.xs)) {
+        ExerciseThumbnail(step, Modifier.fillMaxSize(), MaterialTheme.colorScheme.onSecondaryContainer)
+    }
+}
+
+/** An exercise in a list: its step's picture, or for one of the person's own the shape of its movement. */
+@Composable
+fun ExercisePicture(exercise: Exercise, modifier: Modifier = Modifier, size: Dp = 48.dp) {
+    val step = exercise.catalogId?.let { Catalogue.step(it) }
+    if (step != null) {
+        StepPicture(step, modifier, size)
+    } else {
+        val family = WeeklyReview.familyOf(exercise)
+        Box(modifier.size(size), contentAlignment = Alignment.Center) {
+            KalPatternGlyph(family?.glyph() ?: PatternGlyph.Own, family?.icon() ?: AppIcons.Exercise, size = size * 0.85f)
+        }
+    }
 }
 
 private fun DrawScope.figure(motion: ExerciseMotion, joints: Joints, colors: FigureColors, working: Set<Part>, still: Boolean = false) {

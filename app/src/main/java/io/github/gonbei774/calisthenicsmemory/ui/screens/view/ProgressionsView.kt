@@ -1,5 +1,6 @@
 package io.github.gonbei774.calisthenicsmemory.ui.screens.view
 
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.StepPicture
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.isLargeFontScale
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.SectionHeading
 import androidx.compose.foundation.layout.Box
@@ -18,9 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import io.github.gonbei774.calisthenicsmemory.data.review.family
-import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.glyph
 import androidx.compose.ui.res.stringResource
 import io.github.gonbei774.calisthenicsmemory.R
 import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.icon
@@ -29,7 +27,6 @@ import io.github.gonbei774.calisthenicsmemory.ui.icons.AppIcons
 import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.standardText
 import io.github.gonbei774.calisthenicsmemory.ui.theme.Spacing
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalButton
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalPatternGlyph
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalProgressBar
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalReadyChip
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalStepline
@@ -90,7 +87,7 @@ private fun ChainCard(progress: ChainProgress, onStart: (() -> Unit)? = null, on
     ) {
         Column(Modifier.fillMaxWidth().padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                KalPatternGlyph(progress.chain.pattern.family().glyph(), progress.chain.pattern.family().icon(), size = 32.dp)
+                StepPicture(progress.step)
                 Box(Modifier.weight(1f)) {
                     // The chain's name is only news when it is not the exercise's own, as "Push-up" under "Push-up" was.
                     val chainName = stringResource(progress.chain.name)

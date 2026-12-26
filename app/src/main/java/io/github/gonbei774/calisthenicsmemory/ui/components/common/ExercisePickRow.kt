@@ -1,5 +1,6 @@
 package io.github.gonbei774.calisthenicsmemory.ui.components.common
 
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExercisePicture
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -20,12 +21,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.gonbei774.calisthenicsmemory.R
-import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalPatternGlyph
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.PatternGlyph
-import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.icon
-import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.glyph
-import io.github.gonbei774.calisthenicsmemory.data.review.family
 import io.github.gonbei774.calisthenicsmemory.data.Exercise
 import io.github.gonbei774.calisthenicsmemory.ui.components.targetText
 import io.github.gonbei774.calisthenicsmemory.ui.icons.AppIcons
@@ -51,14 +46,7 @@ fun ExercisePickRow(exercise: Exercise, onClick: () -> Unit, showGroup: Boolean 
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
-            val family = exercise.catalogId?.let { id ->
-                Catalogue.step(id)
-                    ?.let { Catalogue.chain(it.chainId) }?.pattern?.family()
-            }
-            KalPatternGlyph(
-                family?.glyph() ?: PatternGlyph.Own,
-                family?.icon() ?: AppIcons.Exercise,
-            )
+            ExercisePicture(exercise)
             Column(Modifier.weight(1f)) {
                 Text(exercise.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 FlowRow(

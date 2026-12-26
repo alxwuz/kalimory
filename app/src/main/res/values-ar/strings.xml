@@ -1474,7 +1474,7 @@
     <string name="program_loop_time_up">انتهى وقت الجولة المتكررة</string>
     <string name="rank_none">بلا رتبة</string>
     <string name="rank_name">الرتبة %1$s</string>
-    <string name="rank_score">النتيجة %1$d من %3$d للرتبة %2$s</string>
+    <string name="rank_score">النتيجة: %1$d / %3$d (الرتبة %2$s)</string>
     <string name="rank_first">حقّق معيار الانتقال في خطوة من %1$s أو %2$s أو %3$s أو %4$s لتحصل على أول رتبة.</string>
     <string name="rank_top">أعلى رتبة</string>
     <string name="level_reached">المستوى %1$d</string>

@@ -1372,7 +1372,7 @@
     <!-- Ranks, XP and the skill tree -->
     <string name="rank_none">Unranked</string>
     <string name="rank_name">Rank %1$s</string>
-    <string name="rank_score">Score %1$d of %3$d for rank %2$s</string>
+    <string name="rank_score">Score: %1$d / %3$d (rank %2$s)</string>
     <string name="rank_first">Meet a step\'s move-on standard in %1$s, %2$s, %3$s or %4$s to get your first rank.</string>
     <string name="rank_top">The highest rank</string>
     <string name="level_reached">Level %1$d</string>

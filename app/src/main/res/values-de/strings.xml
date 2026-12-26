@@ -1365,7 +1365,7 @@
     <string name="program_loop_time_up">Zeitlimit erreicht</string>
     <string name="rank_none">Ohne Rang</string>
     <string name="rank_name">Rang %1$s</string>
-    <string name="rank_score">Wertung %1$d von %3$d für Rang %2$s</string>
+    <string name="rank_score">Wertung: %1$d / %3$d (Rang %2$s)</string>
     <string name="rank_first">Erreiche den Standard zum Weitergehen einer Stufe in %1$s, %2$s, %3$s oder %4$s für deinen ersten Rang.</string>
     <string name="rank_top">Der höchste Rang</string>
     <string name="level_reached">Level %1$d</string>

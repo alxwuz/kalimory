@@ -1336,7 +1336,7 @@
     <string name="program_loop_time_up">ループの制限時間に達しました</string>
     <string name="rank_none">ランクなし</string>
     <string name="rank_name">ランク %1$s</string>
-    <string name="rank_score">スコア %1$d / %3$d でランク %2$s</string>
+    <string name="rank_score">スコア: %1$d / %3$d（ランク %2$s）</string>
     <string name="rank_first">%1$s・%2$s・%3$s・%4$sのいずれかで「次に進む基準」を満たすと、最初のランクが付きます。</string>
     <string name="rank_top">最高ランク</string>
     <string name="level_reached">レベル %1$d</string>

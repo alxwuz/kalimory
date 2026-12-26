@@ -1,5 +1,7 @@
 package io.github.gonbei774.calisthenicsmemory.ui.screens.today
 
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExercisePicture
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.StepPicture
 import io.github.gonbei774.calisthenicsmemory.data.v2.setsPerDate
 import io.github.gonbei774.calisthenicsmemory.data.canStart
 import io.github.gonbei774.calisthenicsmemory.ui.navigation.MenuScrim
@@ -50,7 +52,6 @@ import androidx.compose.ui.semantics.contentDescription
 import io.github.gonbei774.calisthenicsmemory.R
 import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.icon
 import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.glyph
-import io.github.gonbei774.calisthenicsmemory.data.review.family
 import io.github.gonbei774.calisthenicsmemory.data.Rotation
 import io.github.gonbei774.calisthenicsmemory.data.TodoTask
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Standard
@@ -91,10 +92,8 @@ import io.github.gonbei774.calisthenicsmemory.util.rememberToday
 import io.github.gonbei774.calisthenicsmemory.data.v2.countsAsWork
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.isLargeFontScale
 import io.github.gonbei774.calisthenicsmemory.data.Exercise
-import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.CairnSize
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalCairn
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalPatternGlyph
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.StoneKind
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.StoneSpec
 
@@ -472,14 +471,12 @@ private val FAB_CLEARANCE = 96.dp
 private fun DoneRow(name: String, exercise: Exercise?, sets: List<Boolean>) {
     val working = sets.count { it }
     val count = pluralStringResource(R.plurals.set_count, working, working)
-    val family = exercise?.catalogId?.let { Catalogue.step(it) }
-        ?.let { Catalogue.chain(it.chainId) }?.pattern?.family()
     Row(
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$name: $count" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
-        if (family != null) KalPatternGlyph(family.glyph(), family.icon(), size = 32.dp)
+        if (exercise != null) ExercisePicture(exercise, size = 40.dp)
         Text(name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         KalCairn(
             sets.mapIndexed { i, work -> StoneSpec(i + 1L, if (work) StoneKind.Work else StoneKind.WarmUp) },
@@ -509,9 +506,7 @@ internal fun SuggestionRow(suggestion: Suggestion, onStart: () -> Unit, onDismis
                     target,
                     trailing = if (suggestion.exercise != null) AppIcons.Play else AppIcons.Forward,
                     note = note,
-                    glyph = suggestion.chain.pattern.family().let { family ->
-                        { KalPatternGlyph(family.glyph(), family.icon()) }
-                    },
+                    glyph = { StepPicture(suggestion.step) },
                     onClick = onStart,
                 )
             }

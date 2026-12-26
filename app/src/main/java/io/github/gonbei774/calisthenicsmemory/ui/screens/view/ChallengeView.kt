@@ -1,8 +1,8 @@
 package io.github.gonbei774.calisthenicsmemory.ui.screens.view
 
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExercisePicture
 import androidx.compose.ui.platform.LocalConfiguration
 import io.github.gonbei774.calisthenicsmemory.util.AppClock
-import io.github.gonbei774.calisthenicsmemory.ui.icons.AppIcons
 import io.github.gonbei774.calisthenicsmemory.ui.theme.firstDayOfWeek
 import java.time.DayOfWeek
 import androidx.compose.foundation.layout.*
@@ -17,9 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.gonbei774.calisthenicsmemory.R
-import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.icon
-import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.glyph
-import io.github.gonbei774.calisthenicsmemory.data.review.family
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -31,10 +28,7 @@ import io.github.gonbei774.calisthenicsmemory.data.progression.ChainProgress
 import io.github.gonbei774.calisthenicsmemory.data.progression.Progressions
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Standard
 import io.github.gonbei774.calisthenicsmemory.viewmodel.TrainingViewModel
-import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.unitFor
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalPatternGlyph
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.PatternGlyph
 
 // ========================================
 // ========================================
@@ -195,10 +189,6 @@ fun ChallengeExerciseCard(
     }
 
     // One quiet row per target (docs/ux.md): the shape glyph, the exercise, best of target, and a wavy bar.
-    val family = exercise.catalogId?.let { id ->
-        Catalogue.step(id)
-            ?.let { Catalogue.chain(it.chainId) }?.pattern?.family()
-    }
     val unit = stringResource(if (exercise.type == "Dynamic") R.string.unit_reps else R.string.unit_seconds)
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -209,10 +199,7 @@ fun ChallengeExerciseCard(
         onClick = onClick
     ) {
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            KalPatternGlyph(
-                family?.glyph() ?: PatternGlyph.Own,
-                family?.icon() ?: AppIcons.Exercise,
-            )
+            ExercisePicture(exercise)
             Text(exercise.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
             val detail = if (hasChallenge && status != null) {
                 val total = remember(exercise, records, selectedPeriod) { calculateActualTotal(exercise, records, selectedPeriod, firstDay = firstDay) }

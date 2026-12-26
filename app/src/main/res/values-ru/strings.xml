@@ -1392,7 +1392,7 @@
     <string name="program_loop_time_up">Время цикла истекло</string>
     <string name="rank_none">Без ранга</string>
     <string name="rank_name">Ранг %1$s</string>
-    <string name="rank_score">Очки: %1$d из %3$d до ранга %2$s</string>
+    <string name="rank_score">Очки: %1$d / %3$d (ранг %2$s)</string>
     <string name="rank_first">Выполните норму перехода шага (%1$s, %2$s, %3$s или %4$s), чтобы получить первый ранг.</string>
     <string name="rank_top">Высший ранг</string>
     <string name="level_reached">Уровень %1$d</string>

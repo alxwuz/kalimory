@@ -1,5 +1,6 @@
 package io.github.gonbei774.calisthenicsmemory.ui.components.common
 
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExercisePicture
 import io.github.gonbei774.calisthenicsmemory.ui.navigation.LocalPaneSelection
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
@@ -14,17 +15,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.gonbei774.calisthenicsmemory.R
 import io.github.gonbei774.calisthenicsmemory.data.Exercise
-import io.github.gonbei774.calisthenicsmemory.data.review.WeeklyReview
 import io.github.gonbei774.calisthenicsmemory.ui.components.targetText
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalDropdownMenu
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalIconButton
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalListRow
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalMenuEntry
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalPatternGlyph
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.PatternGlyph
 import io.github.gonbei774.calisthenicsmemory.ui.icons.AppIcons
-import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.glyph
-import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.icon
 
 /** An exercise: its movement's glyph, its name, and what was done last (else its target). */
 @Composable
@@ -37,7 +33,6 @@ fun ExerciseListRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val family = WeeklyReview.familyOf(exercise)
     val sets = exercise.targetSets
     val value = exercise.targetValue
     val supporting = when {
@@ -52,7 +47,7 @@ fun ExerciseListRow(
         onClick = onOpen,
         selected = LocalPaneSelection.current == exercise.id,
         modifier = modifier.heightIn(min = 72.dp),
-        leading = { KalPatternGlyph(family?.glyph() ?: PatternGlyph.Own, family?.icon() ?: AppIcons.Exercise) },
+        leading = { ExercisePicture(exercise) },
         trailing = {
             var menuExpanded by remember { mutableStateOf(false) }
             Box {

@@ -1,5 +1,6 @@
 package io.github.gonbei774.calisthenicsmemory.ui.components.program
 
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExercisePicture
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalConnectedChoice
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalSwitchRow
 import androidx.compose.material3.Surface
@@ -16,15 +17,11 @@ import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalButton
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalOutlinedButton
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalSheet
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalTonalButton
-import io.github.gonbei774.calisthenicsmemory.data.review.WeeklyReview
 import io.github.gonbei774.calisthenicsmemory.ui.screens.today.suggestionWhy
 import io.github.gonbei774.calisthenicsmemory.ui.screens.view.EditorSet
 import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.icon
-import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.glyph
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.segmentShape
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.SegmentGap
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.PatternGlyph
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalPatternGlyph
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalListRow
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalStepper
 import io.github.gonbei774.calisthenicsmemory.ui.design.space.KalSpace
@@ -525,7 +522,6 @@ internal fun ProgramConfirmExerciseCard(
     val why = suggestion
         ?.takeIf { s -> targets.all { it == s.target.value } && (programExercise.loopId != null || count == s.target.sets) }
         ?.let { suggestionWhy(it) }
-    val family = WeeklyReview.familyOf(exercise)
     val segments = 1 + (if (nextStep != null) 1 else 0) + (if (isExpanded) 1 else 0)
 
     Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
@@ -534,7 +530,7 @@ internal fun ProgramConfirmExerciseCard(
             supporting = listOfNotNull(summary, why).joinToString("\n"),
             shapes = ListItemDefaults.segmentedShapes(0, segments),
             onClick = onToggleExpanded,
-            leading = { KalPatternGlyph(family?.glyph() ?: PatternGlyph.Own, family?.icon() ?: AppIcons.Exercise) },
+            leading = { ExercisePicture(exercise) },
             trailing = { Icon(if (isExpanded) AppIcons.ExpandLess else AppIcons.ExpandMore, contentDescription = null) },
         )
         if (nextStep != null) {

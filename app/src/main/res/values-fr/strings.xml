@@ -1407,7 +1407,7 @@
     <string name="program_loop_time_up">Le temps du circuit est écoulé</string>
     <string name="rank_none">Non classé</string>
     <string name="rank_name">Rang %1$s</string>
-    <string name="rank_score">Score : %1$d sur %3$d pour le rang %2$s</string>
+    <string name="rank_score">Score : %1$d / %3$d (rang %2$s)</string>
     <string name="rank_first">Atteignez le standard de passage d\'une étape (%1$s, %2$s, %3$s ou %4$s) pour obtenir votre premier rang.</string>
     <string name="rank_top">Le rang le plus élevé</string>
     <string name="level_reached">Niveau %1$d</string>

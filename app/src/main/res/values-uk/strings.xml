@@ -1395,7 +1395,7 @@
     <string name="program_loop_time_up">Час циклу вичерпано</string>
     <string name="rank_none">Без рангу</string>
     <string name="rank_name">Ранг %1$s</string>
-    <string name="rank_score">Бали: %1$d з %3$d до рангу %2$s</string>
+    <string name="rank_score">Бали: %1$d / %3$d (ранг %2$s)</string>
     <string name="rank_first">Виконайте норму переходу кроку (%1$s, %2$s, %3$s або %4$s), щоб отримати перший ранг.</string>
     <string name="rank_top">Найвищий ранг</string>
     <string name="level_reached">Рівень %1$d</string>

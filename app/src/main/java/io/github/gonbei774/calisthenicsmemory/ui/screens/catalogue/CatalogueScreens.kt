@@ -28,6 +28,7 @@ import io.github.gonbei774.calisthenicsmemory.ui.components.common.CalmSearchFie
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.isLargeFontScale
 import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExerciseAnimation
 import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExerciseThumbnail
+import io.github.gonbei774.calisthenicsmemory.ui.components.motion.StepPicture
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.TopAppBarDefaults
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.recommendedRestSeconds
@@ -512,7 +513,8 @@ private fun ChainRow(chain: CatalogueChain, inLibrary: Int, onClick: () -> Unit)
         onClick = onClick,
         modifier = Modifier.enterStagger(),
         selected = LocalPaneSelection.current == chain.id,
-        leading = { KalPatternGlyph(chain.pattern.family().glyph(), chain.pattern.family().icon()) },
+        // Where the chain leads, or a group's first exercise.
+        leading = { StepPicture(if (chain.progression) chain.steps.last() else chain.steps.first()) },
         trailing = { Icon(AppIcons.Forward, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
     )
 }
@@ -521,14 +523,6 @@ private fun ChainRow(chain: CatalogueChain, inLibrary: Int, onClick: () -> Unit)
 private fun FollowRow(followed: Boolean, onChange: (Boolean) -> Unit) {
     // A toggle button; the check in it says it is on.
     KalChip(stringResource(R.string.catalogue_follow), followed, { onChange(!followed) })
-}
-
-/** The step's working position on a quiet tile, so a list can be scanned by shape. */
-@Composable
-private fun StepPicture(step: CatalogueStep) {
-    Box(Modifier.clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.secondaryContainer).padding(Spacing.xs)) {
-        ExerciseThumbnail(step, Modifier.size(48.dp), MaterialTheme.colorScheme.onSecondaryContainer)
-    }
 }
 
 @Composable

@@ -124,7 +124,8 @@ object SkillTrees {
     private fun ordered(chains: List<CatalogueChain>): List<CatalogueChain> {
         val ids = chains.map { it.id }.toSet()
         val parent = chains.associate { chain ->
-            chain.id to chain.steps.firstNotNullOfOrNull { step ->
+            // Where the chain begins says what it grows out of; a prerequisite further up is only a helping hand.
+            chain.id to chain.steps.take(2).firstNotNullOfOrNull { step ->
                 step.prerequisites.mapNotNull { Catalogue.step(it)?.chainId }.firstOrNull { it in ids && it != chain.id }
             }
         }

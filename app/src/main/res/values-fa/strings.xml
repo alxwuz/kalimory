@@ -1369,7 +1369,7 @@
     <string name="program_loop_time_up">زمان چرخه تمام شد</string>
     <string name="rank_none">بدون رتبه</string>
     <string name="rank_name">رتبهٔ %1$s</string>
-    <string name="rank_score">امتیاز %1$d از %3$d برای رتبهٔ %2$s</string>
+    <string name="rank_score">امتیاز: %1$d / %3$d (رتبهٔ %2$s)</string>
     <string name="rank_first">برای گرفتن اولین رتبه، به معیار عبور یک مرحله در %1$s، %2$s، %3$s یا %4$s برسید.</string>
     <string name="rank_top">بالاترین رتبه</string>
     <string name="level_reached">سطح %1$d</string>

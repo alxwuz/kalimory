@@ -1412,7 +1412,7 @@
     <string name="program_loop_time_up">Tempo del circuito scaduto</string>
     <string name="rank_none">Senza grado</string>
     <string name="rank_name">Grado %1$s</string>
-    <string name="rank_score">Punteggio %1$d di %3$d per il grado %2$s</string>
+    <string name="rank_score">Punteggio: %1$d / %3$d (grado %2$s)</string>
     <string name="rank_first">Raggiungi lo standard di passaggio di un passo (%1$s, %2$s, %3$s o %4$s) per ottenere il tuo primo grado.</string>
     <string name="rank_top">Il grado più alto</string>
     <string name="level_reached">Livello %1$d</string>
