@@ -50,9 +50,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.SegmentGap
+import io.github.gonbei774.calisthenicsmemory.ui.design.component.segmentShapes
 import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
@@ -305,7 +305,6 @@ internal fun searchEntries(): List<CatalogueSearch.Entry> {
 }
 
 /** Search results: each step with its chain and place in it, so similar names can be told apart. Only the rows on screen are built. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal fun LazyListScope.catalogueSearchResults(results: List<CatalogueSearch.Entry>, linked: Set<String>, onClear: (() -> Unit)? = null, onOpen: (CatalogueSearch.Entry) -> Unit) {
     if (results.isEmpty()) item {
         Column(Modifier.padding(horizontal = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -321,7 +320,7 @@ internal fun LazyListScope.catalogueSearchResults(results: List<CatalogueSearch.
         KalListRow(
             headline = entry.name,
             supporting = if (entry.chain.progression) entry.chainName + " · " + stringResource(R.string.progressions_step_of, entry.number, entry.chain.steps.size) else entry.chainName,
-            shapes = ListItemDefaults.segmentedShapes(i, results.size),
+            shapes = segmentShapes(i, results.size),
             onClick = { onOpen(entry) },
             leading = { StepPicture(entry.step) },
             trailing = {

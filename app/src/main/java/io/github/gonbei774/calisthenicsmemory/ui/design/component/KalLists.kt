@@ -62,6 +62,11 @@ fun KalListGroup(
 @Composable
 fun segmentShape(index: Int, count: Int): Shape = ListItemDefaults.segmentedShapes(index, count).shape
 
+/** The shapes of row [index] of [count] in a lazy list, where the rows cannot sit in one [KalListGroup]. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun segmentShapes(index: Int, count: Int): ListItemShapes = ListItemDefaults.segmentedShapes(index, count)
+
 /** The gap between segments. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 val SegmentGap get() = ListItemDefaults.SegmentedGap
