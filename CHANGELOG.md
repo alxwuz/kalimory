@@ -16,6 +16,7 @@ from which Kalimory was forked; their version numbers are the original app's, no
 
 - An animation for every one of the 349 steps, with the working muscles in colour. You see it on a step, on an exercise's page and before you start a workout. It works offline, and stands still when motion is reduced.
 - 24 new steps, among them the dragon squat, 90-degree push-up, strict muscle-up, hefesto, manna, front lever pulls, planche push-ups, the iron cross and the maltese.
+- Your rank and level on Today, once you have trained. Tap them to open Climb.
 - Small figures wherever an exercise is listed: the skill tree, ladders, search, your library, programs and Today.
 
 ### Fixed

@@ -110,6 +110,32 @@ fun StandingCard(standing: Standing, onOpenTree: (MovementFamily) -> Unit) {
     }
 }
 
+/** The rank and the level in one quiet line, for Today; it opens Climb. */
+@Composable
+internal fun LevelStrip(standing: Standing, onClick: () -> Unit) {
+    val rank = standing.ranks.overall.rank
+    val spoken = rankName(rank) + ", " + stringResource(R.string.level_reached, standing.level.level)
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.semantics { contentDescription = spoken },
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(Spacing.l).clearAndSetSemantics {},
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        ) {
+            RankMedal(rank)
+            // The numbers stay on Climb: here the Start button floats over this corner.
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text(stringResource(R.string.level_reached, standing.level.level), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                KalProgressBar({ standing.level.fraction })
+            }
+        }
+    }
+}
+
 @Composable
 internal fun LevelBar(level: LevelProgress, title: String = stringResource(R.string.level_reached, level.level)) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {

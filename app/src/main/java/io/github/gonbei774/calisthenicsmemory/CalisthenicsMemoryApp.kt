@@ -466,6 +466,7 @@ fun CalisthenicsMemoryApp(
                                     onStartExercise = { id, target -> currentScreen = Screen.Workout(exerciseId = id, fromToday = true, suggestedTarget = target) },
                                     onOpenChain = { chainId -> currentScreen = Screen.CatalogueChain(chainId, fromHome = true) },
                                     onOpenWeeklyReview = { currentScreen = Screen.WeeklyReview },
+                                    onOpenClimb = { primaryDestination = PrimaryDestination.CLIMB },
                                     onResume = { workout ->
                                         currentScreen = when (workout) {
                                             // The single-workout screen offers its checkpoint whenever it opens.

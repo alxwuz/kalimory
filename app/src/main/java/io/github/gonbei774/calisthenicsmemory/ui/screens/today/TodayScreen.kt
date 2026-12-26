@@ -61,6 +61,7 @@ import io.github.gonbei774.calisthenicsmemory.data.progression.Suggestions
 import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.standardText
 import io.github.gonbei774.calisthenicsmemory.ui.UiMessage
 import io.github.gonbei774.calisthenicsmemory.ui.screens.formatRecordsForClipboard
+import io.github.gonbei774.calisthenicsmemory.ui.screens.rank.LevelStrip
 import io.github.gonbei774.calisthenicsmemory.ui.screens.train.describe
 import io.github.gonbei774.calisthenicsmemory.ui.screens.train.rememberProgramSummaries
 import io.github.gonbei774.calisthenicsmemory.ui.navigation.PrimaryDestination
@@ -118,6 +119,7 @@ fun TodayScreen(
     onStartExercise: (Long, Standard) -> Unit = { _, _ -> },
     onOpenChain: (String) -> Unit = {},
     onOpenWeeklyReview: () -> Unit = {},
+    onOpenClimb: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
@@ -308,6 +310,8 @@ fun TodayScreen(
                 stringResource(R.string.today_start), AppIcons.Workout, onClick = { showStartSheet = true },
             )
         }
+        // Where all this is heading, once there is something to show; Climb has the rest.
+        viewModel.standing.collectAsState().value?.takeIf { it.xp > 0 }?.let { LevelStrip(it, onOpenClimb) }
         if (resumeItems.size > 1) {
             RowGroup { resumeItems.drop(1).forEach { TodayRow(it.icon, it.name, it.kind, trailing = AppIcons.Play, onClick = it.open) } }
         }
