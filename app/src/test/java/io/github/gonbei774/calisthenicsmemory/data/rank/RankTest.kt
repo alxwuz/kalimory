@@ -1,15 +1,16 @@
 package io.github.gonbei774.calisthenicsmemory.data.rank
 
 import io.github.gonbei774.calisthenicsmemory.data.Exercise
+import io.github.gonbei774.calisthenicsmemory.data.IntervalRecord
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.CatalogueStep
 import io.github.gonbei774.calisthenicsmemory.data.review.MovementFamily
 import io.github.gonbei774.calisthenicsmemory.data.v2.ExerciseKind
 import io.github.gonbei774.calisthenicsmemory.data.v2.HistorySet
 import io.github.gonbei774.calisthenicsmemory.data.v2.HistorySource
+import io.github.gonbei774.calisthenicsmemory.data.v2.IntervalHistoryItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,6 +29,8 @@ class RankTest {
     }
 
     private fun met(step: CatalogueStep, date: String = "2026-09-01", session: Long? = null) = sets(step, step.moveOn.sets, step.moveOn.value, date, session = session)
+    private fun full(step: CatalogueStep) = Experience.fullSetXp(step.difficulty)
+    private fun oneSet(step: CatalogueStep, value: Int) = Experience.setXp(exercise(step), sets(step, 1, value).single())
     private fun standing(steps: List<CatalogueStep>, history: List<HistorySet>) = Standing.of(steps.map { exercise(it) }, history, emptyList())
     private fun masteredAll(steps: List<CatalogueStep>) = standing(steps, steps.flatMap { met(it) })
 
@@ -47,25 +50,54 @@ class RankTest {
     @Test fun `a harder step earns more, a short set its share`() {
         val easy = step("push.wall")
         val hard = step("push.one_arm")
-        assertTrue(Experience.fullSetXp(hard) > Experience.fullSetXp(easy))
-        assertEquals(Experience.fullSetXp(easy), Experience.setXp(easy, easy.working.value * 5))
-        assertEquals(1, Experience.setXp(hard, 0) + 1)
-        assertTrue(Experience.setXp(easy, 1) < Experience.fullSetXp(easy))
+        assertTrue(oneSet(hard, hard.working.value) > oneSet(easy, easy.working.value))
+        assertEquals(full(easy), oneSet(easy, easy.working.value * 5))
+        assertEquals(full(easy) / 2, oneSet(easy, easy.working.value / 2))
+        assertEquals(0, oneSet(easy, 0))
+        assertEquals(1, oneSet(easy, 1))
+    }
+
+    @Test fun `help and the stronger side earn no extra`() {
+        val pull = step("pull.full")
+        assertEquals(full(pull) / 2, Experience.setXp(exercise(pull), sets(pull, 1, pull.working.value, assistance = 10_000).single()))
+        val uneven = sets(pull, 1, pull.working.value).single().copy(valueLeft = 0)
+        assertEquals(0, Experience.setXp(exercise(pull), uneven))
+    }
+
+    @Test fun `deleting an exercise never earns XP`() {
+        val wall = step("push.wall")
+        val history = sets(wall, 5, wall.working.value)
+        val deleted = history.map { it.copy(exerciseId = -5) }
+        assertTrue(Standing.of(emptyList(), deleted, emptyList()).xp in 1..standing(listOf(wall), history).xp)
+    }
+
+    @Test fun `intervals earn XP up to a daily cap`() {
+        fun run(date: String, rounds: Int) = IntervalHistoryItem(
+            IntervalRecord(programName = "Tabata", date = date, time = "08:00", workSeconds = 20, restSeconds = 10, rounds = rounds, roundRestSeconds = 0,
+                completedRounds = rounds, completedExercisesInLastRound = 2, exercisesJson = """["A","B"]"""),
+        )
+        assertEquals(8 * 5, Standing.of(emptyList(), emptyList(), listOf(run("2026-09-01", 4))).xp)
+        val capped = Experience.INTERVALS_PER_DAY * 5
+        assertEquals(2 * capped, Standing.of(emptyList(), emptyList(), listOf(run("2026-09-01", 30), run("2026-09-01", 30), run("2026-09-02", 30))).xp)
+    }
+
+    @Test fun `the first step mastered already gives an overall rank`() {
+        assertEquals(Rank.F, masteredAll(listOf(step("push.wall"))).ranks.overall.rank)
     }
 
     @Test fun `warm-ups earn nothing and a day's sets are capped`() {
         val push = step("push.full")
         assertEquals(0, standing(listOf(push), sets(push, 3, push.working.value, warmUp = true)).xp)
         val capped = standing(listOf(push), sets(push, 30, push.working.value)).xp
-        assertEquals(Experience.SETS_PER_DAY * Experience.fullSetXp(push), capped)
+        assertEquals(Experience.SETS_PER_DAY * full(push), capped)
     }
 
     @Test fun `mastery pays once`() {
         val push = step("push.full")
         val once = standing(listOf(push), met(push))
         val twice = standing(listOf(push), met(push) + met(push, "2026-09-03"))
-        assertEquals(push.moveOn.sets * Experience.fullSetXp(push) + Experience.masteryXp(push), once.xp)
-        assertEquals(once.xp + push.moveOn.sets * Experience.fullSetXp(push), twice.xp)
+        assertEquals(push.moveOn.sets * full(push) + Experience.masteryXp(push), once.xp)
+        assertEquals(once.xp + push.moveOn.sets * full(push), twice.xp)
     }
 
     @Test fun `mastery takes the catalogue's standard, unassisted, whatever target the user set`() {
@@ -135,11 +167,11 @@ class RankTest {
         val history = sets(push, 3, 5, "2026-08-30", session = 1) + met(push, session = 2)
         val gains = Gains.of(2, listOf(exercise(push)), history, emptyList())
         assertEquals(listOf(push), gains.mastered)
-        assertEquals(push.moveOn.sets * Experience.fullSetXp(push) + Experience.masteryXp(push), gains.xp)
+        assertEquals(push.moveOn.sets * full(push) + Experience.masteryXp(push), gains.xp)
         assertTrue(gains.levelUp)
         val again = Gains.of(3, listOf(exercise(push)), history + met(push, "2026-09-05", session = 3), emptyList())
         assertTrue(again.mastered.isEmpty())
         assertFalse(again.rankUp)
-        assertNotNull(again.after)
+        assertEquals(push.moveOn.sets * full(push), again.xp)
     }
 }

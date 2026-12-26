@@ -15,7 +15,9 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import io.github.gonbei774.calisthenicsmemory.MainActivity
 import io.github.gonbei774.calisthenicsmemory.data.AppTheme
 import io.github.gonbei774.calisthenicsmemory.ui.navigation.PRIMARY_NAVIGATION_BAR_TAG
@@ -49,7 +51,7 @@ class LargeTextTest {
     @get:Rule
     val rules: TestRule = RuleChain.outerRule(fontScale).around(MainScreenFixture.state(AppTheme.LIGHT)).around(compose)
 
-    private fun show(tab: String?, waitFor: String, label: String = tab ?: "Today") {
+    private fun show(tab: String?, waitFor: String, label: String = tab ?: "Today", scrollTo: String? = null) {
         if (tab != null) {
             val item = hasText(tab) and hasAnyAncestor(hasTestTag(PRIMARY_NAVIGATION_BAR_TAG))
             compose.waitUntil(STARTUP_TIMEOUT_MS) { compose.onAllNodes(item).fetchSemanticsNodes().isNotEmpty() }
@@ -57,6 +59,7 @@ class LargeTextTest {
         }
         compose.waitUntil(STARTUP_TIMEOUT_MS) { compose.onAllNodes(hasText(waitFor)).fetchSemanticsNodes().isNotEmpty() }
         compose.waitForIdle()
+        if (scrollTo != null) compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(scrollTo))
         val width = compose.activity.resources.displayMetrics.widthPixels
         val problems = (textFitProblems(compose) + layoutProblems(compose, width) + fabClearanceProblems(compose)).map { "$label: $it" }
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
@@ -86,7 +89,10 @@ class LargeTextTest {
     @Test fun today() = show(null, MainScreenFixture.PROGRAM)
 
     @Test fun `today at 100 percent`() { RuntimeEnvironment.setFontScale(1f); show(null, MainScreenFixture.PROGRAM) }
-    @Test fun climb() = show("Climb", "Your progressions")
+    @Test fun climb() = show("Climb", "Skill tree")
+
+    @Test fun `climb below the rank card`() = show("Climb", "Skill tree", scrollTo = "Your progressions")
+
     /** A chain card with a last session and a target (the standard fixture has no catalogue exercise). */
     @Test fun `climb with a trained chain`() {
         val db = AppDatabase.getDatabase(ApplicationProvider.getApplicationContext<Application>())
@@ -94,7 +100,7 @@ class LargeTextTest {
             val id = db.exerciseDao().insertExercise(Exercise(name = "Wall push-up", type = "Dynamic", catalogId = "push.wall"))
             db.trainingRecordDao().insertRecord(TrainingRecord(exerciseId = id, valueRight = 9, setNumber = 1, date = MainScreenFixture.TODAY.toString(), time = "08:00"))
         }
-        show("Climb", "Wall push-up", label = "Climb, trained")
+        show("Climb", "Skill tree", label = "Climb, trained", scrollTo = "Wall push-up")
     }
 
     @Test fun progress() = show("Progress", "Progress")

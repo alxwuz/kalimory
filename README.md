@@ -21,6 +21,13 @@
   It has 54 progressions, from the wall push-up to the planche, and every step is open from the start.
 </p>
 
+> [!NOTE]
+> **This is Kalimory Ranks, a fork of [Kalimory](https://github.com/WildeBeast2521/kalimory) by WildeBeast2521** with ranks,
+> XP and a skill tree added on the Climb tab (changed since December 2026; see the [changelog](CHANGELOG.md)).
+> Get it from [this fork's releases](https://github.com/alxwuz/kalimory/releases). It installs next to the original app and does not
+> replace it. The F-Droid, GitHub and Weblate links below belong to the original. Please report problems with this fork
+> here, not there. It was built with the help of an AI coding assistant.
+
 <p align="center">
   <a href="#download">Download</a> ·
   <a href="#workout">A workout</a> ·

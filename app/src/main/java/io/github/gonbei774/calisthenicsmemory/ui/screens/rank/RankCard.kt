@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.gonbei774.calisthenicsmemory.R
@@ -27,8 +28,10 @@ import io.github.gonbei774.calisthenicsmemory.data.rank.Gains
 import io.github.gonbei774.calisthenicsmemory.data.rank.LevelProgress
 import io.github.gonbei774.calisthenicsmemory.data.rank.Rank
 import io.github.gonbei774.calisthenicsmemory.data.rank.RankScore
+import io.github.gonbei774.calisthenicsmemory.data.rank.Ranks
 import io.github.gonbei774.calisthenicsmemory.data.rank.Standing
 import io.github.gonbei774.calisthenicsmemory.data.review.MovementFamily
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.isLargeFontScale
 import io.github.gonbei774.calisthenicsmemory.ui.design.color.LocalKalColors
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalPatternGlyph
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalProgressBar
@@ -49,7 +52,10 @@ internal fun rankName(rank: Rank): String =
 @Composable
 internal fun rankNext(score: RankScore): String {
     val next = score.rank.next ?: return stringResource(R.string.rank_top)
-    if (score.rank == Rank.UNRANKED) return stringResource(R.string.rank_first)
+    if (score.rank == Rank.UNRANKED) {
+        val (push, pull, legs, core) = Ranks.families.map { stringResource(it.label()) }
+        return stringResource(R.string.rank_first, push, pull, legs, core)
+    }
     return stringResource(R.string.rank_score, score.score, next.letter, next.from)
 }
 
@@ -94,7 +100,8 @@ fun StandingCard(standing: Standing, onOpenTree: (MovementFamily) -> Unit) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
                 verticalArrangement = Arrangement.spacedBy(Spacing.s),
-                maxItemsInEachRow = 2,
+                // Large text needs the whole width for a name and its rank.
+                maxItemsInEachRow = if (isLargeFontScale()) 1 else 2,
             ) {
                 standing.ranks.families.forEach { (family, score) -> FamilyRank(family, score, Modifier.weight(1f)) { onOpenTree(family) } }
             }
@@ -125,11 +132,15 @@ private fun FlowTexts(start: String, end: String) {
 private fun FamilyRank(family: MovementFamily, score: RankScore, modifier: Modifier, onClick: () -> Unit) {
     val label = stringResource(family.label())
     val spoken = label + ", " + rankName(score.rank)
+    val open = stringResource(R.string.skill_tree)
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = modifier.semantics { contentDescription = spoken },
+        modifier = modifier.semantics {
+            contentDescription = spoken
+            onClick(open) { onClick(); true }
+        },
     ) {
         Row(
             Modifier.padding(Spacing.s).clearAndSetSemantics {},

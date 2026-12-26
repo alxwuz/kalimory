@@ -1392,14 +1392,14 @@
     <string name="program_loop_time_up">Время цикла истекло</string>
     <string name="rank_none">Без ранга</string>
     <string name="rank_name">Ранг %1$s</string>
-    <string name="rank_score">Счёт: %1$d. Ранг %2$s начинается с %3$d.</string>
-    <string name="rank_first">Выполните норму любого шага, чтобы получить ранг.</string>
+    <string name="rank_score">Очки: %1$d из %3$d до ранга %2$s</string>
+    <string name="rank_first">Выполните норму перехода шага (%1$s, %2$s, %3$s или %4$s), чтобы получить первый ранг.</string>
     <string name="rank_top">Высший ранг</string>
     <string name="level_reached">Уровень %1$d</string>
     <string name="level_xp">XP: %1$d / %2$d</string>
     <string name="skill_tree">Дерево навыков</string>
     <string name="skill_tree_count">Пройдено: %1$d из %2$d</string>
-    <string name="skill_tree_hint">Числа показывают сложность шага от 1 до 10. Пунктир показывает, что ещё полезно освоить сначала. Ничего не заблокировано.</string>
+    <string name="skill_tree_hint">Числа — сложность от 1 до 10. Закрашенный круг можно пробовать, кольцо показывает прогресс, галочка — пройдено. Ничего не заблокировано.</string>
     <string name="skill_mastered">Освоено</string>
     <string name="skill_passed">Пройдено на более сложном шаге</string>
     <string name="skill_in_progress">В процессе</string>

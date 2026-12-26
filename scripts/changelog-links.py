@@ -21,13 +21,15 @@ Rules checked, from https://keepachangelog.com/en/1.1.0/:
     at most once and none empty;
 and one rule of this project: every entry under [Unreleased] and under 1.0.1 or later ends with the
 pull request that made it, as `([#123](https://github.com/WildeBeast2521/kalimory/pull/123))`.
-Kalimory 1.0.0 and the original app's releases ("Calisthenics Memory x.y.z") predate that rule.
+A fourth number (1.6.0.1) marks a release of this fork, Kalimory Ranks: it links to the fork and cites no
+pull request. Kalimory 1.0.0 and the original app's releases ("Calisthenics Memory x.y.z") predate that rule.
 """
 import re
 import sys
 from pathlib import Path
 
 REPO = "https://github.com/WildeBeast2521/kalimory"
+FORK = "https://github.com/alxwuz/kalimory"
 UPSTREAM = "https://codeberg.org/Gonbei774/CalisthenicsMemory"
 FIRST_REFERENCED = (1, 0, 1)
 TYPES = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
@@ -35,20 +37,22 @@ TYPES = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
 path = Path(__file__).resolve().parent.parent / "CHANGELOG.md"
 text = path.read_text(encoding="utf-8")
 
-HEADING = re.compile(r"^## \[(Unreleased|\d+\.\d+\.\d+|Calisthenics Memory \d+\.\d+\.\d+)\]")
-RELEASE_HEADING = re.compile(r"^## \[(?:Calisthenics Memory )?\d+\.\d+\.\d+\] - \d{4}-\d{2}-\d{2}( \[YANKED\])?$")
-DEFINITION = re.compile(r"^\[(Unreleased|\d+\.\d+\.\d+|Calisthenics Memory \d+\.\d+\.\d+)\]: \S+\s*$")
+HEADING = re.compile(r"^## \[(Unreleased|\d+\.\d+\.\d+(?:\.\d+)?|Calisthenics Memory \d+\.\d+\.\d+)\]")
+RELEASE_HEADING = re.compile(r"^## \[(?:Calisthenics Memory )?\d+\.\d+\.\d+(?:\.\d+)?\] - \d{4}-\d{2}-\d{2}( \[YANKED\])?$")
+DEFINITION = re.compile(r"^\[(Unreleased|\d+\.\d+\.\d+(?:\.\d+)?|Calisthenics Memory \d+\.\d+\.\d+)\]: \S+\s*$")
 PULL_REQUEST = re.compile(r"\(\[#\d+\]\(" + re.escape(REPO) + r"/pull/\d+\)\)$")
 
 headings = [m.group(1) for line in text.split("\n") if (m := HEADING.match(line))]
 if not headings or headings[0] != "Unreleased":
     sys.exit("CHANGELOG.md must start its entries with an [Unreleased] heading")
 versions = [h for h in headings if re.fullmatch(r"\d+\.\d+\.\d+", h)]
+forked = [h for h in headings if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", h)]
 upstream = [h for h in headings if h.startswith("Calisthenics Memory ")]
 if not versions:
     sys.exit("CHANGELOG.md has no released version")
 
-wanted = [f"[Unreleased]: {REPO}/compare/v{versions[0]}...HEAD"]
+wanted = [f"[Unreleased]: {FORK if forked else REPO}/compare/v{(forked or versions)[0]}...HEAD"]
+wanted += [f"[{h}]: {FORK}/releases/tag/v{h}" for h in forked]
 for i, version in enumerate(versions):
     if i + 1 < len(versions):
         wanted.append(f"[{version}]: {REPO}/compare/v{versions[i + 1]}...v{version}")
@@ -94,7 +98,7 @@ def problems():
                 continue
             section = name = heading.group(1)
             if name == "Unreleased":
-                referenced = True
+                referenced = not forked
                 continue
             if not RELEASE_HEADING.match(line):
                 found.append(f"{line[:80]!r}: write it as `## [x.y.z] - YYYY-MM-DD`")
@@ -107,7 +111,7 @@ def problems():
             if previous is not None and number >= previous:
                 found.append(f"[{name}] is not older than the version above it")
             previous = number
-            referenced = number >= FIRST_REFERENCED
+            referenced = len(number) == 3 and number >= FIRST_REFERENCED
         elif line.startswith("### "):
             close_kind()
             kinds.append(line[4:].strip())

@@ -21,7 +21,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "WildeBeast2521/kalimory"
+REPO = "alxwuz/kalimory"
 
 
 def notes(version: str) -> str:

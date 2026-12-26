@@ -6,6 +6,7 @@ import io.github.gonbei774.calisthenicsmemory.data.catalogue.CatalogueStep
 import io.github.gonbei774.calisthenicsmemory.data.v2.HistorySet
 import io.github.gonbei774.calisthenicsmemory.data.v2.IntervalHistoryItem
 import io.github.gonbei774.calisthenicsmemory.data.v2.countsAsWork
+import io.github.gonbei774.calisthenicsmemory.data.v2.leftAssistanceG
 
 /** A level and how far into it: [into] of [needed] XP. */
 data class LevelProgress(val level: Int, val into: Int, val needed: Int) {
@@ -26,29 +27,37 @@ object Experience {
     private const val XP_PER_DIFFICULTY = 2
     /** What an exercise outside the catalogue counts as, since the app cannot tell how hard it is. */
     private const val OWN_EXERCISE_DIFFICULTY = 3
+    /** A deleted exercise has lost its link to the catalogue: it counts as the easiest, so deleting one never earns XP. */
+    private const val DELETED_EXERCISE_DIFFICULTY = 1
     private const val MASTERY_XP = 50
     private const val FIRST_LEVEL = 100
     private const val LEVEL_STEP = 50
 
-    /** A set of the step at its starting standard; [setXp] scales it down for a shorter one. */
-    fun fullSetXp(step: CatalogueStep?): Int = SET_XP + XP_PER_DIFFICULTY * (step?.difficulty ?: OWN_EXERCISE_DIFFICULTY)
+    /** A full set of an exercise this hard; [setXp] scales it down for a shorter one. */
+    fun fullSetXp(difficulty: Int): Int = SET_XP + XP_PER_DIFFICULTY * difficulty
 
     /** Once, for the first time a step's standard is met. */
     fun masteryXp(step: CatalogueStep): Int = MASTERY_XP * step.difficulty
 
-    /** One working set. A set short of the step's starting standard earns its share, at least 1. */
-    internal fun setXp(step: CatalogueStep?, value: Int): Int {
+    /**
+     * One working set. A set short of the step's starting standard earns its share, and one with a band or
+     * machine helping earns half: at least 1 either way. One-sided sets count their weaker side, as mastery does.
+     */
+    internal fun setXp(exercise: Exercise?, set: HistorySet): Int {
+        val value = minOf(set.valueRight, set.valueLeft ?: set.valueRight)
         if (value <= 0) return 0
-        val full = fullSetXp(step)
-        val expected = step?.working?.value ?: return full
-        return (full * value / expected).coerceIn(1, full)
+        val step = exercise?.catalogId?.let(Catalogue::step)
+        val full = fullSetXp(step?.difficulty ?: if (exercise == null) DELETED_EXERCISE_DIFFICULTY else OWN_EXERCISE_DIFFICULTY)
+        val share = step?.working?.value?.let { minOf(full, full * value / it) } ?: full
+        val assisted = (set.assistanceG ?: 0) > 0 || (set.leftAssistanceG ?: 0) > 0
+        return (if (assisted) share / 2 else share).coerceAtLeast(1)
     }
 
     fun total(exercises: List<Exercise>, history: List<HistorySet>, intervals: List<IntervalHistoryItem>, progress: Map<String, SkillProgress>): Int {
-        val steps = exercises.associate { it.id to it.catalogId?.let(Catalogue::step) }
+        val library = exercises.associateBy { it.id }
         val sets = history.filter { it.countsAsWork }.groupBy { it.exerciseId to it.date }.values.sumOf { day ->
             // The best sets count, whatever order they were done in.
-            day.map { set -> setXp(steps[set.exerciseId], maxOf(set.valueRight, set.valueLeft ?: 0)) }.sortedDescending().take(SETS_PER_DAY).sum()
+            day.map { set -> setXp(library[set.exerciseId], set) }.sortedDescending().take(SETS_PER_DAY).sum()
         }
         val interval = intervals.groupBy { it.record.date }.values.sumOf { day ->
             day.sumOf { it.completedSets }.coerceIn(0, INTERVALS_PER_DAY) * INTERVAL_XP

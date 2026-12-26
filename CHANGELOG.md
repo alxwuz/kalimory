@@ -10,6 +10,22 @@ from which Kalimory was forked; their version numbers are the original app's, no
 
 ## [Unreleased]
 
+## [1.6.0.1] - 2026-12-27
+
+The first release of Kalimory Ranks, a fork. Everything in Kalimory 1.6.0 is here too.
+
+### Added
+
+- Ranks from F to S for push, pull, legs and core, and one overall. They show the hardest steps you have mastered, so they never drop for an easy week.
+- XP and levels. Every working set counts, harder steps earn more, and mastering a step for the first time earns a bonus.
+- A skill tree for each kind of movement: what you have mastered, how far along you are, and what is ready to try. Tap a step to see how to do it or start it.
+- After a workout, the summary shows the XP it earned, the steps you mastered, and any new level or rank.
+
+### Changed
+
+- The app has its own name and ID, so it can be installed next to Kalimory. Use a full backup to move your data over.
+- Problem reports go to this fork.
+
 ## [1.6.0] - 2026-12-26
 
 ### Added
@@ -1012,7 +1028,8 @@ This release includes contributions from @unsealed211, @SomeTr, and @balaraz.
 - Multi-language support (Japanese, English)
 - Completely offline, privacy-focused design
 
-[Unreleased]: https://github.com/WildeBeast2521/kalimory/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.1...HEAD
+[1.6.0.1]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.1
 [1.6.0]: https://github.com/WildeBeast2521/kalimory/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/WildeBeast2521/kalimory/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/WildeBeast2521/kalimory/compare/v1.4.0...v1.4.1

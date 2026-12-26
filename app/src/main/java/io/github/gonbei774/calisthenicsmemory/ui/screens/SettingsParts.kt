@@ -23,7 +23,7 @@ import io.github.gonbei774.calisthenicsmemory.ui.theme.*
 import io.github.gonbei774.calisthenicsmemory.viewmodel.TrainingViewModel
 
 /** This app's own repository: source code and issue reports. */
-internal const val REPOSITORY_URL = "https://github.com/WildeBeast2521/kalimory"
+internal const val REPOSITORY_URL = "https://github.com/alxwuz/kalimory"
 
 /** The upstream project this app is based on. */
 internal const val UPSTREAM_URL = "https://codeberg.org/Gonbei774/CalisthenicsMemory"

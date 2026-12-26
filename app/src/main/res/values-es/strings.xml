@@ -1407,14 +1407,14 @@
     <string name="program_loop_time_up">Se acabó el tiempo del circuito</string>
     <string name="rank_none">Sin rango</string>
     <string name="rank_name">Rango %1$s</string>
-    <string name="rank_score">Puntuación: %1$d. El rango %2$s empieza en %3$d.</string>
-    <string name="rank_first">Alcanza el objetivo de un paso para ganar un rango.</string>
+    <string name="rank_score">Puntuación: %1$d de %3$d para el rango %2$s</string>
+    <string name="rank_first">Cumple el estándar de avance de un paso de %1$s, %2$s, %3$s o %4$s para conseguir tu primer rango.</string>
     <string name="rank_top">El rango más alto</string>
     <string name="level_reached">Nivel %1$d</string>
     <string name="level_xp">XP: %1$d / %2$d</string>
     <string name="skill_tree">Árbol de habilidades</string>
     <string name="skill_tree_count">Hecho: %1$d de %2$d</string>
-    <string name="skill_tree_hint">Los números indican la dificultad de cada paso, de 1 a 10. Las líneas discontinuas muestran qué más ayuda antes. Nada está bloqueado.</string>
+    <string name="skill_tree_hint">Los números son la dificultad, de 1 a 10. Un círculo relleno está listo para probar, un anillo muestra el progreso y una marca indica que está hecho. Nada está bloqueado.</string>
     <string name="skill_mastered">Dominado</string>
     <string name="skill_passed">Superado con un paso más difícil</string>
     <string name="skill_in_progress">En progreso</string>

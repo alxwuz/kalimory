@@ -24,21 +24,26 @@ data class RankCard(val overall: RankScore, val families: Map<MovementFamily, Ra
  * Ranks show skill, not hours. A family's score is the difficulty of the hardest step mastered in each of
  * its three best chains, against the three hardest it has: one party trick is not enough, but nobody has
  * to train every chain either. The overall rank is the average of the four, so a skipped leg day shows.
- * A standard once met stays met, so a rank never falls.
+ * A standard once met stays met, so easier training never costs a rank; only deleting the workouts or the exercise does.
  */
 object Ranks {
     private const val BEST_CHAINS = 3
+
+    /** Backbends, listed with the hinges but trained for flexibility: they say little about how strong someone's legs are. */
+    private val unranked = setOf("bridge")
 
     /** Conditioning, mobility and balance have a tree but no rank: they support skills, they are not a contest. */
     val families = listOf(MovementFamily.PUSH, MovementFamily.PULL, MovementFamily.LEGS, MovementFamily.CORE)
 
     fun card(progress: Map<String, SkillProgress>): RankCard {
         val scores = families.associateWith { RankScore(score(it, progress)) }
-        return RankCard(RankScore(scores.values.sumOf { it.score } / families.size), scores)
+        // Rounded up, so the very first step mastered already gives a rank.
+        val overall = (scores.values.sumOf { it.score } + families.size - 1) / families.size
+        return RankCard(RankScore(overall), scores)
     }
 
     private fun score(family: MovementFamily, progress: Map<String, SkillProgress>): Int {
-        val chains = SkillTrees.chains(family)
+        val chains = SkillTrees.chains(family).filter { it.id !in unranked }
         fun best(difficulties: List<Int>) = difficulties.sortedDescending().take(BEST_CHAINS).sum()
         val most = best(chains.map { chain -> chain.steps.maxOf { it.difficulty } })
         val mine = best(chains.map { chain -> chain.steps.filter { progress[it.id]?.masteredOn != null }.maxOfOrNull { it.difficulty } ?: 0 })

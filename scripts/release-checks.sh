@@ -15,7 +15,7 @@ if [ -n "${1:-}" ] && [ "$1" != "v$version_name" ]; then
     fail "tag $1 does not match versionName $version_name in app/build.gradle.kts"
 fi
 
-github="https://github.com/WildeBeast2521/kalimory"
+github="https://github.com/alxwuz/kalimory"
 grep -q "^## \[$version_name\] - [0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}$" CHANGELOG.md \
     || fail "CHANGELOG.md needs a dated entry: ## [$version_name] - YYYY-MM-DD"
 # Keep a Changelog 1.1.0 and every link, including [Unreleased] comparing this version with HEAD.

@@ -64,7 +64,7 @@ class CrashReports(private val directory: File, private val keep: Int = KEEP) {
     companion object {
         const val KEEP = 3
         const val DIRECTORY = "crash-reports"
-        const val ISSUES_URL = "https://github.com/WildeBeast2521/kalimory/issues/new"
+        const val ISSUES_URL = "https://github.com/alxwuz/kalimory/issues/new"
 
         /** A long trace (a stack overflow) is cut, so three reports stay well within a share intent. */
         const val MAX_TRACE_CHARS = 32_000

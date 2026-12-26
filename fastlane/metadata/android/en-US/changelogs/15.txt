@@ -1,0 +1,1 @@
+Kalimory Ranks, a fork of Kalimory 1.6.0. New on Climb: ranks from F to S for push, pull, legs and core, levels with XP for every workout, and a skill tree of every step. Your past training already counts, and nothing is locked.

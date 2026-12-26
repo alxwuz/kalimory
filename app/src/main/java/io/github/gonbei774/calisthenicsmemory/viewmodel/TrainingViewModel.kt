@@ -54,6 +54,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
@@ -215,12 +217,15 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
         )
 
     // History screens read legacy records plus v2-only workouts, each set once.
-    val history: StateFlow<List<HistorySet>> = combine(
+    // Shared before it becomes a state, so [standing] waits for the first real read instead of an empty list.
+    private val loadedHistory: SharedFlow<List<HistorySet>> = combine(
         recordDao.getAllRecords(),
         database.workoutSessionDao().observeV2OnlyHistoryRows()
     ) { legacy, v2 -> CompatibilityHistory.merge(legacy, v2, ZoneId.systemDefault()) }
         // The whole history is merged and sorted on each change; keep that off the main thread.
         .flowOn(Dispatchers.Default)
+        .shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
+    val history: StateFlow<List<HistorySet>> = loadedHistory
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
@@ -600,10 +605,12 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
     // ========================================
 
     // Interval history screens read legacy interval records plus v2 interval workouts, each once.
-    val intervalHistory: StateFlow<List<IntervalHistoryItem>> = combine(
+    private val loadedIntervals: SharedFlow<List<IntervalHistoryItem>> = combine(
         intervalRecordDao.getAllRecords(),
         database.workoutSessionDao().observeIntervalSessionRows()
     ) { legacy, v2 -> IntervalHistory.merge(legacy, v2, ZoneId.systemDefault()) }
+        .shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
+    val intervalHistory: StateFlow<List<IntervalHistoryItem>> = loadedIntervals
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.Eagerly,
@@ -611,14 +618,15 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
         )
 
     /** XP, level, ranks and mastered steps, worked out from the history; null until it has been read. */
-    val standing: StateFlow<Standing?> = combine(exercises, history, intervalHistory) { library, sets, intervals -> Standing.of(library, sets, intervals) }
+    val standing: StateFlow<Standing?> = combine(exerciseDao.getAllExercises(), loadedHistory, loadedIntervals) { library, sets, intervals -> Standing.of(library, sets, intervals) }
         .flowOn(Dispatchers.Default)
         .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = null)
 
-    /** What the saved workout [sessionId] added to the standing. */
+    /** What the saved workout [sessionId] added to the standing. Read from the database: right after saving, the flows may not have caught up. */
     suspend fun loadGains(sessionId: Long): Gains = withContext(Dispatchers.Default) {
-        val sets = CompatibilityHistory.read(database, ZoneId.systemDefault())
-        Gains.of(sessionId, exercises.value, sets, intervalHistory.value)
+        val zone = ZoneId.systemDefault()
+        val intervals = IntervalHistory.merge(intervalRecordDao.getAllRecords().first(), database.workoutSessionDao().observeIntervalSessionRows().first(), zone)
+        Gains.of(sessionId, exerciseDao.getAllExercises().first(), CompatibilityHistory.read(database, zone), intervals)
     }
 
     /** Saves a finished or stopped interval workout as one v2 session. */
