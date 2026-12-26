@@ -26,16 +26,16 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The starter list and each preview, with push-ups and squats moved to the user's step, at 200 % text on a 360 dp phone, in English, German, Russian and Arabic (right to left). */
+/** The starter list and each preview, with push-ups and squats moved to the user's step, at 200 % text on a 360 dp phone. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class StarterProgramsLargeTextTest(private val language: String, private val starterId: String?) {
+class StarterProgramsLargeTextTest(private val starterId: String?) {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
     fun `the sheet content fits at 200 percent text`() {
-        RuntimeEnvironment.setQualifiers("$language-w360dp-h740dp-xhdpi")
+        RuntimeEnvironment.setQualifiers("w360dp-h740dp-xhdpi")
         RuntimeEnvironment.setFontScale(2f)
         try {
             var density: Density? = null
@@ -64,9 +64,7 @@ class StarterProgramsLargeTextTest(private val language: String, private val sta
 
     companion object {
         @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}")
-        fun cases() = listOf("en", "de", "ru", "ar").flatMap { lang ->
-            (listOf<String?>(null) + StarterPrograms.all.map { it.id }).map { arrayOf<Any?>(lang, it) }
-        }
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun cases() = (listOf<String?>(null) + StarterPrograms.all.map { it.id }).map { arrayOf<Any?>(it) }
     }
 }

@@ -32,7 +32,7 @@ import org.junit.runner.RunWith
 
 /**
  * Regression tests for the round 2 phone test findings that need the real app: insets, where
- * To Dos are reached, which filters Progressions shows, the theme and language choices, and the
+ * To Dos are reached, which filters Progressions shows, the theme choices, and the
  * interval editor's name.
  */
 @RunWith(AndroidJUnit4::class)
@@ -93,20 +93,14 @@ class ConsistencyRegressionTest {
         }
     }
 
-    /** Theme offers Follow system, Light, Dark and AMOLED; languages show their own names and Cancel. */
+    /** Theme offers Follow system, Light, Dark and AMOLED. */
     @Test
-    fun settingsOfferAmoledAndEveryLanguageByItsOwnName() {
+    fun settingsOfferAmoled() {
         tab(PrimaryDestination.LIBRARY).performClick()
         libraryRow(R.string.settings).performScrollTo().performClick()
         // Settings is a lazy list: a row exists only once scrolled to.
         rule.onNode(hasScrollAction()).performScrollToNode(hasText(text(R.string.theme_amoled)))
         rule.onNodeWithText(text(R.string.theme_amoled)).assertExists()
-
-        // The group heading is also "Language"; the row under it is the one that opens the choices.
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText(text(R.string.language_setting)) and hasClickAction())
-        rule.onNode(hasText(text(R.string.language_setting)) and hasClickAction()).performClick()
-        listOf("Русский", "العربية", "日本語", "English").forEach { rule.onNodeWithText(it).assertExists() }
-        rule.onNodeWithText(text(R.string.cancel)).performClick()
     }
 
     /** The interval list's + and the editor it opens say "interval", not "program". */

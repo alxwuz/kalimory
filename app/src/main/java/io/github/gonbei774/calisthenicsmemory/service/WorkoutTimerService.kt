@@ -25,7 +25,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-import io.github.gonbei774.calisthenicsmemory.util.withAppLanguage
+import io.github.gonbei774.calisthenicsmemory.util.withEnglishText
 
 /**
  * Foreground Service for workout timer.
@@ -83,9 +83,9 @@ class WorkoutTimerService : Service() {
         }
     }
 
-    // The notification is built with this service's context: it needs the app's language too.
+    // The notification is built with this service's context: it needs the English text too.
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(withAppLanguage(newBase))
+        super.attachBaseContext(withEnglishText(newBase))
     }
 
     // Binder for local binding

@@ -5,7 +5,7 @@ import java.util.Locale
 
 /**
  * How every search in the app compares text (#258, #278): one matcher, so the catalogue, the library,
- * the exercise pickers and the program lists find the same things the same way, in every language.
+ * the exercise pickers and the program lists find the same things the same way.
  */
 class SearchQuery(raw: String) {
     private val folded = fold(raw).trim()
@@ -43,28 +43,11 @@ class SearchQuery(raw: String) {
         private val WHITESPACE = Regex("\\s+")
 
         /**
-         * Text as search compares it: lower case, without accents or Arabic short vowels (harakat),
-         * with the hamza and madda forms of alef as plain alef and full-width letters as ordinary ones.
-         * Persian yeh and kaf match the Arabic letters some keyboards type, and the half-space is ignored.
-         * Japanese voicing marks stay, so が is not か. Japanese and Chinese match any part of a name,
-         * since every word is matched as a substring.
+         * Text as search compares it: lower case, without accents, and full-width letters as ordinary ones.
          */
         fun fold(text: String): String {
             val decomposed = Normalizer.normalize(text, Normalizer.Form.NFKD)
-            val out = StringBuilder(decomposed.length)
-            for (c in decomposed) {
-                when {
-                    c == '゙' || c == '゚' -> out.append(c)
-                    Character.getType(c) == Character.NON_SPACING_MARK.toInt() -> Unit
-                    c == 'ٱ' -> out.append('ا') // alef wasla
-                    c == 'ـ' -> Unit // tatweel, a stretch with no letter
-                    c == '\u064A' || c == '\u0649' -> out.append('\u06CC') // Arabic yeh, alef maksura
-                    c == '\u0643' -> out.append('\u06A9') // Arabic kaf
-                    c == '\u200C' -> Unit // the Persian half-space
-                    else -> out.append(c)
-                }
-            }
-            return out.toString().lowercase(Locale.ROOT)
+            return decomposed.filterNot { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }.lowercase(Locale.ROOT)
         }
     }
 }

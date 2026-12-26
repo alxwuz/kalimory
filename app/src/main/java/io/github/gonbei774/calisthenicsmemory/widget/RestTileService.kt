@@ -10,7 +10,7 @@ import android.text.format.DateUtils
 import io.github.gonbei774.calisthenicsmemory.MainActivity
 import io.github.gonbei774.calisthenicsmemory.R
 import io.github.gonbei774.calisthenicsmemory.data.WorkoutPreferences
-import io.github.gonbei774.calisthenicsmemory.util.withAppLanguage
+import io.github.gonbei774.calisthenicsmemory.util.withEnglishText
 
 /**
  * The Quick Settings tile "Rest timer": a tap opens the app on a rest timer of the person's usual
@@ -20,8 +20,8 @@ import io.github.gonbei774.calisthenicsmemory.util.withAppLanguage
 class RestTileService : TileService() {
     override fun onStartListening() {
         val tile = qsTile ?: return
-        // The label in the manifest is read by the system UI in the system language; the app's own is set here.
-        val localized = withAppLanguage(this)
+        // The label in the manifest is read by the system UI in the system language; the English one is set here.
+        val localized = withEnglishText(this)
         tile.label = localized.getString(R.string.rest_timer_title)
         tile.state = Tile.STATE_INACTIVE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

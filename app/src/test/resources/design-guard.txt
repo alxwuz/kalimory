@@ -33,7 +33,6 @@ material3	screens/ProgramExecutionScreen.kt	1
 material3	screens/ProgramListScreen.kt	2
 material3	screens/RecordScreen.kt	2
 material3	screens/RecoveryRestoreButton.kt	3
-material3	screens/SettingsScreenNew.kt	2
 material3	screens/ShareHubScreen.kt	8
 material3	screens/ToDoScreen.kt	1
 material3	screens/TodoAddSheet.kt	2

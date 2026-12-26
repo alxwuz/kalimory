@@ -23,11 +23,10 @@ import io.github.gonbei774.calisthenicsmemory.ui.screens.view.Period
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** Light, Dark, 200 % text and right to left. */
+/** Light, Dark and 200 % text. */
 @Preview(name = "Light", showBackground = true)
 @Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(name = "Large text", showBackground = true, fontScale = 2f)
-@Preview(name = "Arabic", showBackground = true, locale = "ar")
 internal annotation class KalPreviews
 
 private val Monday = LocalDate.of(2026, 1, 5)

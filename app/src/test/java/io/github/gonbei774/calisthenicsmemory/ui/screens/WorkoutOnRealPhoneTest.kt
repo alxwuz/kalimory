@@ -69,7 +69,6 @@ import io.github.gonbei774.calisthenicsmemory.ui.components.workout.WorkoutToolb
 import io.github.gonbei774.calisthenicsmemory.ui.theme.CalisthenicsMemoryTheme
 import io.github.gonbei774.calisthenicsmemory.util.FlashController
 import io.github.gonbei774.calisthenicsmemory.util.SoundPlayer
-import io.github.gonbei774.calisthenicsmemory.util.withAppLanguage
 import io.github.gonbei774.calisthenicsmemory.viewmodel.TrainingViewModel
 import io.github.gonbei774.calisthenicsmemory.forgetDatabase
 import kotlinx.coroutines.runBlocking
@@ -94,12 +93,12 @@ import java.time.Duration
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
-class WorkoutOnRealPhoneTest(private val width: Int, private val height: Int, private val font: Float, private val language: String) {
+class WorkoutOnRealPhoneTest(private val width: Int, private val height: Int, private val font: Float) {
 
     @get:Rule(order = 0)
     val phone = object : ExternalResource() {
         override fun before() {
-            RuntimeEnvironment.setQualifiers("$language-w${width}dp-h${height}dp-xhdpi")
+            RuntimeEnvironment.setQualifiers("w${width}dp-h${height}dp-xhdpi")
             RuntimeEnvironment.setFontScale(font)
         }
         override fun after() {
@@ -111,9 +110,8 @@ class WorkoutOnRealPhoneTest(private val width: Int, private val height: Int, pr
     @get:Rule(order = 1)
     val compose = createComposeRule()
 
-    // As the app shows it: Arabic is written with Western digits (withAppLanguage).
     private val context by lazy {
-        withAppLanguage(ApplicationProvider.getApplicationContext<Application>())
+        ApplicationProvider.getApplicationContext<Application>()
     }
     private val sound by lazy { SoundPlayer(context) }
     private val flash by lazy { FlashController(context) }
@@ -383,12 +381,8 @@ class WorkoutOnRealPhoneTest(private val width: Int, private val height: Int, pr
 
     companion object {
         @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}x{1} dp, text {2}, {3}")
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}x{1} dp, text {2}")
         fun phones(): List<Array<Any>> = listOf(360 to 640, 360 to 800, 411 to 731, 412 to 915, 731 to 411)
-            .flatMap { (w, h) -> listOf(1f, 1.5f, 2f).map { arrayOf<Any>(w, h, it, "en") } } +
-            // German is the longest, Arabic runs right to left: on every upright phone the design names.
-            listOf("de", "ar").flatMap { language ->
-                listOf(360 to 640, 411 to 731, 412 to 915).flatMap { (w, h) -> listOf(1f, 1.5f, 2f).map { arrayOf<Any>(w, h, it, language) } }
-            }
+            .flatMap { (w, h) -> listOf(1f, 1.5f, 2f).map { arrayOf<Any>(w, h, it) } }
     }
 }

@@ -38,22 +38,15 @@ class SearchUtilsTest {
         assertEquals(listOf("Push-up", "Push-up variation", "Push press", "Diamond push-up"), names(SearchUtils.searchExercises(exercises, "push")))
     }
 
-    @Test fun `case, accents and Arabic marks do not matter`() {
-        val list = listOf(ex(1, "Pompe déclinée"), ex(2, "التعلّق"), ex(3, "Liegestütz"))
+    @Test fun `case and accents do not matter`() {
+        val list = listOf(ex(1, "Pompe déclinée"), ex(3, "Liegestütz"))
         assertEquals(listOf("Pompe déclinée"), names(SearchUtils.searchExercises(list, "POMPE DECLINEE")))
-        assertEquals(listOf("التعلّق"), names(SearchUtils.searchExercises(list, "التعلق")))
         assertEquals(listOf("Liegestütz"), names(SearchUtils.searchExercises(list, "liegestutz")))
     }
 
     @Test fun `every word must match, in any order`() {
         assertEquals(listOf("Pull-up"), names(SearchUtils.searchExercises(exercises, "up pull")))
         assertTrue(SearchUtils.searchExercises(exercises, "pull squat").isEmpty())
-    }
-
-    @Test fun `Japanese and Chinese match any part of a name`() {
-        val list = listOf(ex(1, "ダイヤモンド腕立て伏せ"), ex(2, "钻石俯卧撑"))
-        assertEquals(listOf("ダイヤモンド腕立て伏せ"), names(SearchUtils.searchExercises(list, "腕立て")))
-        assertEquals(listOf("钻石俯卧撑"), names(SearchUtils.searchExercises(list, "卧撑")))
     }
 
     @Test fun `a picker finds exercises by their group's name, below their own name matches`() {

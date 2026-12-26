@@ -248,9 +248,6 @@ private fun Hero(release: Release, summary: String?, shown: String, entered: Boo
             }
         }
         summary?.let { Text(english(it), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface) }
-        if (locale.language != "en") {
-            Text(stringResource(R.string.whats_new_english_only), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             release.sections.forEach { section ->
                 Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHigh) {

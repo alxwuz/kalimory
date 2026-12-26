@@ -32,9 +32,9 @@ android {
         version = release(37) { minorApiLevel = 1 }
     }
 
-    // Lists Kalimory under "App languages" in Android 13+ system settings, from the languages it ships.
+    // The app is English only, so the libraries' translations are left out too.
     androidResources {
-        generateLocaleConfig = true
+        localeFilters += "en"
     }
 
     defaultConfig {
@@ -71,7 +71,7 @@ android {
 
     buildTypes {
         debug {
-            // en-XA (long accented text) and ar-XB (mirrored) let the screen audits stress every layout.
+            // en-XA (long accented text) lets the screen audits stress every layout.
             isPseudoLocalesEnabled = true
         }
         release {
@@ -236,7 +236,7 @@ dependencies {
     // Declared so the tests compile against the same coroutines as the app (one version ref).
     implementation(libs.kotlinx.coroutines.android)
 
-    // AppCompat for language settings
+    // AppCompat: the Material Symbols drawables tint with its ?attr/colorControlNormal
     implementation(libs.androidx.appcompat)
 
     // AboutLibraries

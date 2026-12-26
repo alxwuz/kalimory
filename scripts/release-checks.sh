@@ -39,7 +39,7 @@ case "$version_name" in
     *.*.0)
         milestone="${version_name%.0}"
         grep -q "TourEntry(\"[a-z_0-9]*\", \"$milestone\"" app/src/main/java/io/github/gonbei774/calisthenicsmemory/data/ReleaseTour.kt \
-            || fail "$milestone has no release tour page: add one to ReleaseTour.kt (see TourEntry) with its strings in every locale"
+            || fail "$milestone has no release tour page: add one to ReleaseTour.kt (see TourEntry) with its strings"
         ;;
 esac
 

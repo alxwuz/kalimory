@@ -8,17 +8,17 @@ import io.github.gonbei774.calisthenicsmemory.data.AutoBackup
 import io.github.gonbei774.calisthenicsmemory.data.BackupPreferences
 import io.github.gonbei774.calisthenicsmemory.data.CrashContext
 import io.github.gonbei774.calisthenicsmemory.data.CrashReports
-import io.github.gonbei774.calisthenicsmemory.util.withAppLanguage
+import io.github.gonbei774.calisthenicsmemory.util.withEnglishText
 import kotlin.system.exitProcess
 
 /**
- * Apply the chosen language to the Context that ViewModels get from getApplication() too.
+ * Gives the Context that ViewModels get from getApplication() the English text too.
  */
 class CalisthenicsMemoryApplication : Application(), Configuration.Provider {
     override val workManagerConfiguration: Configuration get() = Configuration.Builder().build()
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(withAppLanguage(newBase))
+        super.attachBaseContext(withEnglishText(newBase))
     }
 
     override fun onCreate() {
@@ -46,8 +46,4 @@ class CalisthenicsMemoryApplication : Application(), Configuration.Provider {
             }
         }
     }
-
-    /**
-     * Updates the Context's language (all Android versions).
-     */
 }

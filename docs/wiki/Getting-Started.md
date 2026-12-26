@@ -32,12 +32,12 @@ Open them from the buttons at the top of Progress.
 
 ## Search
 
-Each list with a search field finds any name it shows. In Library › Exercises and groups, a group's name shows the whole group. In the lists where you pick an exercise, an exercise is found by its own name or its group's, and each result shows its group. Programs and intervals are also found by the exercises they hold, and a row found that way says which, such as "Includes Dips". Case and accents don't matter, nor do Arabic short vowels or the Persian half-space, and the words can come in any order. The exercise catalogue also searches muscles and equipment.
+Each list with a search field finds any name it shows. In Library › Exercises and groups, a group's name shows the whole group. In the lists where you pick an exercise, an exercise is found by its own name or its group's, and each result shows its group. Programs and intervals are also found by the exercises they hold, and a row found that way says which, such as "Includes Dips". Case and accents don't matter, and the words can come in any order. The exercise catalogue also searches muscles and equipment.
 
 ## A weekly goal
 
 Settings › Weekly goal sets how many days a week you want to train, from 1 to 7, or Off. Today then shows "This week: 2 of 4" instead of "2 of 7".
 
-## Look and language
+## Look
 
-Settings › Theme offers Follow system, Light, Dark and AMOLED (true black, for OLED screens). On Android 12 and later, Dynamic colours can take the colours of your wallpaper instead of the app's own. Contrast raises the contrast of the colours (Standard, Medium or High), and Reduce motion stops the animations. Settings › Language lists every language the app ships in, each in its own name. On Android 13 and later the app also appears under Settings › System › Languages › App languages, and a language chosen there or in the app is the same setting.
+Settings › Theme offers Follow system, Light, Dark and AMOLED (true black, for OLED screens). On Android 12 and later, Dynamic colours can take the colours of your wallpaper instead of the app's own. Contrast raises the contrast of the colours (Standard, Medium or High), and Reduce motion stops the animations. The app is in English; dates and the first day of the week follow your phone's region.

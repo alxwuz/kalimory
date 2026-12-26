@@ -21,8 +21,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Each screen of [ScreenCatalogue] at 200 % text on a 360 dp phone, in English, German (long words),
- * Russian (long words, Cyrillic) and Arabic (right to left): no text is cut off, shortened or split.
+ * Each screen of [ScreenCatalogue] at 200 % text on a 360 dp phone, in English and the
+ * long pseudo-locale en-XA: no text is cut off, shortened or split.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -55,7 +55,7 @@ class ScreenCatalogueTest(private val name: String, private val locale: String) 
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}")
-        fun cases() = ScreenCatalogue.screens.keys.flatMap { screen -> listOf("en", "de", "ru", "ar", "en-rXA", "ar-rXB").map { arrayOf<Any>(screen, it) } }
+        fun cases() = ScreenCatalogue.screens.keys.flatMap { screen -> listOf("en", "en-rXA").map { arrayOf<Any>(screen, it) } }
     }
 }
 

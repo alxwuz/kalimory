@@ -52,4 +52,4 @@ body:
     id: more
     attributes:
       label: Anything else
-      description: Language, theme, how often it happens, or a screenshot without personal data.
+      description: Theme, how often it happens, or a screenshot without personal data.

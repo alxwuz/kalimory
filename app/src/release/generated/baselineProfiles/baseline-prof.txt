@@ -15509,15 +15509,6 @@ HSPLio/github/gonbei774/calisthenicsmemory/data/AppDatabase_Impl$$ExternalSynthe
 Lio/github/gonbei774/calisthenicsmemory/data/AppDatabase_Impl$createOpenDelegate$_openDelegate$1;
 HSPLio/github/gonbei774/calisthenicsmemory/data/AppDatabase_Impl$createOpenDelegate$_openDelegate$1;-><init>(Lio/github/gonbei774/calisthenicsmemory/data/AppDatabase_Impl;)V
 HSPLio/github/gonbei774/calisthenicsmemory/data/AppDatabase_Impl$createOpenDelegate$_openDelegate$1;->onOpen(Landroidx/sqlite/SQLiteConnection;)V
-Lio/github/gonbei774/calisthenicsmemory/data/AppLanguage;
-HSPLio/github/gonbei774/calisthenicsmemory/data/AppLanguage;->$values()[Lio/github/gonbei774/calisthenicsmemory/data/AppLanguage;
-HSPLio/github/gonbei774/calisthenicsmemory/data/AppLanguage;-><init>(Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)V
-HSPLio/github/gonbei774/calisthenicsmemory/data/AppLanguage;->getCode()Ljava/lang/String;
-HSPLio/github/gonbei774/calisthenicsmemory/data/AppLanguage;->getEntries()Lkotlin/enums/EnumEntries;
-Lio/github/gonbei774/calisthenicsmemory/data/AppLanguage$Companion;
-HSPLio/github/gonbei774/calisthenicsmemory/data/AppLanguage$Companion;-><init>()V
-HSPLio/github/gonbei774/calisthenicsmemory/data/AppLanguage$Companion;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-HSPLio/github/gonbei774/calisthenicsmemory/data/AppLanguage$Companion;->fromCode(Ljava/lang/String;)Lio/github/gonbei774/calisthenicsmemory/data/AppLanguage;
 Lio/github/gonbei774/calisthenicsmemory/data/AppTheme;
 HSPLio/github/gonbei774/calisthenicsmemory/data/AppTheme;->$values()[Lio/github/gonbei774/calisthenicsmemory/data/AppTheme;
 HSPLio/github/gonbei774/calisthenicsmemory/data/AppTheme;-><init>(Ljava/lang/String;ILjava/lang/String;)V
@@ -15898,12 +15889,6 @@ Lio/github/gonbei774/calisthenicsmemory/data/IntervalRecordDao_Impl$Companion;
 HSPLio/github/gonbei774/calisthenicsmemory/data/IntervalRecordDao_Impl$Companion;-><init>()V
 HSPLio/github/gonbei774/calisthenicsmemory/data/IntervalRecordDao_Impl$Companion;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 HSPLio/github/gonbei774/calisthenicsmemory/data/IntervalRecordDao_Impl$Companion;->getRequiredConverters()Ljava/util/List;
-Lio/github/gonbei774/calisthenicsmemory/data/LanguagePreferences;
-HSPLio/github/gonbei774/calisthenicsmemory/data/LanguagePreferences;-><init>(Landroid/content/Context;)V
-HSPLio/github/gonbei774/calisthenicsmemory/data/LanguagePreferences;->getLanguage()Lio/github/gonbei774/calisthenicsmemory/data/AppLanguage;
-Lio/github/gonbei774/calisthenicsmemory/data/LanguagePreferences$Companion;
-HSPLio/github/gonbei774/calisthenicsmemory/data/LanguagePreferences$Companion;-><init>()V
-HSPLio/github/gonbei774/calisthenicsmemory/data/LanguagePreferences$Companion;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 Lio/github/gonbei774/calisthenicsmemory/data/MuscleSetConverters;
 HSPLio/github/gonbei774/calisthenicsmemory/data/MuscleSetConverters;-><init>()V
 HSPLio/github/gonbei774/calisthenicsmemory/data/MuscleSetConverters;->textToMuscles(Ljava/lang/String;)Ljava/util/Set;
@@ -17109,7 +17094,7 @@ HSPLio/github/gonbei774/calisthenicsmemory/util/AppClock;->clock()Ljava/time/Clo
 HSPLio/github/gonbei774/calisthenicsmemory/util/AppClock;->now()Ljava/time/LocalDateTime;
 HSPLio/github/gonbei774/calisthenicsmemory/util/AppClock;->today()Ljava/time/LocalDate;
 Lio/github/gonbei774/calisthenicsmemory/util/AppLocaleKt;
-HSPLio/github/gonbei774/calisthenicsmemory/util/AppLocaleKt;->withAppLanguage(Landroid/content/Context;)Landroid/content/Context;
+HSPLio/github/gonbei774/calisthenicsmemory/util/AppLocaleKt;->withEnglishText(Landroid/content/Context;)Landroid/content/Context;
 Lio/github/gonbei774/calisthenicsmemory/util/AppLocaleKt$WhenMappings;
 Lio/github/gonbei774/calisthenicsmemory/util/ProgramTimeEstimator;
 HSPLio/github/gonbei774/calisthenicsmemory/util/ProgramTimeEstimator;-><init>()V

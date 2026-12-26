@@ -12,23 +12,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Every Progress tab label is shown whole on a 360 dp phone, in every language the app ships. */
-@RunWith(ParameterizedRobolectricTestRunner::class)
+/** Every Progress tab label is shown whole on a 360 dp phone. */
+@RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35])
-class ProgressTabRowTest(private val locale: String) {
+@Config(sdk = [35], qualifiers = "w360dp-h740dp-xhdpi")
+class ProgressTabRowTest {
 
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
     fun noLabelIsCut() {
-        RuntimeEnvironment.setQualifiers("$locale-w360dp-h740dp-xhdpi")
         val context = compose.activity
         val titles = listOf(R.string.tab_calendar, R.string.tab_list, R.string.tab_graph)
             .map { context.getString(it) }
@@ -41,12 +39,6 @@ class ProgressTabRowTest(private val locale: String) {
             compose.onNodeWithText(title).fetchSemanticsNode().config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
             layouts.single().hasVisualOverflow
         }
-        assertTrue("Cut at 360 dp in $locale: $cut", cut.isEmpty())
-    }
-
-    companion object {
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun locales() = listOf("en", "ar", "de", "es", "fa", "fr", "it", "ja", "ru", "uk", "zh-rCN").map { arrayOf<Any>(it) }
+        assertTrue("Cut at 360 dp: $cut", cut.isEmpty())
     }
 }

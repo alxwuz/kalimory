@@ -37,7 +37,7 @@ class ThemePreferences(context: Context) {
         prefs.edit { putBoolean(KEY_DYNAMIC_COLOR, enabled) }
     }
 
-    /** The chosen first day of the week, or null to follow the language and region. */
+    /** The chosen first day of the week, or null to follow the region. */
     fun getFirstDayOfWeek(): DayOfWeek? =
         prefs.getInt(KEY_FIRST_DAY_OF_WEEK, 0).takeIf { it in 1..7 }?.let { DayOfWeek.of(it) }
 

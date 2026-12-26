@@ -71,7 +71,6 @@ fontWeight	ui/screens/IntervalEditScreen.kt	1
 fontWeight	ui/screens/IntervalExecutionContent.kt	9
 fontWeight	ui/screens/ProgramEditScreen.kt	2
 fontWeight	ui/screens/RecordScreen.kt	1
-fontWeight	ui/screens/SettingsScreenNew.kt	1
 fontWeight	ui/screens/ShareHubScreen.kt	15
 fontWeight	ui/screens/TodoEditSheets.kt	2
 fontWeight	ui/screens/WorkoutConfirmationStep.kt	1
@@ -134,7 +133,6 @@ paddingDp	ui/screens/IntervalListScreen.kt	4
 paddingDp	ui/screens/ProgramEditScreen.kt	5
 paddingDp	ui/screens/ProgramListScreen.kt	4
 paddingDp	ui/screens/RecordScreen.kt	2
-paddingDp	ui/screens/SettingsScreenNew.kt	1
 paddingDp	ui/screens/ShareHubScreen.kt	13
 paddingDp	ui/screens/ToDoScreen.kt	2
 paddingDp	ui/screens/TodoEditSheets.kt	1

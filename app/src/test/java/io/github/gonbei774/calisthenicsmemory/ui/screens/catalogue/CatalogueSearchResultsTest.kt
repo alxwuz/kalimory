@@ -21,7 +21,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The catalogue search on the real catalogue text (#258): what it finds in each language and how results read. */
+/** The catalogue search on the real catalogue text (#258): what it finds and how results read. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w360dp-h740dp-xhdpi")
@@ -49,29 +49,13 @@ class CatalogueSearchResultsTest {
         }
     }
 
-    @Test fun `muscles and equipment find steps in English`() {
+    @Test fun `muscles and equipment find steps`() {
         val all = entries()
         val ringSteps = all.filter { Equipment.RINGS in it.step.equipment }.map { it.step.id }.toSet()
         assertTrue(ringSteps.isNotEmpty())
         assertTrue(CatalogueSearch.search(all, "rings").map { it.step.id }.containsAll(ringSteps))
         assertTrue(CatalogueSearch.search(all, "triceps").any { it.step.id == "push.diamond" })
     }
-
-    @Test @Config(qualifiers = "fr-w360dp-h740dp-xhdpi")
-    fun `French matches without accents`() = assertEquals("push.decline", first("pompe declinee"))
-
-    @Test @Config(qualifiers = "ar-w360dp-h740dp-xhdpi")
-    fun `Arabic matches without harakat or hamza`() {
-        val all = entries()
-        assertEquals("pull.dead_hang", CatalogueSearch.search(all, "التعلق").first().step.id)
-        assertEquals("row.horizontal", CatalogueSearch.search(all, "التجديف الافقي").first().step.id)
-    }
-
-    @Test @Config(qualifiers = "ja-w360dp-h740dp-xhdpi")
-    fun `Japanese matches part of a name`() = assertEquals("push.diamond", first("ダイヤモンド"))
-
-    @Test @Config(qualifiers = "zh-rCN-w360dp-h740dp-xhdpi")
-    fun `Chinese matches part of a name`() = assertEquals("push.diamond", first("钻石"))
 
     @Test fun `a result names its chain and place, and opens on tap`() {
         var opened: String? = null

@@ -31,16 +31,16 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The "last done" day count is whole in a third of a narrow phone, in every language. */
+/** The "last done" day count is whole in a third of a narrow phone. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
-class StatTileWordsTest(private val language: String, private val font: Float) {
+class StatTileWordsTest(private val font: Float) {
 
     @get:Rule(order = 0)
     val phone = object : ExternalResource() {
         override fun before() {
-            RuntimeEnvironment.setQualifiers("$language-w360dp-h640dp-xhdpi")
+            RuntimeEnvironment.setQualifiers("w360dp-h640dp-xhdpi")
             RuntimeEnvironment.setFontScale(font)
         }
         override fun after() = RuntimeEnvironment.setFontScale(1f)
@@ -84,8 +84,7 @@ class StatTileWordsTest(private val language: String, private val font: Float) {
 
     companion object {
         @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}, text {1}")
-        fun cases(): List<Array<Any>> = listOf("en", "ar", "de", "es", "fa", "fr", "it", "ja", "ru", "uk", "zh-rCN")
-            .flatMap { language -> listOf(1f, 1.3f).map { arrayOf<Any>(language, it) } }
+        @ParameterizedRobolectricTestRunner.Parameters(name = "text {0}")
+        fun cases(): List<Array<Any>> = listOf(1f, 1.3f).map { arrayOf<Any>(it) }
     }
 }

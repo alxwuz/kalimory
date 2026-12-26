@@ -29,8 +29,7 @@ Keep each pull request to one change, and use [Conventional Commits](https://www
 
 Describe the problem, the fix and the tests. Say which checks you ran and what they reported (the full check
 below, plus the changelog and schema checks when they apply), and what you did not run. Name anything a
-reviewer cannot see from the diff: a screenshot that changed and why, a translation that is machine-assisted
-and needs a native reader, or a visible change in behaviour. If a check fails for a reason that is not yours,
+reviewer cannot see from the diff: a screenshot that changed and why, or a visible change in behaviour. If a check fails for a reason that is not yours,
 say so rather than skipping it.
 
 ## Building and the local check
@@ -60,7 +59,7 @@ app/src/main/java/.../calisthenicsmemory/
   ui/            Compose screens, components and theme
   service/       Foreground timer service
   widget/        Home-screen widget and Quick Settings rest tile
-  util/          Small helpers (language context, printing)
+  util/          Small helpers (English context, printing)
   workout/       Workout sessions and checkpoints
 app/src/test/          Unit tests
 app/src/androidTest/   Instrumented tests
@@ -81,15 +80,11 @@ The catalogue is generated. Edit `scripts/catalogue/catalogue_spec.py`, then run
 python3 scripts/catalogue/generate_catalogue.py .
 ```
 
-This writes `Catalogue.kt` and the English `catalogue_strings.xml`. Never edit those two by hand: CI fails when they differ from what the spec generates. Add the same keys to every `values-*/catalogue_strings.xml`; `CatalogueTranslationTest` and lint check that none are missing. Catalogue text must be written for this project. See `docs/wiki/Credits.md`.
+This writes `Catalogue.kt` and the English `catalogue_strings.xml`. Never edit those two by hand: CI fails when they differ from what the spec generates. Catalogue text must be written for this project. See `docs/wiki/Credits.md`.
 
-## Translations
+## Language
 
-The app ships in eleven languages. English strings live in `app/src/main/res/values/`, and each language has its own `values-*` folder.
-
-Translations are made on [Hosted Weblate](https://hosted.weblate.org/engage/kalimory/): the app strings, the exercise catalogue and the store listing. Corrections and reviews from native speakers are especially welcome there; Weblate sends them to this repository as pull requests. Please change existing translations in Weblate rather than by hand, so the two never disagree. A new English string still goes into every `values-*` folder in the same pull request.
-
-The glossary in `glossary/` lists the words each language uses for terms such as "set" and "rep"; it is edited in Weblate too.
+The app is English only. Its strings live in `app/src/main/res/values/`; please do not add translations.
 
 ## License
 

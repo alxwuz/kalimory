@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Which tour pages an update shows, that every page has its words in every language, and that the ROADMAP is covered. */
+/** Which tour pages an update shows, that every page has its words, and that the ROADMAP is covered. */
 class ReleaseTourTest {
     private val ids = ReleaseTour.entries.filter { it.milestone == "1.2" }.map { it.id }
     private val ids13 = ReleaseTour.entries.filter { it.milestone == "1.3" }.map { it.id }
@@ -59,15 +59,12 @@ class ReleaseTourTest {
 
     private val res = File("src/main/res").let { if (it.exists()) it else File("app/src/main/res") }
 
-    @Test fun `every page has its words in every language`() {
+    @Test fun `every page has its words`() {
         val keys = ReleaseTour.entries.flatMap { e -> listOf("title", "what", "how", "use").map { "tour_${e.id}_$it" } } +
             listOf("tour_title_fmt", "tour_done", "tour_all_changes", "tour_open", "tour_what_label", "tour_how_label", "tour_use_label")
-        res.listFiles { f -> f.name.startsWith("values") }!!.forEach { dir ->
-            val xml = File(dir, "strings.xml").takeIf { it.exists() }?.readText() ?: return@forEach
-            if (!xml.contains("name=\"nav_climb\"")) return@forEach
-            val missing = keys.filter { !xml.contains("name=\"$it\"") }
-            assertTrue("${dir.name} is missing $missing", missing.isEmpty())
-        }
+        val xml = File(res, "values/strings.xml").readText()
+        val missing = keys.filter { !xml.contains("name=\"$it\"") }
+        assertTrue("strings.xml is missing $missing", missing.isEmpty())
     }
 
     private val roadmap = File("../ROADMAP.md").let { if (it.exists()) it else File("ROADMAP.md") }

@@ -44,7 +44,7 @@ warm-up marks and effort ratings) is refused by that older version rather than s
    stays missing; it is not turned into a default that looks like the person's.
 3. **Validate before touching data.** A file is checked as a whole before anything is written. An invalid file is
    refused with a message that says what is wrong, and the existing data is left as it was. Every message is a
-   resource in every language the app ships: the importers return `ImportIssue` values (a string resource and its
+   string resource: the importers return `ImportIssue` values (a string resource and its
    arguments), and the screen turns them into text, so a new reason is a new string, not an English sentence.
 4. **Restore offers a verified backup first.** The overwrite warning offers Backup & continue, which writes the
    current data, reads it back byte for byte and parses it (`BackupFileIo.writeAndVerify`) before the restore goes

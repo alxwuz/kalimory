@@ -40,7 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import io.github.gonbei774.calisthenicsmemory.ui.theme.CalisthenicsMemoryTheme
 import io.github.gonbei774.calisthenicsmemory.ui.theme.LocalFirstDayOfWeekSetting
-import io.github.gonbei774.calisthenicsmemory.util.withAppLanguage
+import io.github.gonbei774.calisthenicsmemory.util.withEnglishText
 
 class MainActivity : ComponentActivity() {
     private val systemDarkMode = mutableStateOf(false)
@@ -69,13 +69,13 @@ class MainActivity : ComponentActivity() {
         const val TYPE_TODAY = "TODAY"
     }
 
-    // The language override wraps the base in a context that no longer knows its activity, and PrintManager
+    // The English override wraps the base in a context that no longer knows its activity, and PrintManager
     // refuses to print from one; print uses the activity's original base.
     private var originalBase: Context? = null
 
     override fun attachBaseContext(newBase: Context) {
         originalBase = newBase
-        super.attachBaseContext(withAppLanguage(newBase))
+        super.attachBaseContext(withEnglishText(newBase))
     }
 
     override fun getSystemService(name: String): Any? =
@@ -195,10 +195,6 @@ class MainActivity : ComponentActivity() {
             }
             }
     }
-
-    /**
-     * Updates the Context's language (all Android versions).
-     */
 }
 
 /** A To Do type and the id of its target, as the widget sends them. */

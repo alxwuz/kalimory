@@ -93,7 +93,6 @@ object AppIcons {
     val WhatsNew: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ms_new_releases)
     val Guide: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ms_help)
     val Vibration: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ms_vibration)
-    val Language: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ms_language)
     val Comment: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ms_chat)
     val Document: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ms_description)
     val Folder: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ms_folder)

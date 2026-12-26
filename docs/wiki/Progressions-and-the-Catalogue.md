@@ -8,7 +8,7 @@ The chains cover pushing, pulling, dips, rows, squats, lunges, calves, hips and 
 
 What I own, at the top of the catalogue, leaves out steps that need equipment you do not have, in the list, search and suggestions. Bodyweight only keeps the steps that need none; switch everything off to see every step again.
 
-To find a step, type in the search field at the top. It looks through step and chain names, muscles and equipment, in the app's language, whatever the case or accents. Each result shows its chain and place in it, such as "Push-up · Step 5 of 9", and opens the same details as in its chain.
+To find a step, type in the search field at the top. It looks through step and chain names, muscles and equipment, whatever the case or accents. Each result shows its chain and place in it, such as "Push-up · Step 5 of 9", and opens the same details as in its chain.
 
 Each step has:
 

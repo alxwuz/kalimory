@@ -12,12 +12,10 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * Rules every catalogue entry must keep as it grows (#166), checked against the real files so a
- * contributor sees what to fix before review. Structure is in [CatalogueTest]; completeness of the
- * translations is in [CatalogueTranslationTest].
+ * contributor sees what to fix before review. Structure is in [CatalogueTest].
  */
 class CatalogueValidatorTest {
     private val res = File("src/main/res").let { if (it.exists()) it else File("app/src/main/res") }
-    private val locales = listOf("ar", "de", "es", "fa", "fr", "it", "ja", "ru", "uk", "zh-rCN")
     private val steps = Catalogue.chains.flatMap { chain -> chain.steps.map { chain to it } }
 
     private fun strings(dir: String): Map<String, String> {
@@ -27,25 +25,20 @@ class CatalogueValidatorTest {
     }
 
     private val english = strings("values")
-    private val all: Map<String, Map<String, String>> = mapOf("values" to english) + locales.associate { "values-$it" to strings("values-$it") }
 
     /** Names compare without case, spaces, punctuation or a trailing plural s, so "Wall slide" and "Wall slides" are one name. */
     private fun normal(name: String) = name.lowercase().filter { it.isLetterOrDigit() }.removeSuffix("s")
 
-    @Test fun `step names are unique in every language`() {
-        all.forEach { (dir, strings) ->
-            val names = steps.map { (_, step) -> step.id to strings.getValue(resName(step.name)) }
-            val clashes = names.groupBy { normal(it.second) }.filterValues { it.size > 1 }.values.map { group -> group.map { it.first } }
-            assertEquals("$dir: steps with the same name (a duplicate name is refused by the library for the same kind)", emptyList<List<String>>(), clashes)
-        }
+    @Test fun `step names are unique`() {
+        val names = steps.map { (_, step) -> step.id to english.getValue(resName(step.name)) }
+        val clashes = names.groupBy { normal(it.second) }.filterValues { it.size > 1 }.values.map { group -> group.map { it.first } }
+        assertEquals("Steps with the same name (a duplicate name is refused by the library for the same kind)", emptyList<List<String>>(), clashes)
     }
 
-    @Test fun `chain names are unique in every language`() {
-        all.forEach { (dir, strings) ->
-            val names = Catalogue.chains.map { it.id to strings.getValue(resName(it.name)) }
-            val clashes = names.groupBy { normal(it.second) }.filterValues { it.size > 1 }.values.map { group -> group.map { it.first } }
-            assertEquals(dir, emptyList<List<String>>(), clashes)
-        }
+    @Test fun `chain names are unique`() {
+        val names = Catalogue.chains.map { it.id to english.getValue(resName(it.name)) }
+        val clashes = names.groupBy { normal(it.second) }.filterValues { it.size > 1 }.values.map { group -> group.map { it.first } }
+        assertEquals(emptyList<List<String>>(), clashes)
     }
 
     @Test fun `every step has exactly three clean cues`() {
@@ -62,12 +55,6 @@ class CatalogueValidatorTest {
             val description = english.getValue(resName(step.description))
             assertTrue("${step.id} name ${name.length}", name.length <= 32)
             assertTrue("${step.id} description ${description.length}", description.length in 40..160 && description.endsWith("."))
-            locales.forEach { locale ->
-                val strings = all.getValue("values-$locale")
-                val limit = if (locale == "ja" || locale == "zh-rCN") 20 else 50
-                assertTrue("$locale ${step.id} name", strings.getValue(resName(step.name)).length <= limit)
-                assertTrue("$locale ${step.id} description", strings.getValue(resName(step.description)).length <= 200)
-            }
         }
     }
 
@@ -90,16 +77,7 @@ class CatalogueValidatorTest {
     }
 
     @Test fun `no catalogue string carries a format placeholder`() {
-        all.forEach { (dir, strings) ->
-            strings.forEach { (key, text) -> assertTrue("$dir $key", !text.contains('%') && !text.contains('{')) }
-        }
-    }
-
-    @Test fun `no description is left in English in another language`() {
-        steps.forEach { (_, step) ->
-            val en = english.getValue(resName(step.description))
-            locales.forEach { assertTrue("$it ${step.id}", all.getValue("values-$it").getValue(resName(step.description)) != en) }
-        }
+        english.forEach { (key, text) -> assertTrue(key, !text.contains('%') && !text.contains('{')) }
     }
 
     @Test fun `wording that invites unsafe training is not used`() {

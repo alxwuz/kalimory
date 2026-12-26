@@ -28,7 +28,6 @@ import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalTopBar
 import io.github.gonbei774.calisthenicsmemory.ui.theme.CalisthenicsMemoryTheme
 import io.github.gonbei774.calisthenicsmemory.util.FlashController
 import io.github.gonbei774.calisthenicsmemory.util.SoundPlayer
-import io.github.gonbei774.calisthenicsmemory.util.withAppLanguage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -50,16 +49,15 @@ import java.time.Duration
 class WorkoutScreenshotTest(private val shot: Shot, private val theme: ScreenshotTheme) {
 
     /** [seconds] into the phase, chosen so that the number has two different digits: reversed ones would show. */
-    enum class Shot(val phase: String, val seconds: Long, val font: Float = 1f, val language: String = "en") {
+    enum class Shot(val phase: String, val seconds: Long, val font: Float = 1f) {
         Reps("reps", 61), Hold("hold", 18), Rest("rest", 18),
         RepsLarge("reps", 61, font = 2f), RestLarge("rest", 18, font = 2f),
-        RepsArabic("reps", 61, language = "ar"), RestArabic("rest", 18, language = "ar"),
     }
 
     @get:Rule(order = 0)
     val phone = object : ExternalResource() {
         override fun before() {
-            RuntimeEnvironment.setQualifiers("${shot.language}-w411dp-h731dp-xhdpi")
+            RuntimeEnvironment.setQualifiers("w411dp-h731dp-xhdpi")
             RuntimeEnvironment.setFontScale(shot.font)
         }
         override fun after() = RuntimeEnvironment.setFontScale(1f)
@@ -83,8 +81,7 @@ class WorkoutScreenshotTest(private val shot: Shot, private val theme: Screensho
 
     @Test
     fun phase() {
-        // As the app shows it: Arabic is written with Western digits.
-        val context = withAppLanguage(ApplicationProvider.getApplicationContext<Application>())
+        val context = ApplicationProvider.getApplicationContext<Application>()
         val sound = SoundPlayer(context)
         val flash = FlashController(context)
         // The plain rest, which the README shows, has the breathing guide on, caught at the top of the in-breath.

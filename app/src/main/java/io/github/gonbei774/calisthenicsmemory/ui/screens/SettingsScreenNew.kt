@@ -1,9 +1,5 @@
 package io.github.gonbei774.calisthenicsmemory.ui.screens
 
-import androidx.compose.material3.Icon
-import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.selected
 import io.github.gonbei774.calisthenicsmemory.util.SoundPlayer
 import io.github.gonbei774.calisthenicsmemory.util.FlashController
 import io.github.gonbei774.calisthenicsmemory.ui.design.haptics.HapticCue
@@ -15,11 +11,7 @@ import io.github.gonbei774.calisthenicsmemory.service.AndroidSpokenCueLabels
 import io.github.gonbei774.calisthenicsmemory.service.AndroidCueSpeaker
 import kotlinx.coroutines.launch
 import io.github.gonbei774.calisthenicsmemory.ui.theme.systemAnimationsOn
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.SegmentGap
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.SegmentRow
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.rowShape
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalConnectedChoice
-import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalOutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Column
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.NoticeKind
@@ -34,12 +26,9 @@ import io.github.gonbei774.calisthenicsmemory.ui.components.common.SettingLinkRo
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.SettingsGroup
 import androidx.compose.runtime.mutableIntStateOf
 import io.github.gonbei774.calisthenicsmemory.ui.theme.Spacing
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.TopAppBarDefaults
 import io.github.gonbei774.calisthenicsmemory.ui.icons.AppIcons
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import io.github.gonbei774.calisthenicsmemory.workout.text
@@ -52,16 +41,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import io.github.gonbei774.calisthenicsmemory.BuildConfig
 import io.github.gonbei774.calisthenicsmemory.R
 import io.github.gonbei774.calisthenicsmemory.data.ProgressionPreferences
-import io.github.gonbei774.calisthenicsmemory.data.AppLanguage
-import io.github.gonbei774.calisthenicsmemory.util.syncSystemAppLanguage
 import io.github.gonbei774.calisthenicsmemory.data.AppTheme
-import io.github.gonbei774.calisthenicsmemory.data.LanguagePreferences
 import io.github.gonbei774.calisthenicsmemory.ui.theme.*
 import io.github.gonbei774.calisthenicsmemory.viewmodel.TrainingViewModel
 import io.github.gonbei774.calisthenicsmemory.data.ContrastSetting
@@ -142,10 +126,6 @@ fun SettingsScreenNew(
 
             // Look
             item {
-                val languagePrefs = remember { LanguagePreferences(context) }
-                var selectedLanguage by remember { mutableStateOf(languagePrefs.getLanguage()) }
-                var showLanguageDialog by remember { mutableStateOf(false) }
-
                                 @Composable
                 fun themeName(theme: AppTheme) = when (theme) {
                     AppTheme.SYSTEM -> stringResource(R.string.theme_system)
@@ -154,16 +134,6 @@ fun SettingsScreenNew(
                     AppTheme.AMOLED -> stringResource(R.string.theme_amoled)
                 }
                                 SettingsGroup(stringResource(R.string.settings_group_look)) {
-
-                    SettingLinkRow(
-                        title = stringResource(R.string.language_setting),
-                        description = stringResource(
-                            R.string.current_language,
-                            if (selectedLanguage == AppLanguage.SYSTEM) stringResource(R.string.theme_system) else selectedLanguage.nativeName
-                        ),
-                        icon = AppIcons.Language,
-                        onClick = { showLanguageDialog = true },
-                    )
 
                     SettingChoiceRow(
                         title = stringResource(R.string.theme_setting),
@@ -221,64 +191,6 @@ fun SettingsScreenNew(
                     }
                                 }
 
-
-                if (showLanguageDialog) {
-                    AlertDialog(
-                        onDismissRequest = { showLanguageDialog = false },
-                        title = {
-                            Text(
-                                text = stringResource(R.string.language_setting),
-                                fontWeight = FontWeight.Bold
-                            )
-                        },
-                        text = {
-                            // Eleven choices outgrow a dialog on small screens, so the list scrolls.
-                            Column(
-                                modifier = Modifier.verticalScroll(rememberScrollState()),
-                                verticalArrangement = Arrangement.spacedBy(SegmentGap),
-                            ) {
-                                AppLanguage.entries.forEachIndexed { index, language ->
-                                    SegmentRow(index, AppLanguage.entries.size) {
-                                    Card(
-                                        shape = rowShape(),
-                                        modifier = Modifier.fillMaxWidth().semantics { selected = selectedLanguage == language },
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = if (selectedLanguage == language) {
-                                                MaterialTheme.colorScheme.primaryContainer
-                                            } else {
-                                                MaterialTheme.colorScheme.surfaceContainerHighest
-                                            }
-                                        ),
-                                        onClick = {
-                                            selectedLanguage = language
-                                            languagePrefs.setLanguage(language)
-                                            syncSystemAppLanguage(context, language)
-                                            showLanguageDialog = false
-                                            // The activity is recreated so the language applies.
-                                            (context as? Activity)?.recreate()
-                                        }
-                                    ) {
-                                        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Text(
-                                                text = if (language == AppLanguage.SYSTEM) stringResource(R.string.theme_system) else language.nativeName,
-                                                modifier = Modifier.weight(1f),
-                                                color = if (selectedLanguage == language) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                                style = MaterialTheme.typography.bodyLarge
-                                            )
-                                            // Not by colour alone.
-                                            if (selectedLanguage == language) Icon(AppIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                                        }
-                                    }
-                                    }
-                                }
-                            }
-                        },
-                        confirmButton = {},
-                        dismissButton = {
-                            KalOutlinedButton(stringResource(R.string.cancel), { showLanguageDialog = false })
-                        }
-                    )
-                }
             }
 
             // Training and cues
@@ -289,7 +201,7 @@ fun SettingsScreenNew(
                 fun shortDay(day: java.time.DayOfWeek) = day.getDisplayName(java.time.format.TextStyle.SHORT, locale)
                 val automaticLabel = stringResource(R.string.first_day_of_week_automatic, dayName(automaticDay))
                 val current = firstDayOfWeek?.let(::dayName) ?: automaticLabel
-                // null stands for "Automatic", which follows the language's own week.
+                // null stands for "Automatic", which follows the region's own week.
                 val options = listOf<java.time.DayOfWeek?>(null, java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.SATURDAY, java.time.DayOfWeek.SUNDAY)
                 val weeklyGoal by viewModel.weeklyGoal.collectAsState()
                 val showSuggestions by viewModel.showSuggestions.collectAsState()

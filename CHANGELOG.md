@@ -10,6 +10,10 @@ from which Kalimory was forked; their version numbers are the original app's, no
 
 ## [Unreleased]
 
+### Removed
+
+- Every language except English, and the language setting.
+
 ## [1.6.0.3] - 2026-12-27
 
 ### Fixed

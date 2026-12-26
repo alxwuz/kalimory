@@ -225,8 +225,7 @@ class ConsistencyGuardTest {
     }
 
     @Test fun `user-visible text comes from string resources, not literals`() {
-        // Every user-visible string is a resource, so all eleven languages get it. Proper
-        // names stay as they are.
+        // Every user-visible string is a resource. Proper names stay as they are.
         val names = setOf("WildeBeast2521", "Gonbei774")
         val literal = Regex("""(?:\bText\(\s*|\btext\s*=\s*)"([^"]*)"""")
         // What a reader sees: without templates (${'$'}{…}, ${'$'}name) and escapes (\u2022, \n).
@@ -256,22 +255,6 @@ class ConsistencyGuardTest {
         assertTrue("Use … instead of ...: $offenders", offenders.isEmpty())
     }
 
-    /** The two special spaces, which a resource file may write as the escapes \u00A0 and \u202F or as the characters themselves. */
-    private fun decodeSpaces(value: String) = value.replace("\\u00A0", "\u00A0").replace("\\u202F", "\u202F")
-
-    @Test fun `Russian and Ukrainian plurals use the many wording for other, as Weblate writes it`() {
-        // Weblate keeps three forms for these languages and writes Android's fourth, "other",
-        // from "many". Android uses "other" only for fractions, which the app never shows.
-        val plurals = Regex("""<plurals name="([^"]+)"[^>]*>(.*?)</plurals>""", RegexOption.DOT_MATCHES_ALL)
-        fun form(body: String, quantity: String) = Regex("""<item quantity="$quantity">([^<]*)</item>""").find(body)?.groupValues?.get(1)
-        val offenders = listOf("values-ru", "values-uk").flatMap { dir ->
-            plurals.findAll(main.resolve("res/$dir/strings.xml").readText())
-                .filter { form(it.groupValues[2], "other") != form(it.groupValues[2], "many") }
-                .map { "$dir/${it.groupValues[1]}" }
-        }
-        assertTrue("Make other the same as many: $offenders", offenders.isEmpty())
-    }
-
     @Test fun `strings never start or end with a space, which Android drops`() {
         // An unquoted resource loses its outer spaces when it is compiled, so text glued on with a
         // leading space shows without it. Join the parts with a format string instead.
@@ -280,14 +263,6 @@ class ConsistencyGuardTest {
                 .map { "${file.parentFile.name}/${it.groupValues[1]}" }
         }
         assertTrue("Remove the outer space and use a format string: $offenders", offenders.isEmpty())
-    }
-
-    @Test fun `French puts a space before colons, semicolons, question and exclamation marks`() {
-        val offenders = stringFiles.filter { it.parentFile.name == "values-fr" }.flatMap { file ->
-            stringValue.findAll(file.readText()).filter { Regex("""\p{L}[:;?!]""").containsMatchIn(decodeSpaces(it.groupValues[2])) }
-                .map { it.groupValues[1] }
-        }
-        assertTrue("French typography needs a space before : ; ? !: $offenders", offenders.isEmpty())
     }
 
     @Test fun `user facing English strings use sentence case for dialog and screen titles`() {

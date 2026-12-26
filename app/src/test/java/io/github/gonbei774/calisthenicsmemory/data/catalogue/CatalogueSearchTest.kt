@@ -57,37 +57,6 @@ class CatalogueSearchTest {
         assertEquals(listOf("Liegestütz"), names("liegestutz", listOf(german)))
     }
 
-    @Test fun `Arabic ignores short vowels and alef forms`() {
-        val hangAr = entry(pull, 0, "التعلّق", "العقلة")
-        val rowAr = entry(pull, 1, "التجديف الأفقي", "التجديف")
-        assertEquals(listOf("التعلّق"), names("التعلق", listOf(hangAr, rowAr)))
-        assertEquals(listOf("التجديف الأفقي"), names("الافقي", listOf(hangAr, rowAr)))
-        assertEquals(listOf("التجديف الأفقي"), names("الإفقي", listOf(hangAr, rowAr)))
-    }
-
-    @Test fun `Persian ignores the half-space and Arabic yeh and kaf`() {
-        val hang = entry(pull, 0, "بارفیکس تک\u200Cدست", "بارفیکس")
-        val stretch = entry(pull, 1, "کشش پروانه\u200Cای", "کشش")
-        assertEquals(listOf("بارفیکس تک\u200Cدست"), names("بارفيكس تكدست", listOf(hang, stretch)))
-        assertEquals(listOf("بارفیکس تک\u200Cدست"), names("تک دست", listOf(hang, stretch)))
-        assertEquals(listOf("کشش پروانه\u200Cای"), names("پروانهای", listOf(hang, stretch)))
-    }
-
-    @Test fun `Japanese and Chinese match any part of a name`() {
-        val ja = entry(push, 4, "ダイヤモンド腕立て伏せ", "腕立て伏せ")
-        val zh = entry(push, 4, "钻石俯卧撑", "俯卧撑")
-        assertEquals(listOf("ダイヤモンド腕立て伏せ"), names("腕立て", listOf(ja)))
-        assertEquals(listOf("钻石俯卧撑"), names("钻石", listOf(zh)))
-        assertEquals(listOf("钻石俯卧撑"), names("卧撑", listOf(zh)))
-    }
-
-    @Test fun `Japanese voicing marks still count`() {
-        // ダ is タ with a voicing mark: different sounds, so タ alone must not find ダイヤモンド.
-        val ja = entry(push, 4, "ダイヤモンド", "腕立て伏せ")
-        assertTrue(names("タイヤ", listOf(ja)).isEmpty())
-        assertEquals(listOf("ダイヤモンド"), names("ダイヤ", listOf(ja)))
-    }
-
     @Test fun `full-width letters match ordinary ones`() {
         val l = entry(pull, 2, "L-sit", "Core")
         assertEquals(listOf("L-sit"), names("Ｌ－ｓｉｔ", listOf(l)))

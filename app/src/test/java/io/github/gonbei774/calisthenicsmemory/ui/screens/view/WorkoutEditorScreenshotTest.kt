@@ -13,15 +13,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * Golden images of the workout editor in each theme, and in Arabic to check the
- * right-to-left layout. The workout is synthetic.
+ * Golden images of the workout editor in each theme. The workout is synthetic.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -51,14 +49,6 @@ class WorkoutEditorScreenshotTest(private val theme: ScreenshotTheme) {
 
     @Test
     fun editor() = snap("WorkoutEditor_${theme.label}")
-
-    @Test
-    fun editorRightToLeft() {
-        // One theme is enough to see the mirrored layout.
-        if (theme != ScreenshotTheme.LIGHT) return
-        RuntimeEnvironment.setQualifiers("+ar")
-        snap("WorkoutEditor_ar")
-    }
 
     private fun snap(name: String) {
         compose.setContent {

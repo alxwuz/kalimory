@@ -7,7 +7,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import java.time.DayOfWeek
 import java.time.temporal.WeekFields
 
-/** The user's chosen first day of the week, or null to follow the language and region. */
+/** The user's chosen first day of the week, or null to follow the region. */
 val LocalFirstDayOfWeekSetting = staticCompositionLocalOf<DayOfWeek?> { null }
 
 /** The first day of the week every calendar-like view uses. */

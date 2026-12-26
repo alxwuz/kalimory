@@ -11,8 +11,6 @@
   <img src="https://img.shields.io/badge/Android-8.0%2B-A63B00?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0 or later">
   <img src="https://img.shields.io/badge/Internet-none-A63B00?style=for-the-badge" alt="No internet permission">
   <img src="https://img.shields.io/badge/Tracking-zero-A63B00?style=for-the-badge" alt="No tracking">
-  <img src="https://img.shields.io/badge/Languages-11-006781?style=for-the-badge&logo=googletranslate&logoColor=white" alt="Eleven languages">
-  <a href="https://hosted.weblate.org/engage/kalimory/"><img src="https://img.shields.io/weblate/progress/kalimory?server=https%3A%2F%2Fhosted.weblate.org&style=for-the-badge&label=Translated&color=006781&logo=weblate&logoColor=white" alt="Translation status on Hosted Weblate"></a>
   <img src="https://img.shields.io/badge/License-GPL--3.0-006781?style=for-the-badge&logo=gnu&logoColor=white" alt="License: GPL-3.0">
 </p>
 
@@ -25,7 +23,7 @@
 > **This is Kalimory Ranks, a fork of [Kalimory](https://github.com/WildeBeast2521/kalimory) by WildeBeast2521** with ranks,
 > XP and a skill tree added on the Climb tab (changed since December 2026; see the [changelog](CHANGELOG.md)).
 > Get it from [this fork's releases](https://github.com/alxwuz/kalimory/releases). It installs next to the original app and does not
-> replace it. The F-Droid, GitHub and Weblate links below belong to the original. Please report problems with this fork
+> replace it. The F-Droid and GitHub links below belong to the original. Please report problems with this fork
 > here, not there. It was built with the help of an AI coding assistant.
 
 <p align="center">
@@ -99,7 +97,7 @@ The phase is also written out, and sounds mark it, so you never have to rely on 
   </tr>
 </table>
 
-The app is in English, Arabic, Chinese, French, German, Italian, Japanese, Persian, Russian, Spanish and Ukrainian. The [user guide](docs/wiki/Home.md) explains each part.
+The app is in English. The [user guide](docs/wiki/Home.md) explains each part.
 
 <h2 id="progressions">Progressions</h2>
 
@@ -262,8 +260,6 @@ You need JDK 17 or later and the Android SDK.
 ## Contributing
 
 Bug reports, catalogue corrections and ideas are welcome through the issue templates. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
-
-Translations are made on [Hosted Weblate](https://hosted.weblate.org/engage/kalimory/), where anyone can correct the text in their language without using Git.
 
 Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 

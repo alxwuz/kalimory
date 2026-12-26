@@ -20,7 +20,7 @@ interface CueSpeaker {
     fun shutdown()
 }
 
-/** The cue words, read from the app's strings in the language the app is set to. */
+/** The cue words, read from the app's strings. */
 class AndroidSpokenCueLabels(private val context: Context) : SpokenCueLabels {
     private val res get() = context.resources
     override fun set(number: Int, total: Int) = res.getString(R.string.spoken_cue_set, number, total)
@@ -39,7 +39,7 @@ class AndroidSpokenCueLabels(private val context: Context) : SpokenCueLabels {
 
 /**
  * The phone's own text-to-speech (#174). It starts on the first cue, so it costs nothing while cues are
- * off. It speaks in the app's language with an installed voice that needs no network; when there is
+ * off. It speaks English with an installed voice that needs no network; when there is
  * none (no engine, no data, no such voice) it stays silent, records that for Settings and never throws.
  * Only counts are spoken, so nothing personal reaches the voice engine.
  */
@@ -50,7 +50,7 @@ class AndroidCueSpeaker(
     private val appContext = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
     private val audio = appContext.getSystemService(AudioManager::class.java)
-    private val locale = spokenLocale(context.resources.configuration.locales[0])
+    private val locale = context.resources.configuration.locales[0]
     private var tts: TextToSpeech? = null
     private var ready = false
     private var failed = false
@@ -123,7 +123,7 @@ class AndroidCueSpeaker(
         pending?.also { pending = null }?.let { say(engine, it) }
     }
 
-    /** Chooses the best installed voice of the language that needs no network; false when there is none. */
+    /** Chooses the best installed English voice that needs no network; false when there is none. */
     private fun useOfflineVoice(engine: TextToSpeech): Boolean {
         val result = engine.setLanguage(locale)
         if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) return false
@@ -165,9 +165,5 @@ class AndroidCueSpeaker(
     companion object {
         private const val CUE_LEAD_MS = SoundPlayer.SET_DONE_MS
 
-        private val SUPPORTED = setOf("ja", "en", "es", "de", "zh", "fr", "it", "uk", "ru", "ar", "fa")
-
-        /** The voice follows the app's text: a language the app has no strings for is spoken in English. */
-        fun spokenLocale(locale: Locale): Locale = if (locale.language in SUPPORTED) locale else Locale.ENGLISH
     }
 }

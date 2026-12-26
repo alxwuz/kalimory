@@ -15,7 +15,7 @@ import io.github.gonbei774.calisthenicsmemory.viewmodel.TrainingViewModel
 
 /**
  * Every full screen of the app, drawn on its own with the made-up training history of
- * [MainScreenFixture]. [ScreenCatalogueTest] audits each at 200 % text in several languages, and
+ * [MainScreenFixture]. [ScreenCatalogueTest] audits each at 200 % text in English and the long pseudo-locale, and
  * [ScreenCatalogueCoverageTest] fails when a new `Screen` has no entry here, so a new screen cannot
  * ship without the audits.
  */

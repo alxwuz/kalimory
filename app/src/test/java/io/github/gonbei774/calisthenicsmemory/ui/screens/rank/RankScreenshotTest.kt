@@ -24,7 +24,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -76,16 +75,6 @@ class RankScreenshotTest(private val dark: Boolean) {
     @Test fun tree() = snap("Tree") { SkillTreePage(RankSamples.standing, MovementFamily.PUSH, {}, {}) {} }
 
     @Test fun treeFromTheStart() = snap("TreeNew") { SkillTreePage(RankSamples.new, MovementFamily.PULL, {}, {}) {} }
-
-    @Test fun treeInArabicAtLargeText() {
-        RuntimeEnvironment.setQualifiers("+ar")
-        RuntimeEnvironment.setFontScale(1.5f)
-        try {
-            snap("TreeArabic") { SkillTreePage(RankSamples.standing, MovementFamily.PUSH, {}, {}) {} }
-        } finally {
-            RuntimeEnvironment.setFontScale(1f)
-        }
-    }
 
     companion object {
         @JvmStatic

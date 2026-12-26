@@ -17,7 +17,7 @@ import io.github.gonbei774.calisthenicsmemory.MainActivity
 import io.github.gonbei774.calisthenicsmemory.R
 import io.github.gonbei774.calisthenicsmemory.data.TodoTask
 import io.github.gonbei774.calisthenicsmemory.util.AppClock
-import io.github.gonbei774.calisthenicsmemory.util.withAppLanguage
+import io.github.gonbei774.calisthenicsmemory.util.withEnglishText
 import java.time.ZoneId
 
 /**
@@ -46,8 +46,8 @@ class NextWorkoutWidget : AppWidgetProvider() {
         internal fun isCompact(widthDp: Int, heightDp: Int) = widthDp in 1 until 200 || heightDp in 1 until 80
 
         private fun build(context: Context, options: Bundle): RemoteViews {
-            // The launcher inflates this in the system language; the words come from the app's own.
-            val localized = withAppLanguage(context)
+            // The launcher inflates this in the system language; the words are the app's English ones.
+            val localized = withEnglishText(context)
             val snapshot = WidgetSnapshot.read(context)
             val target = snapshot.nextUp(AppClock.today(), ZoneId.systemDefault())
             // Portrait: the narrower of the two widths and the taller of the two heights.

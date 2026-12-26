@@ -159,8 +159,8 @@
     <string name="spoken_cue_rest">Rest, %1$s</string>
     <string name="spoken_cue_work">Work, %1$s</string>
     <string name="spoken_cues_setting">Spoken cues</string>
-    <string name="spoken_cues_description">Says the set and the rest time aloud, in the app\'s language, using your phone\'s own voice.</string>
-    <string name="spoken_cues_no_voice">Your phone has no offline voice for this language, so cues stay silent. The beeps still play.</string>
+    <string name="spoken_cues_description">Says the set and the rest time aloud, using your phone\'s own voice.</string>
+    <string name="spoken_cues_no_voice">Your phone has no offline English voice, so cues stay silent. The beeps still play.</string>
     <string name="spoken_cues_voice_settings">Voice settings</string>
     <string name="spoken_duration_min_sec">%1$s %2$s</string>
     <plurals name="spoken_minutes">
@@ -178,7 +178,7 @@
     <string name="skip_exercise_button">Skip exercise</string>
     <string name="loop_round_rest">Round rest</string>
     <string name="loop_round_current">Round %1$d/%2$d</string>
-    <!-- A loop set's round on its small badge in the program overview: the language's own letter for "round". -->
+    <!-- A loop set's round on its small badge in the program overview: the letter for "round". -->
     <string name="round_badge">R%1$d</string>
     <string name="next_set_format">Next: set %1$d/%2$d</string>
     <string name="next_set_format_with_side">Next: set %1$d/%2$d - %3$s</string>
@@ -298,9 +298,6 @@
     <string name="favorite">Favourite</string>
     <string name="add_to_favorites">Add to favourites</string>
     <string name="remove_from_favorites">Remove from favourites</string>
-    <!-- Language Settings -->
-    <string name="language_setting">Language</string>
-    <string name="current_language">Current: %s</string>
     <!-- Theme Settings -->
     <string name="theme_setting">Theme</string>
     <string name="current_theme">Current: %s</string>
@@ -358,7 +355,6 @@
     <string name="whats_new_before_kalimory">Before Kalimory</string>
     <string name="whats_new_new">New</string>
     <string name="whats_new_withdrawn">Withdrawn</string>
-    <string name="whats_new_english_only">Change notes are in English.</string>
     <string name="whats_new_unreadable">The list of changes could not be read.</string>
     <string name="whats_new_close">Close</string>
     <string name="whats_new_expanded">Expanded</string>
@@ -923,7 +919,7 @@
     <string name="crash_report_title">Kalimory closed unexpectedly</string>
     <string name="crash_report_message">You can share a report of the error so it can be fixed. It contains the error details, the app version and your phone model, and you can read it before sending it. Tap outside to keep it for later.</string>
     <string name="crash_report_share">Share report</string>
-    <!-- Counts: one entry per plural form of each language -->
+    <!-- Counts -->
     <plurals name="sets_recorded">
         <item quantity="one">%d set recorded</item>
         <item quantity="other">%d sets recorded</item>

@@ -9,16 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.gonbei774.calisthenicsmemory.ui.components.workout.TimerDial
@@ -139,15 +134,6 @@ class KalComponentScreenshotTest(private val theme: Theme) {
         }
     }
 
-    @Test fun largeTextAndRtl() = snap("KalLargeTextRtl", fontScale = 2f, rtl = true) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            KalStepper(12, {}, 1..99, "12", "reps", "Fewer", "More")
-            KalConnectedChoice(listOf("Calendar", "List"), 0, {})
-            KalListGroup(count = 2) { i, shapes -> KalListRow(listOf("Push day", "Pull day")[i], shapes, {}, supporting = "6 exercises") }
-            KalStepline(steps = 5, reached = 2, current = 2, description = "Step 3 of 5")
-        }
-    }
-
     @Test fun workoutButtons() = snap("KalWorkoutButton") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             KalWorkoutButton("Done", AppIcons.Check, {})
@@ -188,16 +174,10 @@ class KalComponentScreenshotTest(private val theme: Theme) {
         KalEmptyState("No programs yet", "A program strings exercises into a workout.", "Create a program", {})
     }
 
-    private fun snap(name: String, fontScale: Float = 1f, rtl: Boolean = false, content: @Composable () -> Unit) {
+    private fun snap(name: String, content: @Composable () -> Unit) {
         compose.setContent {
             CalisthenicsMemoryTheme(darkTheme = theme.dark, dynamicColor = false, trueBlack = theme.trueBlack) {
-                val density = LocalDensity.current
-                CompositionLocalProvider(
-                    LocalDensity provides Density(density.density, fontScale),
-                    LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
-                ) {
-                    Surface(color = MaterialTheme.colorScheme.background) { Box(Modifier.padding(16.dp)) { content() } }
-                }
+                Surface(color = MaterialTheme.colorScheme.background) { Box(Modifier.padding(16.dp)) { content() } }
             }
         }
         compose.onRoot().captureRoboImage("src/test/screenshots/${name}_${theme.label}.png")

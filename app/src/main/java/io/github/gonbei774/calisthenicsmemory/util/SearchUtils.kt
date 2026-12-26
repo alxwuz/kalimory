@@ -7,7 +7,7 @@ import io.github.gonbei774.calisthenicsmemory.viewmodel.TrainingViewModel
 
 /**
  * The searches over the user's own exercises, groups and programs. Every one matches with
- * [SearchQuery]: case, accents and Arabic marks are ignored, every word of the query must appear,
+ * [SearchQuery]: case and accents are ignored, every word of the query must appear,
  * and the best match comes first while equal matches keep the screen's own order (#278).
  */
 object SearchUtils {
