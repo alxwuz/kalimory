@@ -8,6 +8,7 @@ import io.github.gonbei774.calisthenicsmemory.data.AutoBackup
 import io.github.gonbei774.calisthenicsmemory.data.BackupPreferences
 import io.github.gonbei774.calisthenicsmemory.data.CrashContext
 import io.github.gonbei774.calisthenicsmemory.data.CrashReports
+import io.github.gonbei774.calisthenicsmemory.util.forgetOldAppLanguage
 import io.github.gonbei774.calisthenicsmemory.util.withEnglishText
 import kotlin.system.exitProcess
 
@@ -24,6 +25,7 @@ class CalisthenicsMemoryApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         recordCrashes()
+        forgetOldAppLanguage(this)
         // Brings the daily backup job back after a force-stop or an update; a phone with the setting off does nothing.
         if (BackupPreferences(this).isAutoEnabled()) Thread { AutoBackup.schedule(this) }.start()
     }

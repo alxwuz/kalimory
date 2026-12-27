@@ -33,6 +33,14 @@ class ExerciseMotionTest {
         }
     }
 
+    @Test fun `a hold is one moment, and nothing else changes`() = motions.forEach { (id, m) ->
+        for (t in 0 until m.duration step 97) {
+            val settled = m.settled(t)
+            assertTrue("$id at $t: $settled", settled in 0..t)
+            m.at(t).corners.zip(m.at(settled).corners) { a, b -> assertEquals("$id at $t", 0f, gap(a, b), 0.001f) }
+        }
+    }
+
     @Test fun `limbs keep their length all the way through`() = motions.forEach { (id, m) ->
         moments(m).forEach { j ->
             val bones = j.arms.flatMap { listOf(28f to gap(it.root, it.joint), 27f to gap(it.joint, it.end)) } + j.legs.flatMap { listOf(42f to gap(it.root, it.joint), 41f to gap(it.joint, it.end)) }

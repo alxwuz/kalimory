@@ -25,11 +25,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.CatalogueStep
@@ -52,16 +55,25 @@ fun ExerciseAnimation(step: CatalogueStep, modifier: Modifier = Modifier, ratio:
     val motion = remember(step.id) { ExerciseMotions.of(context, step.id) } ?: return
     val playing = motionEnabled() && motion.duration > 0
     var time by remember(step.id) { mutableLongStateOf(0L) }
-    if (playing) {
+    // Scrolled out of sight it rests, and carries on from there.
+    var seen by remember { mutableStateOf(true) }
+    if (playing && seen) {
         LaunchedEffect(step.id) {
-            val start = withInfiniteAnimationFrameMillis { it }
-            while (true) withInfiniteAnimationFrameMillis { time = it - start }
+            val start = withInfiniteAnimationFrameMillis { it } - time
+            // Sixty pictures a second is smooth; a faster screen would only cost battery.
+            var last = 0L
+            while (true) withInfiniteAnimationFrameMillis { now ->
+                if (now - last >= FRAME_MILLIS) {
+                    last = now
+                    time = motion.settled(now - start)
+                }
+            }
         }
     }
     val colors = figureColors()
     val effort = remember(step.id) { step.effort() }
     Box(
-        modifier.fillMaxWidth().aspectRatio(ratio).clip(MaterialTheme.shapes.large)
+        modifier.fillMaxWidth().aspectRatio(ratio).onGloballyPositioned { seen = !it.boundsInWindow().isEmpty }.clip(MaterialTheme.shapes.large)
             .background(colors.ground).clearAndSetSemantics {},
     ) {
         // Reading the time only while drawing keeps the rest of the screen from recomposing every frame.
@@ -83,7 +95,7 @@ fun ExerciseThumbnail(step: CatalogueStep, modifier: Modifier = Modifier) {
 /** The step's working position on a quiet tile, so a list can be scanned by shape. */
 @Composable
 fun StepPicture(step: CatalogueStep, modifier: Modifier = Modifier, size: Dp = 48.dp) {
-    Box(modifier.size(size).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.secondaryContainer).padding(Spacing.xs)) {
+    Box(modifier.size(size).clip(MaterialTheme.shapes.medium).background(figureColors().ground).padding(Spacing.xs)) {
         ExerciseThumbnail(step, Modifier.fillMaxSize())
     }
 }
@@ -101,3 +113,5 @@ fun ExercisePicture(exercise: Exercise, modifier: Modifier = Modifier, size: Dp 
         }
     }
 }
+
+private const val FRAME_MILLIS = 15L

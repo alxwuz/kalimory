@@ -1,8 +1,11 @@
 package io.github.gonbei774.calisthenicsmemory.util
 
 import android.annotation.SuppressLint
+import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
+import android.os.LocaleList
 import java.util.Locale
 
 /**
@@ -16,8 +19,10 @@ import java.util.Locale
 fun withEnglishText(context: Context): Context {
     val system = context.resources.configuration.locales[0]
     if (system.language == "en") return context
-    // A new locale, so the phone's own digits and calendar do not come along: digits are Western.
-    val english = Locale("en", system.country)
+    // The phone's regional choices, such as the first day of the week, stay; its digits and calendar do not.
+    val english = Locale.Builder().setLanguage("en").setRegion(system.country)
+        .apply { system.unicodeLocaleKeys.filter { it != "nu" && it != "ca" }.forEach { setUnicodeLocaleKeyword(it, system.getUnicodeLocaleType(it)) } }
+        .build()
     Locale.setDefault(english)
     // Only the locale is overridden, so rotation, the dark theme and the font size still follow the phone.
     val override = Configuration().apply {
@@ -25,4 +30,11 @@ fun withEnglishText(context: Context): Context {
         setLocale(english)
     }
     return context.createConfigurationContext(override)
+}
+
+/** An older version kept its language with the system (Android 13+). It would hide the phone's region, so it is cleared. */
+fun forgetOldAppLanguage(context: Context) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val locales = context.getSystemService(LocaleManager::class.java) ?: return
+    if (!locales.applicationLocales.isEmpty) locales.applicationLocales = LocaleList.getEmptyLocaleList()
 }

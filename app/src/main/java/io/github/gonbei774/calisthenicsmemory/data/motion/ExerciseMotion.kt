@@ -134,6 +134,19 @@ class ExerciseMotion(val facing: Boolean, val round: Boolean, val floor: Boolean
         all.maxBy { pose -> pose.corners.zip(start) { a, b -> (a - b).length }.sum() }
     }
 
+    /** The same moment, or the start of the hold it falls in: while the body is still there is nothing to redraw. */
+    fun settled(millis: Long): Long {
+        if (duration <= 0) return 0
+        var start = 0L
+        val moment = millis % duration
+        for (leg in path) {
+            if (moment < start + leg.hold) return start
+            start += leg.hold + leg.move
+            if (moment < start) return moment
+        }
+        return moment
+    }
+
     fun at(millis: Long): Joints {
         if (duration <= 0) return still
         var left = millis % duration

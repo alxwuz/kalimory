@@ -496,7 +496,7 @@ FORM = {
     "anti_rotation.half_kneeling_press": f(
         "Pressing the band out and back changes how hard it pulls, so your stomach must adjust through each rep.",
         ["Tie the band to a solid post at chest height and check it cannot slip",
-         "Kneel side-on on the knee nearest the post, other foot flat in front",
+         "Kneel side-on to the post, on the knee nearest it, other foot flat in front",
          "Hold the band at your chest with your body tall and stomach tight",
          "Breathe out and press straight forward until your arms are long, then pause",
          "Breathe in and bring your hands back. Each press out and back counts as one rep, then change sides"],

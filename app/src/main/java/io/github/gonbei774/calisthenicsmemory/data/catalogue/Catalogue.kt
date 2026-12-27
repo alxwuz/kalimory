@@ -1625,7 +1625,7 @@ object Catalogue {
                     "ankle_mobility.heel_raised_squat", "ankle_mobility", R.string.cat_ankle_mobility_heel_raised_squat, R.string.cat_ankle_mobility_heel_raised_squat_desc, R.string.cat_ankle_mobility_heel_raised_squat_cues, R.string.cat_ankle_mobility_heel_raised_squat_avoid,
                     ISOMETRIC, BILATERAL, difficulty = 1,
                     working = Standard(2, 20), moveOn = Standard(2, 45),
-                    primaryMuscles = setOf(Muscle.QUADRICEPS), secondaryMuscles = setOf(Muscle.GLUTES, Muscle.CALVES),
+                    primaryMuscles = setOf(Muscle.QUADRICEPS), secondaryMuscles = setOf(Muscle.GLUTES, Muscle.ADDUCTORS, Muscle.CALVES),
                     equipment = emptySet(),
                 ),
                 CatalogueStep(

@@ -1348,7 +1348,7 @@
     <string name="cat_anti_rotation_half_kneeling_hold_avoid">Letting the band turn your shoulders or hips\nLeaning away from the post\nHolding your breath</string>
     <string name="cat_anti_rotation_half_kneeling_press">Half-kneeling press-out</string>
     <string name="cat_anti_rotation_half_kneeling_press_desc">Pressing the band out and back changes how hard it pulls, so your stomach must adjust through each rep.</string>
-    <string name="cat_anti_rotation_half_kneeling_press_cues">Tie the band to a solid post at chest height and check it cannot slip\nKneel side-on on the knee nearest the post, other foot flat in front\nHold the band at your chest with your body tall and stomach tight\nBreathe out and press straight forward until your arms are long, then pause\nBreathe in and bring your hands back. Each press out and back counts as one rep, then change sides</string>
+    <string name="cat_anti_rotation_half_kneeling_press_cues">Tie the band to a solid post at chest height and check it cannot slip\nKneel side-on to the post, on the knee nearest it, other foot flat in front\nHold the band at your chest with your body tall and stomach tight\nBreathe out and press straight forward until your arms are long, then pause\nBreathe in and bring your hands back. Each press out and back counts as one rep, then change sides</string>
     <string name="cat_anti_rotation_half_kneeling_press_avoid">Letting your hands drift towards the post\nTwisting your body with the band\nPressing fast without a pause</string>
     <string name="cat_anti_rotation_standing_press">Standing press-out</string>
     <string name="cat_anti_rotation_standing_press_desc">The same press on your feet, where your hips and legs must also help stop the turn.</string>

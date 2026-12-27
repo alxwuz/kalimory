@@ -333,19 +333,30 @@ private class FigurePainter(
         }
     }
 
-    /** The outline of a slice of the trunk, as the camera sees it: an ellipse with a little thickness along the spine. */
+    /**
+     * The outline of a slice of the trunk, as the camera sees it: an ellipse with a little thickness along the spine.
+     * Plain numbers, as this runs a hundred times a frame.
+     */
     private fun oval(s: Slice, grow: Float): List<Offset> {
         val along = s.side cross s.front
         val o = at(s.middle)
+        val sideX = s.side dot camera.right
+        val sideY = s.side dot camera.up
+        val frontX = s.front dot camera.right
+        val frontY = s.front dot camera.up
+        val alongX = along dot camera.right
+        val alongY = along dot camera.up
         return List(OVAL_POINTS) { q ->
-            val a = 2 * PI.toFloat() * q / OVAL_POINTS
-            val n = camera.right * cos(a) + camera.up * sin(a)
-            val side = s.width * (n dot s.side)
-            val front = s.depth * (n dot s.front)
-            val thick = SLICE_THICKNESS * (n dot along)
+            val x = COS[q]
+            val y = SIN[q]
+            val side = s.width * (x * sideX + y * sideY)
+            val front = s.depth * (x * frontX + y * frontY)
+            val thick = SLICE_THICKNESS * (x * alongX + y * alongY)
             val h = max(sqrt(side * side + front * front + thick * thick), 1e-6f)
-            val e = s.side * (s.width * side / h) + s.front * (s.depth * front / h) + along * (SLICE_THICKNESS * thick / h)
-            Offset(o.x + ((e dot camera.right) + cos(a) * grow) * scale, o.y - ((e dot camera.up) + sin(a) * grow) * scale)
+            val a = s.width * side / h
+            val b = s.depth * front / h
+            val c = SLICE_THICKNESS * thick / h
+            Offset(o.x + (a * sideX + b * frontX + c * alongX + x * grow) * scale, o.y - (a * sideY + b * frontY + c * alongY + y * grow) * scale)
         }
     }
 
@@ -567,6 +578,8 @@ private class FigurePainter(
 
     private companion object {
         const val OVAL_POINTS = 24
+        val COS = FloatArray(OVAL_POINTS) { cos(2 * PI.toFloat() * it / OVAL_POINTS) }
+        val SIN = FloatArray(OVAL_POINTS) { sin(2 * PI.toFloat() * it / OVAL_POINTS) }
         const val SLICE_THICKNESS = 5f
         const val HAIR_POINTS = 32
         /** Degrees from the middle of the hair to its edge, in radians. */

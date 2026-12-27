@@ -291,7 +291,7 @@ CHAINS = [
     ("ankle_mobility", "Ankle mobility", "MOBILITY", [
         ("bent_knee_calf", "Bent-knee calf stretch", I, U, 1, (2, 30), (2, 60), ["calves"], [], ["WALL"], []),
         ("knee_to_wall", "Knee-to-wall reach", D, U, 1, (2, 8), (2, 12), ["calves"], [], ["WALL"], []),
-        ("heel_raised_squat", "Heels-raised squat hold", I, B, 1, (2, 20), (2, 45), ["quadriceps"], ["glutes", "calves"], [], []),
+        ("heel_raised_squat", "Heels-raised squat hold", I, B, 1, (2, 20), (2, 45), ["quadriceps"], ["glutes", "adductors", "calves"], [], []),
         ("squat_shift", "Squat ankle shift", D, B, 2, (2, 6), (2, 12), ["calves"], ["glutes", "quadriceps"], [], []),
     ]),
     ("upper_back_rotation", "Upper back rotation", "MOBILITY", [

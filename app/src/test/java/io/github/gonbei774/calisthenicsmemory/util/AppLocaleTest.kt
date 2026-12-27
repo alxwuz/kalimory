@@ -37,6 +37,16 @@ class AppLocaleTest {
         }
     }
 
+    @Test fun `the phone's own first day of the week stays, its digits do not`() {
+        val default = Locale.getDefault()
+        try {
+            val locale = withEnglishText(phone("ar-EG-u-fw-mon-nu-arab")).resources.configuration.locales[0]
+            assertEquals("en-EG-u-fw-mon", locale.toLanguageTag())
+        } finally {
+            Locale.setDefault(default)
+        }
+    }
+
     @Test fun `an English phone is left as it is`() {
         val english = phone("en-GB")
         assertSame(english, withEnglishText(english))

@@ -618,19 +618,24 @@ internal fun FormGuide(step: CatalogueStep) {
     Text(stringResource(step.description), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
     Section(stringResource(R.string.catalogue_how_to)) {
         stringResource(step.cues).split("\n").forEachIndexed { index, cue ->
-            Row {
-                Text("${index + 1}.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(28.dp))
-                Text(cue, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-            }
+            GuideLine(cue) { Text("${index + 1}.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary) }
         }
     }
     Section(stringResource(R.string.catalogue_mistakes)) {
         stringResource(step.mistakes).split("\n").forEach { mistake ->
-            Row {
-                Icon(AppIcons.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.width(28.dp).padding(end = Spacing.s, top = Spacing.xs).size(18.dp))
-                Text(mistake, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            GuideLine(mistake) {
+                Icon(AppIcons.Close, contentDescription = stringResource(R.string.catalogue_avoid), tint = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = Spacing.xs).size(18.dp))
             }
         }
+    }
+}
+
+/** One line of the guide behind its number or mark; a screen reader reads the two together. */
+@Composable
+private fun GuideLine(text: String, mark: @Composable () -> Unit) {
+    Row(Modifier.semantics(mergeDescendants = true) {}) {
+        Box(Modifier.width(28.dp)) { mark() }
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
