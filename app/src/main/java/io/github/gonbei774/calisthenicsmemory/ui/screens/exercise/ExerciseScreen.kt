@@ -12,6 +12,7 @@ import androidx.compose.material3.Icon
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalDropdownMenu
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
 import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExerciseAnimation
+import io.github.gonbei774.calisthenicsmemory.ui.screens.catalogue.FormGuide
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -208,6 +209,7 @@ fun ExerciseScreen(
             item {
                 KalButton(stringResource(R.string.start_workout), { onStart(exerciseId) }, Modifier.startsWorkout().fillMaxWidth(), icon = AppIcons.Play)
             }
+            if (step != null) item { Column(verticalArrangement = Arrangement.spacedBy(Spacing.l)) { FormGuide(step) } }
             if (stats.days.isNotEmpty()) {
                 item { SectionHeading(stringResource(R.string.exercise_recent_days), Modifier.semantics { heading() }) }
                 item {

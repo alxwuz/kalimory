@@ -254,7 +254,7 @@ private fun Node(node: TreeNode, chain: String, modifier: Modifier, onOpen: () -
             },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        KalSkillStone(node.state.mark, node.percent, node.step.difficulty) { size, tint -> ExerciseThumbnail(node.step, size, tint) }
+        KalSkillStone(node.state.mark, node.percent, node.step.difficulty) { size, _ -> ExerciseThumbnail(node.step, size) }
         // On the page's own colour, so the line to the next step does not run through the name.
         Text(
             name,

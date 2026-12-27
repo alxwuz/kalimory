@@ -12,6 +12,13 @@ this, so the generated files are never edited by hand or left stale):
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from catalogue_spec import CHAINS, GROUPS
+from form import FORM, SOURCES
+
+ids = {f"{c[0]}.{s[0]}" for c in CHAINS for s in c[3]}
+wrong = [f"{i} has no text" for i in sorted(ids - set(FORM))] + [f"{i} is not a step" for i in sorted(set(FORM) - ids)] \
+    + [f"{c[0]} names no source" for c in CHAINS if not SOURCES.get(c[0])]
+if wrong:
+    sys.exit("generate_catalogue: " + ", ".join(wrong))
 
 root = sys.argv[1]
 check = "--check" in sys.argv[2:]
@@ -58,16 +65,18 @@ strings = []
 for chain_id, chain_name, pattern, steps in CHAINS:
     strings.append(f'    <string name="cat_chain_{chain_id}">{esc(chain_name)}</string>')
     out.append(f'        CatalogueChain(\n            "{chain_id}", R.string.cat_chain_{chain_id}, MovementPattern.{pattern},\n            listOf(')
-    for (local, name, kind, lat, diff, working, move_on, prim, sec, eq, desc, cues, prereq) in steps:
+    for (local, name, kind, lat, diff, working, move_on, prim, sec, eq, prereq) in steps:
         sid = f"{chain_id}.{local}"
         k = key(sid)
         strings.append(f'    <string name="{k}">{esc(name)}</string>')
-        strings.append(f'    <string name="{k}_desc">{esc(desc)}</string>')
-        strings.append(f'    <string name="{k}_cues">{esc(chr(10).join(cues)).replace(chr(10), chr(92) + "n")}</string>')
+        form = FORM[sid]
+        strings.append(f'    <string name="{k}_desc">{esc(form["desc"])}</string>')
+        for part, lines in (("cues", form["steps"]), ("avoid", form["avoid"])):
+            strings.append(f'    <string name="{k}_{part}">{esc(chr(10).join(lines)).replace(chr(10), chr(92) + "n")}</string>')
         pre = ("setOf(" + ", ".join(f'"{p}"' for p in prereq) + ")") if prereq else None
         lines = [
             f'                CatalogueStep(',
-            f'                    "{sid}", "{chain_id}", R.string.{k}, R.string.{k}_desc, R.string.{k}_cues,',
+            f'                    "{sid}", "{chain_id}", R.string.{k}, R.string.{k}_desc, R.string.{k}_cues, R.string.{k}_avoid,',
             f'                    {"DYNAMIC" if kind == "DYNAMIC" else "ISOMETRIC"}, {"BILATERAL" if lat == "BILATERAL" else "UNILATERAL"}, difficulty = {diff},',
             f'                    working = Standard({working[0]}, {working[1]}), moveOn = Standard({move_on[0]}, {move_on[1]}),',
             f'                    primaryMuscles = {muscles(prim)}, secondaryMuscles = {muscles(sec)},',
@@ -92,7 +101,7 @@ generated = {kt: "\n".join(out)}
 generated[xml] = ('''<?xml version="1.0" encoding="utf-8"?>
 <!--
     The built-in exercise catalogue, written for this project. Each step has a name, a
-    description (_desc) and form cues, one per line (_cues). Generated with Catalogue.kt by scripts/catalogue/generate_catalogue.py.
+    description (_desc), how to do it (_cues) and common mistakes (_avoid), one per line. Generated with Catalogue.kt by scripts/catalogue/generate_catalogue.py.
     The app is English only; this file is the only catalogue text.
 -->
 <resources>
@@ -134,13 +143,21 @@ for family, patterns in FAMILIES:
     page += [f"## {family}", ""]
     for chain_id, chain_name, pattern, steps in chains:
         page += [f"### {chain_name}", "", "| Step | Level | Start | Move on | Muscles | Equipment | Builds on | |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
-        for n, (local, name, kind, lat, diff, working, move_on, prim, sec, eq, desc, cues, prereq) in enumerate(steps, 1):
+        for n, (local, name, kind, lat, diff, working, move_on, prim, sec, eq, prereq) in enumerate(steps, 1):
             muscles_text = ", ".join(prim) + ("; " + ", ".join(sec) if sec else "")
             equipment_text = ", ".join(EQUIPMENT_LABEL[e] for e in eq) if eq else "none"
             builds = ", ".join(names[p][1] for p in prereq) if prereq else "-"
             page.append(f"| {n}. {name} | {diff} | {standard(kind, working)} | {standard(kind, move_on)} | {muscles_text} | {equipment_text} | {builds} | {link(chain_name, name)} |")
         page.append("")
 generated[wiki] = "\n".join(page).rstrip() + "\n"
+
+sources = ["# Where the form instructions come from", "",
+           "<!-- Generated from scripts/catalogue/form by scripts/catalogue/generate_catalogue.py. Do not edit by hand. -->", "",
+           "How to do each exercise was checked against these pages. Only facts were used: every instruction is written for this project. "
+           "It is general information, not medical advice. Stop when something hurts, and ask a professional about an injury.", ""]
+for chain_id, chain_name, *_ in CHAINS:
+    sources += [f"## {chain_name}", ""] + [f"- [{title}]({url})" for title, url in SOURCES[chain_id]] + [""]
+generated[os.path.join(root, "docs/wiki/Form-Sources.md")] = "\n".join(sources).rstrip() + "\n"
 
 if check:
     stale = [os.path.relpath(path, root) for path, text in generated.items()

@@ -637,7 +637,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1. Bent-knee calf stretch | 1 | 2 × 30 s | 2 × 60 s | calves | wall | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ankle%20mobility%20%E2%80%BA%20Bent-knee%20calf%20stretch) |
 | 2. Knee-to-wall reach | 1 | 2 × 8 | 2 × 12 | calves | wall | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ankle%20mobility%20%E2%80%BA%20Knee-to-wall%20reach) |
-| 3. Heels-raised squat hold | 1 | 2 × 20 s | 2 × 45 s | calves; glutes, adductors, quadriceps | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ankle%20mobility%20%E2%80%BA%20Heels-raised%20squat%20hold) |
+| 3. Heels-raised squat hold | 1 | 2 × 20 s | 2 × 45 s | quadriceps; glutes, calves | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ankle%20mobility%20%E2%80%BA%20Heels-raised%20squat%20hold) |
 | 4. Squat ankle shift | 2 | 2 × 6 | 2 × 12 | calves; glutes, quadriceps | none | - | [suggest a change](https://github.com/WildeBeast2521/kalimory/issues/new?template=catalogue.yml&where=Ankle%20mobility%20%E2%80%BA%20Squat%20ankle%20shift) |
 
 ### Upper back rotation

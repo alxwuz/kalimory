@@ -1,627 +1,929 @@
-"""Core chains: core, leg_raise, l_sit, side, bridge, rollout, rotation, back_ext, crunch, plank_ramp,
-front_core, twist_control, anti_rotation."""
+"""Animations: the core group."""
 import math
 
-from rig import angles, motion, polar, pose
+import rig
+from rig import angles, motion, polar
 
 MOTIONS = {}
 
 
+def pose(*args, **kw):
+    """rig.pose with both feet pointing the same way unless the far one is given."""
+    if kw.get("toe") is not None:
+        kw.setdefault("toe2", kw["toe"])
+    return rig.pose(*args, **kw)
+
+
 def add(step, *poses, **kw):
     MOTIONS[step] = motion(*poses, **kw)
+    return MOTIONS[step]
 
 
-# A straight limb rotating: the half degree says which way it may bend on the way between two poses.
-def leg(a):
-    return angles(a, a - 0.5)
+def chord(curve=0):
+    return rig.chord_of(curve)
 
 
-def arm(a):
-    return angles(a, a + 0.5)
+def aim(m, targets):
+    """Turn elbows and knees so they land where they should. targets: {limb: point or [point per pose]},
+    limbs 0, 1 = arms, 2, 3 = legs."""
+    for k, where in targets.items():
+        key, i = ("elbows", k) if k < 2 else ("knees", k - 2)
+        last = None
+        for n, p in enumerate(m["poses"]):
+            want = where[n] if isinstance(where, list) else where
+            if want is None:
+                last = p[key][i]
+                continue
+
+            def miss(deg):
+                p[key][i] = deg
+                s = rig.solve(p, m)
+                return math.dist(s["arms" if k < 2 else "legs"][i][1], want)
+
+            best = min(range(-180, 181, 2), key=miss)
+            while last is not None and best - last > 180:
+                best -= 360
+            while last is not None and best - last < -180:
+                best += 360
+            p[key][i] = last = best
 
 
-def plus(a, d):
-    return (a[0] + d[0], a[1] + d[1])
-
-
-def plank(deg, ankle=(-84, 9)):
-    """Hip and shoulder of a straight body rising at deg from the ankles."""
-    hip = polar(ankle, deg, 82.9)
-    return hip, polar(hip, deg, 50)
-
-
-def chord(curve):
-    return 2 * math.sqrt(625 - curve * curve * 0.9)
+def at(origin, angle, length, z=None):
+    """A point from another by angle and length, with a depth if given."""
+    x, y = polar(origin[:2], angle, length)
+    return (x, y) if z is None else (x, y, z)
 
 
 # ---------------------------------------------------------------- core
 
-def _bug(near_hand=90, far_hand=90, near_leg=None, far_leg=None, **kw):
-    up = angles(90, 0)
-    return pose((0, 9), 180, angles(near_hand, near_hand + 0.5), near_leg or up, hand2=arm(far_hand),
-                foot2=far_leg or up, toe=80, toe2=80, **kw)
+
+def _dead(near=0.0, far=0.0, **kw):
+    """Knees bent over the hips; near/far: how far (0..1) that arm has gone overhead, with the other leg reaching out."""
+    def leg(t):
+        return angles(90 - 80 * t, 0.5 + 9 * t)
+    return pose((0, 9), 180, angles(90 + 80 * near, 90.5 + 80 * near), leg(far),
+                hand2=angles(90 + 80 * far, 90.5 + 80 * far), foot2=leg(near),
+                toe=88 - 70 * far, toe2=88 - 70 * near, **kw)
 
 
 add("core.dead_bug",
-    _bug(hold=300, move=1100),
-    _bug(near_hand=170, far_leg=leg(10), hold=350, move=1100),
-    _bug(hold=300, move=1100),
-    _bug(far_hand=170, near_leg=leg(10), hold=350, move=1100),
-    loop="round")
+    _dead(hold=250, move=600),
+    _dead(near=.5, move=600),
+    _dead(near=1, hold=400, move=600),
+    _dead(near=.5, move=600),
+    _dead(hold=250, move=600),
+    _dead(far=.5, move=600),
+    _dead(far=1, hold=400, move=600),
+    _dead(far=.5, move=600),
+    loop="round", yaw=36)
 
-_toes = (-84, 9)
-_fore = dict(hand=(74, 3), elbow=-1, toe=-62)
-_hip, _ = plank(9.5)
-add("core.plank",
-    pose((-2.6, 17.5), 16, foot=_toes, knee=1, **_fore, hold=200, move=1000),
-    pose(_hip, 9.5, foot=_toes, knee=1, **_fore, hold=2600))
 
+def _tuck_hollow(lift, legs, arm_deg, hold, move, curve, **kw):
+    ankle = legs
+    return pose((0, 9), 180 - lift, angles(arm_deg, arm_deg + .5), (*ankle, 4), foot2=(*ankle, -4), curve=curve,
+                hold=hold, move=move, **kw)
+
+
+_in = at(at((0, 9), 108, 42), 4, 41)
 add("core.hollow_tuck",
-    pose((0, 9), 180, arm(2), (44, 5), toe=0, elbow=-1, hold=250, move=1100),
-    pose((0, 10), 160, arm(8), angles(106, 0), curve=5, head=-8, toe=10, hold=2600, move=900))
+    _tuck_hollow(0, (48, 6), 1, 400, 900, 0, toe=0),
+    _tuck_hollow(21, _in, 8, 2600, 900, 5, head=-9, nod=8, toe=15),
+    _tuck_hollow(20, _in, 8, 200, 900, 5, head=-9, nod=8, toe=15),
+    yaw=22)
+
+
+def _hollow(lift, legs, arm_deg, hold, move, curve=0, **kw):
+    ankle = at((0, 9), legs, 82.8)
+    return pose((0, 9), 180 - lift, angles(arm_deg, arm_deg + .5), (*ankle, 3), foot2=(*ankle, -3), toe=legs + 8,
+                curve=curve, hold=hold, move=move, **kw)
+
 
 add("core.hollow",
-    pose((0, 9), 180, arm(180), leg(2), toe=25, hold=250, move=1100),
-    pose((0, 11), 160, arm(163), leg(15), curve=5, head=-4, toe=15, hold=2600, move=900))
+    _hollow(0, 1, 180, 400, 1000),
+    _hollow(19, 16, 163, 2600, 900, 5, head=-4, nod=5),
+    _hollow(18, 15, 164, 200, 900, 5, head=-4, nod=5),
+    yaw=18)
 
 # ---------------------------------------------------------------- leg raise
 
-_side_hands = dict(hand=(4, 3), elbow=-1)
+_hips = dict(hand=(2, 3, 20), hand2=(2, 3, -20), elbow=-1, flare=35)
+
+
+def _lying(lift, ankle, *, curve=0, **kw):
+    """Shoulders stay on the floor at x = -50; lift = degrees the hips have curled up."""
+    c = chord(curve)
+    hip = (-50 + c * math.cos(math.radians(lift)), 9 + c * math.sin(math.radians(lift)))
+    return pose(hip, 180 + lift, foot=(*ankle(hip), 4), foot2=(*ankle(hip), -4), curve=curve, **_hips, **kw)
+
+
+def _bent(thigh, shin):
+    return lambda hip: at(at(hip, thigh, 42), shin, 41)
+
 
 add("leg_raise.lying_knee",
-    pose((0, 9), 180, foot=(58, 9), toe=20, **_side_hands, hold=250, move=1000),
-    pose((-3, 15), 187, foot=angles(126, 4), toe=40, curve=4, **_side_hands, hold=300, move=1200))
+    _lying(0, lambda h: (48, 6), toe=0, hold=300, move=500),
+    _lying(0, _bent(92, 350), toe=15, move=500),
+    _lying(11, _bent(130, 8), curve=5, toe=40, hold=350, move=800),
+    _lying(0, _bent(92, 350), toe=15, move=800),
+    loop="round")
+
+
+def _straight(a, **kw):
+    return _lying(0, lambda h: at(h, a, 82.8), toe=a + 8, **kw)
+
 
 add("leg_raise.lying_leg",
-    *[pose((0, 9), 180, foot=leg(a), toe=a + 15, **_side_hands, hold=h, move=m)
-      for a, h, m in ((7, 250, 400), (35, 0, 400), (63, 0, 400), (91, 300, 800))])
+    _straight(5, hold=250, move=360),
+    _straight(33, move=360),
+    _straight(61, move=360),
+    _straight(91, hold=350, move=600),
+    _straight(69, move=600),
+    _straight(47, move=600),
+    _straight(26, move=600),
+    loop="round")
 
 
-def hang(arm_deg, torso, curve=0, grip=(0, 200)):
+def hang_hip(arm_deg, torso, curve=0, grip=(0, 200), reach=54.9):
     """The hip of a body hanging on straight arms; arm_deg points from shoulder to hand."""
-    shoulder = polar(grip, arm_deg + 180, 54.98)
-    return polar(shoulder, torso + 180, chord(curve))
+    return polar(polar(grip, arm_deg + 180, reach), torso + 180, chord(curve))
 
 
-def _hang(arm_deg, torso, foot, toe, curve=0, **kw):
-    return pose(hang(arm_deg, torso, curve), torso, (0, 200), foot, toe=toe, curve=curve, elbow=-1, **kw)
+def _hang(arm_deg, torso, thigh, shin=None, toe=None, curve=0, **kw):
+    """Side view under a bar, legs by the directions of thigh and shin, feet together."""
+    hip = hang_hip(arm_deg, torso, curve)
+    ankle = at(at(hip, thigh, 41.95), thigh - 0.5 if shin is None else shin, 40.95)
+    return pose(hip, torso, (0, 200), (*ankle, 4), foot2=(*ankle, -4), toe=(thigh + 15) if toe is None else toe,
+                curve=curve, elbow=-1, **kw)
 
 
-_bar = dict(props=[("bar", 0, 200)], floor=False)
+_bar = dict(props=[("bar", 0, 200)], floor=False, yaw=20)
 
 add("leg_raise.hanging_knee",
-    _hang(90, 90, leg(269), 300, hold=300, move=900),
-    _hang(80, 107, angles(42, 262), 300, curve=6, head=-10, hold=300, move=1200),
-    **_bar)
+    _hang(90, 90, 270, hold=350, move=450),
+    _hang(85, 97, 330, 265, 300, curve=2, move=450),
+    _hang(78, 110, 43, 265, 300, curve=7, nod=8, hold=400, move=700),
+    _hang(85, 97, 330, 265, 300, curve=2, move=700),
+    loop="round", **_bar)
 
 add("leg_raise.hanging_leg",
-    _hang(90, 90, leg(270), 290, hold=300, move=350),
-    _hang(86, 94, leg(300), 312, hold=0, move=350),
-    _hang(82, 99, leg(331), 340, curve=2, hold=0, move=350),
-    _hang(78, 104, leg(362), 10, curve=4, head=-8, hold=350, move=600),
-    **_bar)
+    _hang(90, 90, 270, toe=285, hold=350, move=360),
+    _hang(86, 94, 301, move=360),
+    _hang(82, 99, 332, curve=2, move=360),
+    _hang(77, 106, 366, curve=4, nod=6, hold=400, move=550),
+    _hang(82, 99, 332, curve=2, move=550),
+    _hang(86, 94, 301, move=550),
+    loop="round", **_bar)
 
 add("leg_raise.toes_to_bar",
-    _hang(90, 90, leg(270), 290, hold=300, move=260),
-    _hang(83, 96, leg(306), 316, hold=0, move=260),
-    _hang(76, 102, leg(342), 350, curve=2, hold=0, move=260),
-    _hang(70, 110, leg(378), 26, curve=4, hold=0, move=260),
-    _hang(65, 119, leg(415), 50, curve=5, head=-5, hold=0, move=260),
-    _hang(60, 126, leg(453), 30, curve=5, head=-8, hold=300, move=500),
-    **_bar)
+    _hang(90, 90, 270, toe=285, hold=300, move=260),
+    _hang(83, 96, 310, move=260),
+    _hang(76, 104, 350, curve=2, move=260),
+    _hang(69, 114, 390, curve=4, move=260),
+    _hang(64, 129, 456, 453, toe=20, curve=6, nod=8, hold=400, move=450),
+    _hang(69, 114, 390, curve=4, move=450),
+    _hang(76, 104, 350, curve=2, move=450),
+    _hang(83, 96, 310, move=450),
+    loop="round", **_bar)
 
 # ---------------------------------------------------------------- L-sit
 
-_lfeet = dict(foot=(82.6, 6), toe=78)
+
+def _support(hand_x, hand_y, arm_deg, torso, curve=0, reach=54.7):
+    """The hip of a body propped on straight arms; arm_deg points from the hand to the shoulder."""
+    return polar(polar((hand_x, hand_y), arm_deg, reach), torso + 180, chord(curve))
+
+
+def _lsit(hip, torso, hand, near, far, toe, toe2=None, z=17, **kw):
+    return pose(hip, torso, (*hand, z), near, hand2=(*hand, -z), foot2=far, toe=toe,
+                toe2=toe if toe2 is None else toe2, elbow=-1, **kw)
+
+
+_seat = dict(near=(72, 6, 4), far=(72, 6, -4), toe=82)
 add("l_sit.foot_supported",
-    pose((0, 9), 66, (14, 2), curve=4, elbow=-1, **_lfeet, hold=300, move=1100),
-    pose((0, 13.5), 63, (14, 2), curve=4, head=8, elbow=-1, **_lfeet, hold=2600, move=900))
+    _lsit((-8, 9), 74, (11, 2), curve=4, hold=500, move=1000, **_seat),
+    _lsit(_support(11, 2, 89, 59, 8), 59, (11, 2), curve=8, head=6, nod=-6, hold=2600, move=900, **_seat),
+    yaw=22)
 
-_tuck = angles(68, 315)
+
+def _knees(hip, thigh, shin):
+    return at(at(hip, thigh, 42), shin, 41)
+
+
+def _both(hip, thigh, shin, z=4):
+    a = _knees(hip, thigh, shin)
+    return (*a, z), (*a, -z)
+
+
+_T = _support(0, 2, 87, 66, 11)
+_tuck_n, _tuck_f = _both(_T, 58, 293)
 add("l_sit.tuck",
-    pose((-8, 10.7), 76, (0, 2), (22, 5), toe=0, curve=8, elbow=-1, hold=300, move=1100),
-    pose((-4, 11), 85, (0, 2), _tuck, toe=-12, curve=8, head=5, elbow=-1, hold=2600, move=900))
+    _lsit((-10, 10), 72, (0, 2), (24, 5, 4), (24, 5, -4), 0, curve=6, hold=400, move=900),
+    _lsit(_T, 66, (0, 2), _tuck_n, _tuck_f, -15, curve=9, head=6, nod=-8, hold=2600, move=900),
+    yaw=24)
 
+_out = (*at(_T, 2, 82.8), 7)
 add("l_sit.one_leg",
-    pose((-4, 11), 85, (0, 2), _tuck, foot2=_tuck, toe=-12, toe2=-12, curve=8, head=5, elbow=-1, hold=350,
-         move=1000),
-    pose((-4, 11), 85, (0, 2), leg(2), foot2=_tuck, toe=12, toe2=-12, curve=8, head=5, elbow=-1, hold=2600,
-         move=900))
+    _lsit(_T, 66, (0, 2), _tuck_n, _tuck_f, -15, curve=9, head=6, hold=500, move=900),
+    _lsit(_T, 66, (0, 2), _out, _tuck_f, 14, -15, curve=9, head=6, nod=-8, hold=2600, move=1000),
+    yaw=30)
 
+_P = (-5, 45.6)
+_pt_n, _pt_f = _both(_P, 58, 300)
+
+
+def _ell(a, **kw):
+    end = at(_P, a, 82.8)
+    return _lsit(_P, 84, (0, 40), (*end, 3), (*end, -3), a + 6, z=15, curve=3, **kw)
+
+
+_half = _knees(_P, 25, 340)
 add("l_sit.full",
-    pose((-5, 45.6), 84, (0, 40), _tuck, toe=-20, curve=3, elbow=-1, hold=300, move=1100),
-    pose((-5, 45.6), 84, (0, 40), leg(1), toe=-8, curve=3, head=4, elbow=-1, hold=2600, move=900),
-    props=[("parallel", 0, 38)])
+    _lsit(_P, 84, (0, 40), _pt_n, _pt_f, -30, z=15, curve=3, hold=350, move=700),
+    _lsit(_P, 84, (0, 40), (*_half, 3), (*_half, -3), -10, z=15, curve=3, move=700),
+    _ell(2, head=4, hold=2600, move=900),
+    props=[("parallel", 0, 38)], yaw=34)
+
+
+def _vee(arm_deg, torso, legs, curve, **kw):
+    hip = _support(-8, 2, arm_deg, torso, curve)
+    end = at(hip, legs, 82.8)
+    return _lsit(hip, torso, (-8, 2), (*end, 3), (*end, -3), legs + 6, curve=curve, **kw)
+
 
 add("l_sit.v_sit",
-    pose((-11, 9), 83, (-8, 2), leg(3), toe=15, curve=6, elbow=-1, hold=500, move=1400),
-    pose((0, 10.4), 115, (-8, 2), leg(56), toe=62, curve=3, head=-20, elbow=-1, hold=2600, move=1400))
+    _vee(87, 68, 2, 10, hold=600, move=700),
+    _vee(98, 92, 30, 7, move=700),
+    _vee(111, 114, 58, 5, head=-22, hold=2600, move=1000),
+    yaw=20)
 
-# ---------------------------------------------------------------- side plank (seen from the front)
+add("l_sit.manna",
+    _vee(108, 110, 52, 6, head=-12, hold=400, move=600),
+    _vee(104, 130, 84, 6, head=-18, move=600),
+    _vee(99, 150, 112, 5, head=-24, move=600),
+    _vee(93, 174, 142, 3, head=-32, move=600),
+    _vee(88, 198, 173, 2, head=-40, hold=2600, move=1200),
+    yaw=20)
 
-_SHOULDER = (129, 31)
+# ---------------------------------------------------------------- front lever
+# Straight arms; the hips stay close under the bar, so the arms slope back to it.
 
 
-def side_body(deg, ankle=(0, 5), shoulder=_SHOULDER, length=83):
-    """Hip and torso angle of a side plank whose bottom leg rises at deg to a planted shoulder."""
-    socket = polar(ankle, deg, length)
-    torso = math.degrees(math.atan2(shoulder[1] - socket[1], shoulder[0] - socket[0])) + 8
+def _lever(sx, torso, near, far=None, curve=0, out=-3, out2=None, toe=None, toe2=None, **kw):
+    """Hanging with the shoulders at x = sx. near/far: (thigh, shin) directions."""
+    arm_deg = math.degrees(math.acos(-sx / 54.9))
+    far = far or near
+    return pose(hang_hip(arm_deg, torso, curve), torso, (0, 200), angles(*near, out),
+                foot2=angles(*far, out if out2 is None else out2), elbow=-1, curve=curve,
+                toe=near[1] + 12 if toe is None else toe, toe2=far[1] + 12 if toe2 is None else toe2, **kw)
+
+
+def _down(**kw):
+    """A still, active hang: the start of a lever."""
+    return _lever(0, 90, (270, 269.5), toe=285, toe2=285, **kw)
+
+
+_high = dict(props=[("bar", 0, 200)], floor=False, yaw=16)
+TUCKED = (150, 335)
+
+add("front_lever.tuck",
+    _lever(-10, 128, (100, 300), curve=6, hold=300, move=1000),
+    _lever(-22, 176, TUCKED, curve=8, nod=10, hold=2600, move=1300),
+    **_high)
+
+add("front_lever.adv_tuck",
+    _lever(-24, 178, TUCKED, curve=7, nod=10, hold=300, move=800),
+    _lever(-30, 180, (90, 0), nod=10, hold=2600, move=1300),
+    **_high)
+
+add("front_lever.one_leg",
+    _lever(-26, 177, TUCKED, curve=6, nod=10, hold=300, move=800),
+    _lever(-34, 180, (0, 359.5), TUCKED, toe=8, toe2=347, nod=10, hold=2600, move=1300),
+    **_high)
+
+add("front_lever.straddle",
+    _lever(-28, 178, TUCKED, curve=6, out=14, nod=10, hold=200, move=900),
+    _lever(-37, 180, (-5, -5.5), (6, 5.5), out=40, toe=3, toe2=14, nod=10, hold=2600, move=1400),
+    props=[("bar", 0, 200)], floor=False, yaw=22)
+
+add("front_lever.full",
+    _lever(-30, 178, (90, 0), curve=3, nod=10, hold=200, move=900),
+    _lever(-43, 180, (0, 359.5), toe=8, toe2=8, curve=2, nod=10, hold=2600, move=1500),
+    **_high)
+
+# ---------------------------------------------------------------- back lever
+
+
+def _cat(arm_deg, torso, thigh, shin, curve=0, reach=54.6, out=-3, **kw):
+    """Anywhere on the way round a skin the cat."""
+    return pose(hang_hip(arm_deg, torso, curve, reach=reach), torso, (0, 200), angles(thigh, shin, out),
+                elbow=-1, curve=curve, toe=shin + 20, **kw)
+
+
+_hung = dict(props=[("bar", 0, 200)], floor=False, yaw=26)
+_GERMAN = (114, 402, 264, 258)
+
+add("back_lever.skin_the_cat",
+    _cat(90, 90, 270, 269.5, hold=300, move=600),
+    _cat(83, 135, 55, 280, curve=8, move=550),
+    _cat(79, 180, 128, 325, curve=9, move=550),
+    _cat(79, 225, 180, 15, curve=9, move=550),
+    _cat(81, 270, 225, 55, curve=9, move=600),
+    _cat(95, 315, 262, 130, curve=8, move=700),
+    _cat(108, 360, 275, 215, curve=5, move=800),
+    _cat(*_GERMAN, nod=6, hold=700, move=1200),
+    **_hung)
+
+add("back_lever.german_hang",
+    _cat(95, 315, 262, 130, curve=8, hold=400, move=900),
+    _cat(108, 360, 275, 215, curve=5, move=900),
+    _cat(*_GERMAN, nod=6, hold=2600, move=1600),
+    _cat(115, 403, 265, 260, nod=6, hold=300, move=1600),
+    **_hung)
+
+
+def _back(sx, torso, near, far=None, curve=0, out=-3, toe=None, toe2=None, **kw):
+    """Behind the bar with the shoulders at x = sx."""
+    arm_deg = math.degrees(math.acos(-sx / 54.6))
+    far = far or near
+    return pose(hang_hip(arm_deg, torso, curve, reach=54.6), torso, (0, 200), angles(*near, out),
+                foot2=angles(*far, out), elbow=-1, curve=curve, toe=near[1] if toe is None else toe,
+                toe2=far[1] if toe2 is None else toe2, **kw)
+
+
+def _inverted(**kw):
+    """Upside down and tucked under the bar: where a back lever is lowered from."""
+    return _back(-12, 270, (228, 55), curve=8, **kw)
+
+
+_FOLD = (322, 190)
+
+add("back_lever.tuck",
+    _inverted(hold=300, move=900),
+    _back(6, 315, (270, 135), curve=8, move=900),
+    _back(24, 360, _FOLD, curve=8, head=10, hold=2600, move=1400),
+    **_hung)
+
+add("back_lever.adv_tuck",
+    _inverted(hold=300, move=800),
+    _back(8, 317, (272, 135), curve=8, move=800),
+    _back(26, 358, _FOLD, curve=7, head=10, hold=300, move=900),
+    _back(30, 360, (270, 180), head=10, hold=2600, move=1400),
+    **_hung)
+
+add("back_lever.one_leg",
+    _inverted(hold=300, move=800),
+    _back(10, 318, (255, 120), curve=8, move=800),
+    _back(28, 358, _FOLD, curve=6, head=10, hold=300, move=900),
+    _back(34, 360, (180, 179.5), _FOLD, toe=172, toe2=190, head=10, hold=2600, move=1400),
+    props=[("bar", 0, 200)], floor=False, yaw=30)
+
+add("back_lever.straddle",
+    _inverted(hold=300, move=800),
+    _back(14, 318, (228, 90), curve=6, out=16, move=900),
+    _back(38, 360, (186, 185.5), (173, 172.5), out=40, toe=178, toe2=165, head=10, hold=2600, move=1500),
+    props=[("bar", 0, 200)], floor=False, yaw=22)
+
+add("back_lever.full",
+    _inverted(hold=300, move=800),
+    _back(16, 315, (132, 131.5), move=900),
+    _back(33, 340, (158, 157.5), head=6, move=700),
+    _back(43, 360, (180, 179.5), toe=172, toe2=172, head=10, hold=2600, move=1600),
+    props=[("bar", 0, 200)], floor=False, yaw=18)
+
+
+def _hef(hip, torso, legs=(268, 262), curve=0, **kw):
+    """Bar behind the back, hands underneath it a little wider than the shoulders."""
+    return pose(hip, torso, (0, 200, 21), angles(*legs, -3), hand2=(0, 200, -21), elbow=-1, curve=curve,
+                toe=legs[1] - 20, flare=8, **kw)
+
+
+_LOW = hang_hip(112, 50, reach=54.0)
+_hef_path = [(_LOW, 50, (262, 256), 0), ((5, 133), 66, (264, 256), -3), ((19, 160), 85, (270, 262), -4),
+             ((17, 184), 85, (276, 270), 0), ((10, 204), 90, (277, 272), 0)]
+add("back_lever.hefesto",
+    *[_hef(*_hef_path[i][:3], curve=_hef_path[i][3], hold=h, move=mv)
+      for i, h, mv in ((0, 400, 800), (1, 0, 800), (2, 0, 800), (3, 0, 800), (4, 600, 900), (3, 0, 900), (2, 0, 900),
+                       (1, 0, 900))],
+    props=[("bar", 0, 200)], floor=False, yaw=30, loop="round")
+
+# ---------------------------------------------------------------- side plank (facing us, head to the right)
+
+_S = (131, 31)
+
+
+def _line(ankle, shoulder, sag, leg=83.0):
+    """Hip and torso of a side plank: the bottom leg from the ankle, the hip `sag` degrees off a straight line."""
+    base = math.degrees(math.atan2(shoulder[1] - ankle[1], shoulder[0] - ankle[0]))
+    socket = polar(ankle, base + sag, leg)
+    torso = math.degrees(math.atan2(shoulder[1] - socket[1], shoulder[0] - socket[0])) + 8.5
     return polar(socket, torso + 90, 8), torso
 
 
-def _side(deg, top_hand=None, top_foot=None, ankle=(0, 5), shoulder=_SHOULDER, straight=False,
-          foot=None, toe=195, toe2=195, top_bent=False, knee2=-1, **kw):
-    hip, torso = side_body(deg, ankle, shoulder)
-    hand = (shoulder[0], 2) if straight else (shoulder[0] + 27, 3)
-    on_hip = polar(polar(hip, torso, 13), torso + 90, 9)
-    if not top_bent:
-        # The top leg lies straight on the bottom one (or along top_foot's direction from its hip).
-        socket = polar(hip, torso + 90, 8)
-        aim = top_foot or (ankle[0] - 3, ankle[1] + 14)
-        top_foot = polar(socket, math.degrees(math.atan2(aim[1] - socket[1], aim[0] - socket[0])), 82.9)
-    return pose(hip, torso, hand, foot or ankle, hand2=top_hand or on_hip, foot2=top_foot, elbow=-1,
-                elbow2=-1, knee=1, knee2=knee2, toe=toe, toe2=toe2, **kw)
+def _joints(hip, torso):
+    """Top hip socket, neck, top shoulder."""
+    neck = polar(hip, torso, 50)
+    return polar(hip, torso + 90, 8), neck, polar(neck, torso + 90, 15.5)
 
 
-def _knee_side(deg, hold, move):
-    hip, torso = side_body(deg, ankle=(46, 6), length=42)
-    on_hip = polar(polar(hip, torso, 13), torso + 90, 9)
-    bottom = angles(deg + 180, 152)
-    top = angles(180 + deg + 1, 146)
-    return pose(hip, torso, (156, 3), bottom, hand2=on_hip, foot2=top, elbow=-1, elbow2=-1, toe=165, toe2=160,
-                hold=hold, move=move)
+def _on_hip(hip, torso):
+    return (*polar(polar(hip, torso, 8), torso + 90, 13), 5)
 
 
-add("side.knee_plank", _knee_side(3, 300, 1100), _knee_side(21, 2600, 900), view="front")
+def _side(sag, *, ankle=(0, 5), top_hand=None, top_foot=None, straight=False, shoulder=_S, **kw):
+    hip, torso = _line(ankle, shoulder, sag)
+    socket, neck, top = _joints(hip, torso)
+    # The forearm points at us, square to the body; a straight arm goes to the floor under the shoulder.
+    hand = (shoulder[0], 2, 0) if straight else (shoulder[0], 3, 27)
+    if top_foot is None:
+        aim_at = (ankle[0] - 2, ankle[1] + 8)
+        way = math.degrees(math.atan2(aim_at[1] - socket[1], aim_at[0] - socket[0]))
+        top_foot = (*polar(socket, way, 82.5), 0)
+    return pose(hip, torso, hand, (*ankle, 0), hand2=top_hand or _on_hip(hip, torso), foot2=top_foot,
+                elbow=-1, elbow2=-1, knee=1, knee2=-1, **kw)
 
-add("side.plank",
-    _side(4, hold=300, move=1100),
-    _side(14.3, hold=2600, move=900),
-    view="front")
 
-add("side.hip_lift",
-    _side(5, hold=200, move=900),
-    _side(22, hold=350, move=1200),
-    view="front")
+def _propped(m, shoulder=_S):
+    """The support elbow on the floor, straight under the shoulder."""
+    aim(m, {0: (shoulder[0], 3, 0)})
 
-_STAR = (125, 57.6)
-_hip, _t = side_body(26, shoulder=_STAR)
-_top_shoulder = polar(polar(_hip, _t, 50), _t + 90, 15)
+
+def _knee_side(sag, **kw):
+    knee = (42, 6)
+    hip, torso = _line(knee, _S, sag, 42)
+    low = polar(hip, torso - 90, 8)
+    top = polar(hip, torso + 90, 8)
+    way = math.degrees(math.atan2(knee[1] - low[1], knee[0] - low[0]))
+    second = polar(top, way - 3, 42)
+    p = pose(hip, torso, (_S[0], 3, 27), (knee[0] - 8, 7, -40), hand2=_on_hip(hip, torso),
+             foot2=(second[0] - 8, second[1] + 1, -40), elbow=-1, elbow2=-1, toe=185, toe2=185, **kw)
+    return p, (*knee, 0), (*second, 0)
+
+
+_a, _k1, _k2 = _knee_side(-17, hold=400, move=900)
+_b, _k3, _k4 = _knee_side(0, hold=2600, move=900)
+_m = add("side.knee_plank", _a, _b, view="front", yaw=12)
+_propped(_m)
+aim(_m, {2: [_k1, _k3], 3: [_k2, _k4]})
+
+_propped(add("side.plank",
+             _side(-6.5, hold=400, move=900),
+             _side(0, hold=2600, move=900),
+             view="front", yaw=14))
+
+_propped(add("side.hip_lift",
+             _side(7, hold=350, move=750),
+             _side(-1.5, move=750),
+             _side(-10, hold=200, move=500),
+             _side(-1.5, move=500),
+             view="front", yaw=14, loop="round"))
+
+_ST = (123, 57)
+_h, _t = _line((0, 5), _ST, 0)
+_sock, _neck, _top = _joints(_h, _t)
+_star = dict(straight=True, shoulder=_ST)
 add("side.star",
-    _side(26, shoulder=_STAR, straight=True, hold=300, move=1100),
-    _side(26, shoulder=_STAR, straight=True, top_hand=polar(_top_shoulder, 94, 54.9),
-          top_foot=polar(polar(_hip, _t + 90, 8), 172, 82.9), toe2=160, hold=2600, move=1100),
-    view="front")
+    _side(0, hold=500, move=900, **_star),
+    _side(0, top_hand=(*polar(_top, _t + 58, 54.8), 4), top_foot=(*polar(_sock, _t + 180 - 16, 82.8), 0),
+          move=900, **_star),
+    _side(0, top_hand=(*polar(_top, 92, 54.8), 0), top_foot=(*polar(_sock, _t + 180 - 32, 82.8), 0),
+          toe2=190, hold=2600, move=1100, **_star),
+    view="front", yaw=14)
 
-# ---------------------------------------------------------------- bridge
+# ---------------------------------------------------------------- human flag (facing us, the pole on the left)
 
-add("bridge.table",
-    pose((0, 9), 128, (-59.8, 2), (41, 4), toe=0, elbow=-1, hold=300, move=1200),
-    pose((0, 53), 177, (-59.8, 2), (41, 4), toe=0, elbow=-1, head=-8, hold=2600, move=900))
+POLE = [("pole", 0)]
+_TOP, _LOWH = (0, 160), (0, 40)
 
-_box = [("bench", -112, -83, 0, 32)]
-add("bridge.angled",
-    pose((0, 9), 180, (-85, 34), (38, 5), toe=0, elbow=-1, hold=300, move=1300),
-    pose((-10, 56), 155, (-85, 34), (38, 5), toe=0, elbow=-1, curve=-12, head=-8, hold=2600, move=900),
-    props=_box)
 
-_hands, _feet = (-64, 2), (30, 4)
-_flat = dict(hand=_hands, foot=_feet, toe=0, elbow=-1)
-add("bridge.full",
-    pose((0, 9), 180, **_flat, hold=300, move=1300),
-    pose((-18, 62), 187, **_flat, curve=-14, head=8, hold=2600, move=900))
+def _flag_neck(torso):
+    """Where the neck goes so that both arms stay straight on a pole, the body at this angle."""
+    x, y = 34.0, 100.0
+    off = polar((0, 0), torso - 90, 15.5)
+    for _ in range(60):
+        for hand, s in ((_TOP, 1), (_LOWH, -1)):
+            sx, sy = x + s * off[0], y + s * off[1]
+            d = math.hypot(sx - hand[0], sy - hand[1])
+            k = (54.6 - d) / d
+            x, y = x + (sx - hand[0]) * k * .7, y + (sy - hand[1]) * k * .7
+    return x, y
 
-add("bridge.push_up",
-    pose((0, 9), 180, **_flat, hold=200, move=600),
-    pose((-4, 36), 195, **_flat, curve=-7, head=-12, hold=150, move=800),
-    pose((-18, 62), 187, **_flat, curve=-14, head=8, hold=500, move=1300))
 
-_stand = dict(foot2=_feet, toe2=0, hand=_hands, elbow=-1, curve=-13, head=8)
-add("bridge.one_leg",
-    pose((-18, 62.2), 187, foot=_feet, toe=0, **_stand, hold=400, move=1000),
-    pose((-17, 62.2), 187, foot=leg(86), toe=100, **_stand, hold=2600, move=1100))
+def _flag(torso, near, far=None, out=0, out2=None, toe=None, toe2=None, **kw):
+    """near = the upper leg (thigh, shin), far = the lower one."""
+    far = far or near
+    return pose(polar(_flag_neck(torso), torso, -50), torso, _TOP, angles(*near, out), hand2=_LOWH,
+                foot2=angles(*far, out if out2 is None else out2), elbow=1, elbow2=-1, knee=1, knee2=1,
+                toe=near[1] if toe is None else toe, toe2=far[1] if toe2 is None else toe2, **kw)
+
+
+def _flag_tuck(torso, **kw):
+    return _flag(torso, (torso + 30, torso + 165), out=28, toe=torso + 185, toe2=torso + 185, **kw)
+
+
+_pole = dict(props=POLE, view="front", yaw=14)
+
+add("human_flag.tuck",
+    _flag_tuck(138, hold=300, move=800),
+    _flag_tuck(158, move=800),
+    _flag_tuck(180, nod=4, hold=2600, move=1100),
+    **_pole)
+
+add("human_flag.one_leg",
+    _flag_tuck(140, hold=300, move=800),
+    _flag_tuck(180, hold=300, move=900),
+    _flag(180, (0, 359.5), (210, 345), out=0, out2=28, toe=350, toe2=5, nod=4, hold=2600, move=1100),
+    **_pole)
+
+add("human_flag.straddle",
+    _flag_tuck(140, hold=300, move=800),
+    _flag_tuck(176, hold=200, move=900),
+    _flag(180, (27, 26.5), (333, 332.5), toe=22, toe2=338, nod=4, hold=2600, move=1100),
+    **_pole)
+
+add("human_flag.full",
+    _flag_tuck(138, hold=300, move=800),
+    _flag(156, (333, 332.5), (324, 323.5), move=900),
+    _flag(180, (0, 359.5), toe=356, toe2=4, nod=4, hold=2600, move=1300),
+    **_pole)
+
+
+def _upright(neck, feet, **kw):
+    """Side on to the pole: the outer arm reaches over to the top grip, the inner arm pushes on the low one."""
+    return pose((neck[0], neck[1] - 50), 90, (0, 183, -13), (feet[0] + 6, feet[1]), hand2=(0, 95),
+                foot2=(feet[0] - 6, feet[1]), elbow=-1, elbow2=1, knee=1, knee2=-1, toe=-72, toe2=252,
+                head=-6, **kw)
+
+
+add("human_flag.vertical",
+    _upright((21, 141), (22, 8), hold=500, move=800),
+    _upright((21, 149), (23, 17), hold=2600, move=900),
+    props=POLE, view="front", yaw=20)
 
 # ---------------------------------------------------------------- rollout
 
+_KN = (0, 6)
 
-def _roll(thigh, torso, **kw):
-    """Kneeling with the knees at (0, 6); thigh points from knee to hip, the arms stay long."""
-    hip = polar((0, 6), thigh, 42)
-    shoulder = polar(hip, torso, 50)
-    hand = (shoulder[0] + math.sqrt(max(54.95 ** 2 - (shoulder[1] - 2) ** 2, 4)), 2)
-    return pose(hip, torso, hand, angles(thigh + 180, 177), elbow=-1, toe=187, **kw)
+
+def _roll(thigh, torso, curve=2, **kw):
+    """Kneeling with the knees planted; thigh points from knee to hip, the arms stay long."""
+    hip = polar(_KN, thigh, 42)
+    shoulder = polar(hip, torso, chord(curve))
+    hand = (shoulder[0] + math.sqrt(max(54.6 ** 2 - (shoulder[1] - 2) ** 2, 4)), 2)
+    return pose(hip, torso, hand, (-40.9, 8), elbow=-1, toe=187, curve=curve, head=-2, **kw)
 
 
 add("rollout.kneeling",
-    _roll(101, 10, hold=250, move=450),
-    _roll(74, 12, hold=0, move=450),
-    _roll(46, 15, hold=0, move=450),
-    _roll(19, 17, hold=350, move=600),
-    props=[("slider_hands",)])
+    _roll(98, 14, 3, hold=400, move=600),
+    _roll(72, 13, move=600),
+    _roll(46, 14, move=600),
+    _roll(24, 16, hold=350, move=450),
+    _roll(46, 15, move=450),
+    _roll(72, 14, 3, move=450),
+    loop="round", props=[("slider_hands",)], yaw=24)
+
+
+def _standing_roll(deg, torso, curve=2, **kw):
+    hip = polar((0, 9), deg, 82.8)
+    shoulder = polar(hip, torso, chord(curve))
+    hand = (shoulder[0] + math.sqrt(max(54.6 ** 2 - (shoulder[1] - 2) ** 2, 14 ** 2)), 2)
+    return pose(hip, torso, hand, (0, 9), elbow=-1, toe=-60, curve=curve, head=-2, **kw)
+
+
+add("rollout.standing",
+    _standing_roll(93, -55, 4, hold=350, move=550),
+    _standing_roll(72, -41, 3, move=550),
+    _standing_roll(50, -25, 3, move=550),
+    _standing_roll(29, -10, move=550),
+    _standing_roll(9, 5, hold=350, move=450),
+    _standing_roll(29, -10, move=450),
+    _standing_roll(50, -25, 3, move=450),
+    _standing_roll(72, -41, 3, move=450),
+    loop="round", props=[("slider_hands",)], yaw=22)
 
 _BENCH_S = (-50, 49)
 _flag_bench = [("bench", -84, 62, 0, 39)]
 
 
-def _flag(deg, foot=None, toe=None, **kw):
-    """Shoulders resting on the bench, the body raised deg above it."""
+def _dragon(deg, legs=None, **kw):
+    """Shoulders on the bench, hands holding it behind the head, the body raised deg above it."""
     hip = polar(_BENCH_S, deg, 50)
-    return pose(hip, deg + 180, (-76, 41), foot or leg(deg), toe=deg + 8 if toe is None else toe, head=-deg,
-                elbow=-1, **kw)
+    if legs:
+        end = at(at(hip, legs[0], 42), legs[1], 41)
+        toe = legs[1] + 20
+    else:
+        end, toe = at(hip, deg, 82.8), deg + 8
+    return pose(hip, deg + 180, (-75, 41, 15), (*end, 3), hand2=(-75, 41, -15), foot2=(*end, -3), toe=toe,
+                head=-deg, elbow=-1, flare=12, **kw)
 
 
-_bent = angles(100, 352)
 add("rollout.tuck_dragon",
-    _flag(0, _bent, 10, hold=300, move=600),
-    _flag(28, angles(122, 350), 15, hold=0, move=600),
-    _flag(56, angles(140, 345), 30, hold=2600, move=900),
-    props=_flag_bench)
+    _dragon(0, (100, 352), hold=400, move=700),
+    _dragon(26, (122, 350), move=700),
+    _dragon(52, (140, 345), hold=2600, move=1000),
+    props=_flag_bench, yaw=22)
 
 add("rollout.dragon_negative",
-    _flag(64, hold=300, move=900),
-    _flag(46, hold=0, move=900),
-    _flag(28, hold=0, move=900),
-    _flag(9, hold=350, move=600),
-    _flag(6, _bent, 10, hold=100, move=600),
-    _flag(58, angles(140, 345), 30, hold=100, move=600),
-    props=_flag_bench, loop="round")
-
-
-def _standing_roll(deg, torso, **kw):
-    hip = polar((0, 9), deg, 82.8)
-    shoulder = polar(hip, torso, 50)
-    hand = (shoulder[0] + math.sqrt(max(54.95 ** 2 - (shoulder[1] - 2) ** 2, 14 ** 2)), 2)
-    return pose(hip, torso, hand, (0, 9), elbow=-1, toe=-60, **kw)
-
-
-add("rollout.standing",
-    _standing_roll(92, -56, hold=300, move=420),
-    _standing_roll(70, -40, hold=0, move=420),
-    _standing_roll(48, -24, hold=0, move=420),
-    _standing_roll(27, -9, hold=0, move=420),
-    _standing_roll(7, 5, hold=350, move=600),
-    props=[("slider_hands",)])
+    _dragon(70, hold=500, move=750),
+    _dragon(53, move=750),
+    _dragon(37, move=750),
+    _dragon(21, move=750),
+    _dragon(6, hold=300, move=500),
+    _dragon(8, (105, 350), move=600),
+    _dragon(56, (140, 345), hold=150, move=600),
+    props=_flag_bench, loop="round", yaw=22)
 
 add("rollout.dragon",
-    _flag(64, hold=350, move=650),
-    _flag(46, hold=0, move=650),
-    _flag(28, hold=0, move=650),
-    _flag(9, hold=250, move=600),
-    props=_flag_bench)
+    _dragon(72, hold=400, move=450),
+    _dragon(52, move=450),
+    _dragon(31, move=450),
+    _dragon(10, hold=250, move=350),
+    _dragon(31, move=350),
+    _dragon(52, move=350),
+    props=_flag_bench, loop="round", yaw=18)
 
 # ---------------------------------------------------------------- rotation
 
 
-def _twist(s, hold, move):
-    """Facing us, sitting with the knees up: both hands go down beside one hip."""
-    hand = (36 * s, 18)
-    return pose((0, 11), 90 - 16 * s, plus(hand, (3, 1)), angles(66, 256), hand2=plus(hand, (-3, -1)),
-                foot2=angles(114, 284), elbow=1, elbow2=-1, toe=-15, toe2=195, head=-10 * s, hold=hold, move=move)
+def _twist(side, **kw):
+    """Sitting leaning back, the hands taken to one side of the hips (1 = near, -1 = far, 0 = middle)."""
+    hand = (14, 38, 0) if side == 0 else (1, 22, side * 31)
+    return pose((0, 10), 121, (hand[0] + 1, hand[1], hand[2] + 3), (50, 4, 5), hand2=(hand[0] - 1, hand[1], hand[2] - 3),
+                foot2=(50, 4, -5), toe=0, elbow=-1, flare=22, twist=-38 * side, look=26 * side, curve=1, **kw)
 
 
-add("rotation.russian_twist", _twist(1, 250, 900), _twist(-1, 250, 900), view="front")
+add("rotation.russian_twist",
+    _twist(1, hold=300, move=500),
+    _twist(0, move=500),
+    _twist(-1, hold=300, move=500),
+    _twist(0, move=500),
+    loop="round", yaw=52)
 
 
-def _wiper(a, hold, move):
-    """Seen from behind the head: the back lies towards us, arms out wide, the legs sweep above the hips."""
-    return pose((0, 62), 270, (-70, 12), leg(a), hand2=(70, 12), foot2=leg(a), elbow=1, elbow2=-1,
-                toe=a, toe2=a, hold=hold, move=move)
+def _sweep(m, degs, reach=84.3):
+    """Put the feet straight out from each hip socket, turned degs from upright to the near side."""
+    for p, deg in zip(m["poses"], degs):
+        a = math.radians(deg)
+        for i, leg in enumerate(rig.solve(p, m)["legs"]):
+            x, y, z = leg[0]
+            k = -3 if i == 0 else 3
+            p["feet"][i] = (x, y + reach * math.cos(a) - k * math.sin(a), z + reach * math.sin(a) + k * math.cos(a))
 
 
-add("rotation.lying_wiper",
-    *[_wiper(a, h, 420) for a, h in ((146, 300), (118, 0), (90, 0), (62, 0), (34, 300))],
-    view="front", floor=False)
-
-_wide_bar = dict(props=[("bar_wide", -45, 45, 200)], view="front", floor=False)
-
-
-def _hanger(foot, foot2, toe, toe2, **kw):
-    return pose((0, 94.8), 90, (24, 199), foot, hand2=(-24, 199), foot2=foot2, elbow=-1, elbow2=1, toe=toe,
-                toe2=toe2, **kw)
+def _wiper(deg, **kw):
+    """Lying, legs up; deg = how far they have gone over, + to the near side."""
+    r, a = 84.3, math.radians(deg)
+    feet = [(0, 9 + r * math.cos(a), s * 3 + r * math.sin(a)) for s in (1, -1)]
+    return pose((0, 9), 180, (-49, 3, 69), feet[0], hand2=(-49, 3, -69), foot2=feet[1], elbow=-1, flare=80,
+                hip_twist=-.3 * deg, toe=92, **kw)
 
 
-# Knees straight up the middle is drawn twice, a hair apart, so that each side's knees bend upwards on the way.
+_m = add("rotation.lying_wiper",
+    _wiper(60, hold=350, move=450),
+    _wiper(40, move=450),
+    _wiper(20, move=450),
+    _wiper(0, move=450),
+    _wiper(-20, move=450),
+    _wiper(-40, move=450),
+    _wiper(-60, hold=350, move=450),
+    yaw=58)
+_sweep(_m, (60, 40, 20, 0, -20, -40, -60))
+
+_wide = dict(props=[("bar_wide", -45, 45, 200)], view="front", floor=False)
+
+
+def _knee_wiper(deg, **kw):
+    """Facing us, knees up at chest height, turned deg to the picture's right."""
+    a = math.radians(deg)
+    feet = [(s * 6 + 20 * math.sin(a), 86, 6 + 14 * math.cos(a)) for s in (1, -1)]
+    return pose((0, 97, 6), 90, (22, 199, 0), feet[0], hand2=(-22, 199, 0), foot2=feet[1], elbow=-1, elbow2=1,
+                knee=1, knee2=1, knee_flare=90 - deg, tilt=-10, nod=8, hip_twist=-.45 * deg, toe=262, toe2=278, **kw)
+
+
 add("rotation.hanging_knee_wiper",
-    _hanger(angles(50, 290), angles(58, 290), 300, 300, hold=250, move=450),
-    _hanger(angles(90, 270.1), angles(90, 270.1), 285, 255, hold=0, move=20),
-    _hanger(angles(90, 269.9), angles(90, 269.9), 285, 255, hold=0, move=450),
-    _hanger(angles(122, 250), angles(130, 250), 240, 240, hold=250, move=450),
-    **_wide_bar)
-
-add("rotation.hanging_wiper",
-    *[_hanger(leg(a), leg(a), a, a, hold=h, move=420)
-      for a, h in ((48, 300), (69, 0), (90, 0), (111, 0), (132, 300))],
-    **_wide_bar)
-
-# ---------------------------------------------------------------- back extension
+    *[_knee_wiper(d, hold=h, move=420) for d, h in ((62, 300), (31, 0), (0, 0), (-31, 0), (-62, 300))],
+    yaw=18, **_wide)
 
 
-def _dog(near=False, far=False, **kw):
-    """On hands and knees; near = near arm and far leg reach, far = the other pair."""
-    down = (50, 2)
-    knee = angles(270, 178)
-    return pose((0, 49), 9, arm(8) if near else down, leg(179) if far else knee,
-                hand2=arm(8) if far else down, foot2=leg(179) if near else knee,
-                elbow=-1, toe=182 if far else 187, toe2=182 if near else 187, head=-4, **kw)
+def _high_wiper(deg, **kw):
+    """Facing us, leaning back with the hips high, straight legs up to the bar and turned deg."""
+    r, a = 84.3, math.radians(deg)
+    feet = [(s * 3 + r * math.sin(a), 114 + r * math.cos(a), 39) for s in (1, -1)]
+    return pose((0, 114, 37), 90, (22, 199, 0), feet[0], hand2=(-22, 199, 0), foot2=feet[1], elbow=-1, elbow2=1,
+                tilt=-50, nod=20, hip_twist=-.35 * deg, toe=90 - deg, toe2=90 - deg, **kw)
 
 
-add("back_ext.bird_dog",
-    _dog(hold=250, move=900),
-    _dog(near=True, hold=600, move=900),
-    _dog(hold=250, move=900),
-    _dog(far=True, hold=600, move=900),
-    loop="round")
-
-add("back_ext.superman",
-    pose((0, 9), 0, angles(0, 1), leg(180), toe=180, head=-4, hold=300, move=1000),
-    pose((0, 9), 18, angles(21, 22), leg(167), toe=165, curve=-4, head=-20, hold=2600, move=900))
-
-
-def _angel(a, hold, move):
-    """Seen from above, head to the right: a is how far the arms have swept, -80 by the hips, 80 overhead."""
-    bend = -0.5 if a < 0 else 0.5
-    return pose((0, 0), 0, angles(a - 90, a + bend - 90), leg(183), hand2=angles(90 - a, 90 - a - bend),
-                foot2=angles(177, 177.5), toe=190, toe2=170, hold=hold, move=move)
-
-
-add("back_ext.snow_angel",
-    *[_angel(a, h, 450) for a, h in ((-78, 350), (-47, 0), (-16, 0), (16, 0), (47, 0), (78, 350))],
-    view="front", floor=False, props=[("bench", -105, 112, -74, 74)])
-
-add("back_ext.long_lever",
-    pose((0, 9), 0, angles(0, 1), leg(180), toe=180, head=-6, hold=300, move=1200),
-    pose((0, 9), 15, angles(17, 18), leg(180), toe=180, curve=-3, head=-16, hold=600, move=2500))
-
-
-def _extension(torso, **kw):
-    return pose((0, 71), torso, angles(torso - 130, torso + 22), (-82.8, 71), elbow=-1, toe=182, **kw)
-
-
-add("back_ext.bench_extension",
-    _extension(-55, hold=200, move=1100),
-    _extension(1, hold=400, move=2200),
-    props=[("bench", -92, -4, 0, 62), ("bench", -92, -74, 76, 85)])
-
-
-def _hyper(a, hold, move):
-    return pose((0, 72), 0, (50, 40), leg(a), elbow=-1, toe=a, head=-4, hold=hold, move=move)
-
-
-add("back_ext.reverse_hyper",
-    _hyper(231, 250, 550),
-    _hyper(206, 0, 550),
-    _hyper(181, 500, 1100),
-    props=[("bench", -3, 84, 0, 63)])
-
-# ---------------------------------------------------------------- crunch
-
-_bent_feet = dict(foot=(42, 4), toe=0)
-
-add("crunch.thigh_slide",
-    pose((0, 9), 180, (3, 22), **_bent_feet, elbow=1, hold=250, move=1100),
-    pose((0, 9), 146, (15, 36), **_bent_feet, elbow=1, curve=6, head=-6, hold=350, move=1400))
-
-
-def _cross(torso):
-    return angles(torso - 165, torso - 12)
-
-
-add("crunch.reverse",
-    pose((0, 9), 180, (4, 3), angles(94, 355), toe=30, elbow=-1, hold=250, move=1000),
-    pose((-3, 17), 190, (4, 3), angles(120, 25), toe=50, curve=5, elbow=-1, hold=300, move=1400))
-
-add("crunch.crossed_arm",
-    pose((0, 9), 180, _cross(180), **_bent_feet, hold=250, move=1100),
-    pose((0, 9), 151, _cross(151), **_bent_feet, curve=6, head=-6, hold=500, move=1400))
-
-add("crunch.double",
-    pose((0, 9), 180, _cross(180), **_bent_feet, hold=250, move=1000),
-    pose((-2, 14), 150, _cross(150), angles(122, 6), toe=40, curve=8, head=-6, hold=350, move=1400))
-
-add("crunch.long_lever",
-    pose((0, 9), 180, angles(180, 180.5), **_bent_feet, hold=250, move=3000),
-    pose((0, 9), 154, angles(152, 152.5), **_bent_feet, curve=5, head=-3, hold=300, move=3000))
-
-add("crunch.hip_lift",
-    pose((0, 9), 180, (4, 3), leg(90), toe=180, elbow=-1, hold=250, move=900),
-    pose((-1, 21), 194, (4, 3), leg(90), toe=180, curve=3, head=-10, elbow=-1, hold=350, move=1400))
-
-_long = dict(foot=(82.8, 6), toe=80)
-add("crunch.roll_up",
-    pose((0, 9), 180, angles(180, 180.5), **_long, hold=300, move=1600),
-    pose((0, 9), 150, angles(90, 90.5), **_long, curve=8, head=-8, hold=0, move=1600),
-    pose((0, 9), 115, angles(20, 20.5), **_long, curve=10, head=-8, hold=0, move=1600),
-    pose((0, 9), 90, angles(0, 0.5), **_long, hold=500, move=1600))
-
-# ---------------------------------------------------------------- plank ramp
-
-_wall = dict(hand=(71, 149), elbow=-1)
-add("plank_ramp.wall",
-    pose((36.8, 85), 80, foot=(22, 4), toe=0, **_wall, hold=400, move=1200),
-    pose(polar((0, 9), 70, 82.9), 70, foot=(0, 9), toe=-40, **_wall, hold=2600, move=900),
-    props=[("wall", 75)])
-
-_ledge = dict(hand=(50, 42), elbow=-1, toe=-60)
-_hip, _ = plank(41.4, (-50, 9))
-add("plank_ramp.incline",
-    pose((6.7, 72), 30, foot=(-45, 9), **_ledge, hold=300, move=1200),
-    pose(_hip, 41.4, foot=(-50, 9), **_ledge, hold=2600, move=900),
-    props=[("bench", 44, 84, 0, 40)])
-
-
-def _kneel_leg(hip, knee=(-36.5, 6), shin=175):
-    return angles(math.degrees(math.atan2(knee[1] - hip[1], knee[0] - hip[0])), shin)
-
-
-_hand = dict(hand=(40, 2), elbow=-1, toe=200)
-add("plank_ramp.knee_high",
-    pose((-30, 45), 5, foot=_kneel_leg((-30, 45)), **_hand, hold=300, move=1100),
-    pose(polar((-36.5, 6), 33.7, 42), 33.7, foot=_kneel_leg(polar((-36.5, 6), 33.7, 42)), **_hand,
-         hold=2600, move=900))
-
-_hand = dict(hand=(67, 3), elbow=-1, toe=200)
-_down = (-48.5 + 41.7, 10)
-_up = polar((-48.5, 6), 15.8, 42)
-add("plank_ramp.knee_forearm",
-    pose(_down, 25, foot=_kneel_leg(_down, (-48.5, 6)), **_hand, hold=300, move=1100),
-    pose(_up, 15.8, foot=_kneel_leg(_up, (-48.5, 6)), **_hand, hold=2600, move=900))
-
-_H = (46, 2)
-_S_HIP, _ = plank(21.2)
-_S = plank(21.2)[1]
-
-
-def _high(hand=_H, hand2=None, foot=_toes, foot2=None, toe=-60, toe2=-60, hip=_S_HIP, torso=21.2, **kw):
-    return pose(hip, torso, hand, foot, hand2=hand2 or _H, foot2=foot2 or _toes, elbow=-1, toe=toe, toe2=toe2, **kw)
-
-
-add("plank_ramp.high",
-    pose((-6.6, 27), 31, _H, _toes, elbow=-1, toe=-60, hold=200, move=1000),
-    pose(_S_HIP, 21.2, _H, _toes, elbow=-1, toe=-60, hold=2600))
-
-_tap = (_S[0] - 1, _S[1] - 11)
-add("plank_ramp.shoulder_tap",
-    _high(hold=250, move=600),
-    _high(hand=_tap, hold=300, move=600),
-    _high(hold=250, move=600),
-    _high(hand2=_tap, hold=300, move=600),
-    loop="round")
-
-_low_hip, _low_s = plank(9.5)
-_mid_hip, _ = plank(16)
-_elbow_down, _placed = (74, 3), (47, 2)
-_pl = dict(foot=_toes, toe=-60, elbow=-1)
-add("plank_ramp.up_down",
-    pose(_low_hip, 9.5, _elbow_down, **_pl, hold=300, move=600),
-    pose(_mid_hip, 16, _placed, hand2=_elbow_down, **_pl, hold=100, move=600),
-    pose(_S_HIP, 21.2, _placed, **_pl, hold=300, move=600),
-    pose(_mid_hip, 16, _elbow_down, hand2=_placed, **_pl, hold=100, move=600),
-    loop="round")
+_ds = (60, 40, 20, 0, -20, -40, -60)
+_m = add("rotation.hanging_wiper",
+         *[_high_wiper(d, hold=300 if abs(d) == 60 else 0, move=450) for d in _ds], yaw=26, **_wide)
+for _p, _d in zip(_m["poses"], _ds):
+    _a = math.radians(_d)
+    for _i, _leg in enumerate(rig.solve(_p, _m)["legs"]):
+        _x, _y, _z = _leg[0]
+        _k = -3 if _i == 0 else 3
+        _p["feet"][_i] = (_x + 84.3 * math.sin(_a) + _k * math.cos(_a), _y + 84.3 * math.cos(_a) - _k * math.sin(_a), _z + 2)
 
 # ---------------------------------------------------------------- front core
 
 
-def _slb(near=0, far=0, **kw):
+def _bug(near=0.0, far=0.0, **kw):
     """near/far: how far (0..1) that arm has gone overhead; the leg on the other side lowers with it."""
-    return pose((0, 9), 180, arm(90 + 80 * near), leg(90 - 70 * far), hand2=arm(90 + 80 * far),
-                foot2=leg(90 - 70 * near), toe=105 - 70 * far, toe2=105 - 70 * near, **kw)
+    return pose((0, 9), 180, angles(90 + 82 * near, 90.5 + 82 * near), angles(90 - 80 * far, 89.5 - 80 * far),
+                hand2=angles(90 + 82 * far, 90.5 + 82 * far), foot2=angles(90 - 80 * near, 89.5 - 80 * near),
+                toe=108 - 80 * far, toe2=108 - 80 * near, **kw)
 
 
 add("front_core.straight_leg_bug",
-    _slb(near=1, hold=350, move=650),
-    _slb(near=0.5, hold=0, move=650),
-    _slb(hold=200, move=650),
-    _slb(far=0.5, hold=0, move=650),
-    _slb(far=1, hold=350, move=650))
+    _bug(near=1, hold=450, move=800),
+    _bug(near=0.5, move=800),
+    _bug(hold=250, move=800),
+    _bug(far=0.5, move=800),
+    _bug(far=1, hold=450, move=800),
+    yaw=36)
 
-_ll_hip, _ = plank(7.9)
-add("front_core.long_lever",
-    pose(_low_hip, 9.5, (74, 3), _toes, elbow=-1, toe=-60, hold=400, move=1300),
-    pose(_ll_hip, 7.9, (88.7, 3), _toes, elbow=-1, toe=-60, hold=2600, move=1000))
+_TOES = (-84, 9)
 
 
-def _walk(deg, near, far, **kw):
-    hip, _ = plank(deg)
-    return pose(hip, deg, (near, 2), _toes, hand2=(far, 2), foot2=_toes, elbow=-1, toe=-60, toe2=-60, **kw)
+def _on_forearms(shoulder, elbow, hip=None, ankle=None, **kw):
+    """Forearms flat with the elbow planted; straight from the ankles unless a hip is given."""
+    ankle = ankle or _TOES
+    if hip is None:
+        d = math.dist(shoulder, ankle)
+        deg = math.degrees(math.atan2(shoulder[1] - ankle[1], shoulder[0] - ankle[0]))
+        hip = polar(ankle, deg, min(d - 50, 82.9))
+    torso = math.degrees(math.atan2(shoulder[1] - hip[1], shoulder[0] - hip[0]))
+    return pose(hip, torso, (elbow[0] + 27, 3, 11), (*ankle, 7), hand2=(elbow[0] + 27, 3, -11), foot2=(*ankle, -7),
+                elbow=-1, toe=-62, head=2, **kw)
+
+
+def _elbows(m, elbow):
+    aim(m, {0: (elbow[0], elbow[1], 15.5), 1: (elbow[0], elbow[1], -15.5)})
+
+
+def _shoulder_for(elbow, ankle, length=132.9):
+    """Where the shoulder is for a straight body of this length, resting on the elbow."""
+    best = min(range(0, 1200), key=lambda k: abs(math.dist(polar(elbow, 60 + k * .05, 28), ankle) - length))
+    return polar(elbow, 60 + best * .05, 28)
+
+
+_PEL = (48, 3)
+_m = add("core.plank",
+         _on_forearms(_shoulder_for(_PEL, _TOES, 130), _PEL, hip=(-2, 10), hold=500, move=900),
+         _on_forearms(_shoulder_for(_PEL, _TOES), _PEL, hold=2600, move=1000),
+         _on_forearms(polar(_shoulder_for(_PEL, _TOES), 90, .8), _PEL, hold=200, move=1000),
+         yaw=24)
+_elbows(_m, _PEL)
+
+_EL = (59, 3)
+_m = add("front_core.long_lever",
+         _on_forearms(_shoulder_for(_EL, _TOES, 130), _EL, hip=(-2, 10), hold=500, move=900),
+         _on_forearms(_shoulder_for(_EL, _TOES), _EL, curve=2, hold=2600, move=1000),
+         yaw=22)
+_elbows(_m, _EL)
+
+
+def _walk(deg, near, far, near_y=2, far_y=2, **kw):
+    hip = polar(_TOES, deg, 82.9)
+    return pose(hip, deg, (near, near_y, 16), (*_TOES, 7), hand2=(far, far_y, -16), foot2=(*_TOES, -7),
+                elbow=-1, toe=-60, head=2, flare=65, **kw)
 
 
 add("front_core.walkout",
-    _walk(21.2, 46, 46, hold=300, move=450),
-    _walk(19.4, 65, 46, hold=0, move=450),
-    _walk(17.6, 65, 65, hold=0, move=450),
-    _walk(14.5, 83, 65, hold=0, move=450),
-    _walk(14, 83, 83, hold=500, move=450))
+    _walk(21.2, 48, 48, hold=350, move=300),
+    _walk(20.3, 57, 48, near_y=10, move=300),
+    _walk(19.4, 66, 48, move=300),
+    _walk(17.5, 66, 65, far_y=10, move=300),
+    _walk(15.6, 66, 82, move=300),
+    _walk(14.9, 74, 82, near_y=10, move=300),
+    _walk(14.2, 82, 82, hold=500, move=300),
+    yaw=34)
+
+_SEL = (48, 3)
 
 
-def _saw(shoulder_x, deg, **kw):
-    ankle_x = shoulder_x - 132.9 * math.cos(math.radians(deg))
-    hip, _ = plank(deg, (ankle_x, 9))
-    return pose(hip, deg, (74, 3), (ankle_x, 9), elbow=-1, toe=-65, **kw)
+def _saw(back, **kw):
+    """The shoulders `back` behind the elbows; the feet slide with them."""
+    shoulder = (_SEL[0] - back, 3 + math.sqrt(28 ** 2 - back ** 2))
+    ankle = (shoulder[0] - math.sqrt(132.6 ** 2 - (shoulder[1] - 9) ** 2), 9)
+    return _on_forearms(shoulder, _SEL, ankle=ankle, **kw)
 
 
-add("front_core.body_saw",
-    _saw(52, 9.2, hold=300, move=1100),
-    _saw(31, 8, hold=300, move=1100),
-    props=[("slider_feet",)])
+_m = add("front_core.body_saw", _saw(-6, hold=300, move=1100), _saw(5, move=600), _saw(15, hold=300, move=1100),
+         props=[("slider_feet",)], yaw=24)
+_elbows(_m, _SEL)
 
 # ---------------------------------------------------------------- twist control
 
-_reach = plus(_S, (54.9, 1))
+_PH = polar(_TOES, 21.2, 82.9)
+_PS = polar(_TOES, 21.2, 132.9)
+_HX = _PS[0] - 1
+
+
+def _plank(hand=None, hand2=None, foot=None, foot2=None, toe=-60, toe2=-60, **kw):
+    """A high plank, hands under the shoulders and feet wide."""
+    return pose(_PH, 21.2, hand or (_HX, 2, 16), foot or (*_TOES, 24), hand2=hand2 or (_HX, 2, -16),
+                foot2=foot2 or (*_TOES, -24), elbow=-1, toe=toe, toe2=toe2, head=2, **kw)
+
+
+def _ahead(z):
+    return (*polar(_PS, 2, 54.7), z)
+
+
 add("twist_control.plank_reach",
-    _high(hold=250, move=800),
-    _high(hand=_reach, hold=500, move=800),
-    _high(hold=250, move=800),
-    _high(hand2=_reach, hold=500, move=800),
-    loop="round")
+    _plank(hold=300, move=800),
+    _plank(hand=_ahead(13), hold=900, move=800),
+    _plank(hold=300, move=800),
+    _plank(hand2=_ahead(-13), hold=900, move=800),
+    loop="round", yaw=42)
+
+_up_leg = polar(_PH, 191.5, 82.8)
 
 
-def _knee_in(tucked, **kw):
-    hip, torso = side_body(14.3)
-    socket = polar(hip, torso + 90, 8)
-    if not tucked:
-        return _side(14.3, knee2=1, **kw)
-    return _side(14.3, top_foot=plus(socket, (4, -2)), top_bent=True, knee2=1, toe2=230, **kw)
+def _up_hand(z):
+    return (_HX + 37, 16, z)
 
 
-add("twist_control.knee_tuck", _knee_in(False, hold=300, move=1100), _knee_in(True, hold=350, move=1100),
-    view="front")
-
-_lift_leg = polar(_S_HIP, 192, 82.9)
-_lift_hand = (73, 15)
 add("twist_control.arm_leg_reach",
-    _high(hold=250, move=800),
-    _high(hand=_lift_hand, foot2=_lift_leg, toe2=195, hold=700, move=800),
-    _high(hold=250, move=800),
-    _high(hand2=_lift_hand, foot=_lift_leg, toe=195, hold=700, move=800),
-    loop="round")
+    _plank(hold=300, move=700),
+    _plank(hand=_up_hand(16), foot2=(*_up_leg, -20), toe2=215, hold=900, move=700),
+    _plank(hold=300, move=700),
+    _plank(hand2=_up_hand(-16), foot=(*_up_leg, 20), toe=215, hold=900, move=700),
+    loop="round", yaw=36)
 
-_low_box = [("bench", -15, 12, 0, 24)]
-_up_feet = dict(ankle=(-4, 30), toe=205, toe2=195)
 
-add("twist_control.feet_raised",
-    _side(-4.5, **_up_feet, hold=300, move=1100),
-    _side(3, **_up_feet, hold=2600, move=900),
-    view="front", props=_low_box)
+def _knee_in(tuck, **kw):
+    """Side plank; tuck 0..1 draws the top knee up toward the chest."""
+    hip, torso = _line((0, 5), _S, 0)
+    socket, _, _ = _joints(hip, torso)
+    straight = (*polar(socket, math.degrees(math.atan2(16 - socket[1], -2 - socket[0])), 82.5), 0)
+    knee_s = (*polar(socket, torso + 182, 42), 0)
+    knee_t = (socket[0] + 33, socket[1] - 2, 26)
+    ankle_t = (socket[0] - 2, socket[1] - 12, 34)
 
-add("twist_control.raised_hip_lift",
-    _side(3, **_up_feet, hold=350, move=1000),
-    _side(-5.5, **_up_feet, hold=200, move=1300),
-    view="front", props=_low_box)
+    def between(a, b):
+        return tuple(x + (y - x) * tuck for x, y in zip(a, b))
+
+    return _side(0, top_foot=between(straight, ankle_t), **kw), between(knee_s, knee_t)
+
+
+_ps = [_knee_in(0, hold=350, move=600), _knee_in(.5, move=600), _knee_in(1, hold=400, move=700), _knee_in(.5, move=700)]
+_m = add("twist_control.knee_tuck", *[p for p, _ in _ps], view="front", yaw=18, loop="round")
+_propped(_m)
+aim(_m, {3: [k for _, k in _ps]})
+
+_low_box = [("bench", -18, 10, 0, 24)]
+_UP = (-4, 30)
+
+_propped(add("twist_control.feet_raised",
+             _side(-7.5, ankle=_UP, hold=500, move=900),
+             _side(0, ankle=_UP, hold=2600, move=900),
+             view="front", yaw=16, props=_low_box))
+
+_propped(add("twist_control.raised_hip_lift",
+             _side(.5, ankle=_UP, hold=400, move=1300),
+             _side(-3.5, ankle=_UP, move=300),
+             _side(-7.5, ankle=_UP, hold=250, move=900),
+             _side(-3.5, ankle=_UP, move=200),
+             view="front", yaw=16, props=_low_box, loop="round"))
 
 # ---------------------------------------------------------------- anti rotation
-# Seen from the side: the post stands beyond the figure (so its end of the band sits a little higher),
-# and the band runs from it to the hands.
+# Facing us, side-on to the post on the left: the hands press straight out toward us.
 
 
-def _press(hip, chest_y, out, feet, **kw):
-    hand = (hip[0] + 53.7, chest_y) if out else (hip[0] + 15, chest_y - 2)
-    return pose(hip, 90, hand, elbow=-1, **feet, **kw)
+def _press(hip, out, feet, **kw):
+    y = hip[1] + 37
+    z = 52.5 if out else 15
+    return pose(hip, 90, (3, y, z), feet[0], hand2=(-3, y, z), foot2=feet[1], elbow=-1, elbow2=1, **kw)
 
 
-def _band(post, y):
-    return dict(props=[("pole", post), ("band_hand", post, y)])
+def _press_motion(step, hip, feet, knees, poses, toes=(None, None)):
+    post = -82
+    ps = [_press(hip, out, feet, toe=toes[0], toe2=toes[1], hold=h, move=mv) for out, h, mv in poses]
+    y = hip[1] + 37
+    m = add(step, *ps, view="front", yaw=-38, props=[("pole", post), ("band_hand", post, y)])
+    neck_y = hip[1] + 50
+    elbows = [None if out else ((17, neck_y - 26, -1), (-17, neck_y - 26, -1)) for out, _, _ in poses]
+    aim(m, {0: [e and e[0] for e in elbows], 1: [e and e[1] for e in elbows]})
+    aim(m, {2: knees[0], 3: knees[1]})
+    # A straight arm keeps the elbow turn of the bent one, so it does not spin on the way.
+    for side in (0, 1):
+        turn = next((p["elbows"][side] for p, (out, _, _) in zip(m["poses"], poses) if not out), None)
+        for p, (out, _, _) in zip(m["poses"], poses):
+            if out and turn is not None:
+                p["elbows"][side] = turn
 
 
-_half = dict(foot=(44, 4), toe=0, foot2=angles(270, 178), toe2=187)
+# The knee nearest the post is down, the outside foot is flat in front.
+_half_feet = ((11, 4, 40), (-10, 10, -40))
+_half_knees = ((10, 45, 41), (-9, 6, 1))
 
-add("anti_rotation.half_kneeling_hold",
-    _press((0, 48), 86, False, _half, hold=400, move=1100),
-    _press((0, 48), 86, True, _half, hold=2600, move=1100),
-    **_band(34, 100))
+_press_motion("anti_rotation.half_kneeling_hold", (0, 48), _half_feet, _half_knees,
+              [(False, 500, 1100), (True, 2600, 1100)], toes=(None, 262))
 
-add("anti_rotation.half_kneeling_press",
-    _press((0, 48), 86, False, _half, hold=300, move=900),
-    _press((0, 48), 86, True, _half, hold=600, move=900),
-    **_band(34, 100))
+_press_motion("anti_rotation.half_kneeling_press", (0, 48), _half_feet, _half_knees,
+              [(False, 350, 900), (True, 800, 900)], toes=(None, 262))
 
-_stood = dict(foot=(0, 4), toe=0)
-add("anti_rotation.standing_press",
-    _press((-4, 85), 123, False, _stood, hold=300, move=900),
-    _press((-4, 85), 123, True, _stood, hold=600, move=900),
-    **_band(30, 137))
+_press_motion("anti_rotation.standing_press", (0, 84), ((11, 4, 0), (-11, 4, 0)), ((10, 45, 12), (-10, 45, 12)),
+              [(False, 350, 900), (True, 800, 900)])
 
-_split = dict(foot=(27, 4), toe=0, foot2=(-33, 9), toe2=-40)
-add("anti_rotation.split_press",
-    _press((-3, 79), 117, False, _split, hold=300, move=900),
-    _press((-3, 79), 117, True, _split, hold=600, move=900),
-    **_band(31, 131))
+_press_motion("anti_rotation.split_press", (0, 78), ((11, 4, 25), (-11, 8, -27)), ((11, 40, 27), (-11, 37, -2)),
+              [(False, 350, 900), (True, 800, 900)], toes=(None, 270))

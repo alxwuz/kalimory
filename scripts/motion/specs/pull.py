@@ -1,566 +1,752 @@
-"""Pulling chains: pull, row, muscle_up, levers, grip, floor_pull, curl, shrug, band_pull, human_flag."""
+"""Animations: the pull group."""
 import math
 
-from rig import angles, motion, polar, pose
+from rig import angles, chord_of, motion, polar, pose
 
 MOTIONS = {}
 
-BAR = (0, 200)
-HIGH = [("bar", *BAR)]
+
+def rnd(*poses, **kw):
+    return motion(*poses, loop="round", **kw)
 
 
-def on_bar(sx, reach=55.0, bar=BAR):
-    """A shoulder at x = sx hanging `reach` below the bar."""
-    return (sx, bar[1] - math.sqrt(reach ** 2 - (sx - bar[0]) ** 2))
+# ------------------------------------------------------------ under and over one bar, seen from the side
+
+BAR = ("bar", 0, 200)
 
 
-def under(shoulder, torso, curve=0):
-    """The hip that puts the shoulders there."""
-    return polar(shoulder, torso, -2 * math.sqrt(25 ** 2 - curve ** 2 * 0.9))
+def neck_at(sx, grip=23.0, reach=55.0, bar=200.0, shoulder=15.5):
+    """A neck at x = sx whose shoulders are `reach` below the bar, for hands `grip` out from the middle."""
+    return (sx, bar - math.sqrt(reach ** 2 - sx ** 2 - (grip - shoulder) ** 2))
 
 
-def add(p, angle, length):
-    return polar(p, angle, length)
-
-
-def legs(thigh, shin=None):
-    return angles(thigh, thigh if shin is None else shin)
-
-
-def hang(sh, torso, leg=(268, 266), *, hand=BAR, leg2=None, toe=None, toe2=None, elbow=-1, **kw):
-    """A side view pose under (or over) the bar, placed by the shoulders."""
+def onbar(neck, torso, legs=(274, 272), *, grip=23.0, far=None, toe=None, toe2=None, bar=(0, 200), **kw):
+    """Hands on the bar at `bar`, placed by the neck. legs = (thigh, shin) angles, far = the other leg."""
+    kw.setdefault("elbow", -1)
+    kw.setdefault("flare", 55)
     extra = {}
-    if leg2 is not None:
-        extra = dict(foot2=legs(*leg2), toe2=leg2[1] + 30 if toe2 is None else toe2)
-    return pose(under(sh, torso, kw.get("curve", 0)), torso, hand, legs(*leg), toe=leg[1] + 30 if toe is None else toe,
-                elbow=elbow, **extra, **kw)
-
-
-def front(neck, hand, hand2, *, foot=None, foot2=None, elbow=-1, elbow2=1, toe=-80, toe2=260, **kw):
-    """Facing us and upright, placed by the neck; legs hang straight unless given."""
-    hip = (neck[0], neck[1] - 50)
-    foot = foot or (hip[0] + 8, hip[1] - 83)
-    foot2 = foot2 or (hip[0] - 8, hip[1] - 83)
-    return pose(hip, 90, hand, foot, hand2=hand2, foot2=foot2, elbow=elbow, elbow2=elbow2,
-                knee=1, knee2=-1, toe=toe, toe2=toe2, **kw)
+    if far is not None:
+        extra = dict(foot2=angles(*far), toe2=far[1] + 30 if toe2 is None else toe2)
+    return pose(polar(neck, torso, -chord_of(kw.get("curve", 0))), torso, (*bar, grip), angles(*legs),
+                toe=legs[1] + 30 if toe is None else toe, **extra, **kw)
 
 
 # --- pull -------------------------------------------------------------------------------------------
 
-WIDE = [("bar_wide", -55, 55, 200)]
+def step_up(neck, torso, ankle, *, grip=23.0, **kw):
+    """Holding the bar with the feet on a box."""
+    kw.setdefault("elbow", -1)
+    kw.setdefault("flare", 55)
+    return pose(polar(neck, torso, -50), torso, (0, 200, grip), ankle, toe=0, **kw)
 
+
+# Stand on the box, step off gently, hang.
 MOTIONS["pull.dead_hang"] = motion(
-    front((0, 144), (22, 200), (-22, 200), move=1400, hold=300),
-    front((0, 142.5), (22, 200), (-22, 200), move=1400, hold=2600),
-    props=WIDE, view="front", floor=False,
+    step_up(neck_at(-2), 90, (-31, 24), head=0, hold=300, move=900),
+    onbar(neck_at(-2, reach=54.2), 90, (275, 271), hold=1500, move=1300),
+    onbar(neck_at(-2, reach=55.4), 90, (273, 270), head=-6, hold=900, move=1300),
+    props=[BAR, ("bench", -47, -20, 0, 20)], floor=False, yaw=48,
 )
 
-# Arms stay straight: only the shoulders draw down and the chest comes up.
+# The arms stay straight: only the shoulders travel between the ears and down.
 MOTIONS["pull.scapular"] = motion(
-    hang(on_bar(-1, 57.5), 90, head=-32, hold=350, move=1000),
-    hang(on_bar(-11, 54.6), 99, (280, 274), head=4, curve=-3, hold=600, move=1000),
-    props=HIGH, floor=False,
+    onbar(neck_at(-2, 21, 54.9 + 6), 90, (272, 269), grip=21, head=-4, shrug=6, hold=400, move=900),
+    onbar(neck_at(-8, 21, 54.9 - 5), 97, (278, 275), grip=21, head=10, curve=-3.5, shrug=-5, hold=700, move=1200),
+    props=[BAR], floor=False, yaw=-32,
 )
 
-DEAD = dict(sh=on_bar(-2), torso=90)
-
-MOTIONS["pull.negative"] = motion(
-    hang((-14, 193), 100, (272, 250), head=-28, hold=700, move=3500),
-    hang(**DEAD, leg=(268, 255), hold=300, move=900),
-    props=HIGH, floor=False,
+# Step up to the top, take the feet off, lower slowly, step back onto the box.
+MOTIONS["pull.negative"] = rnd(
+    onbar((-12, 196), 103, (280, 262), head=-22, hold=700, move=1900),
+    onbar((-8, 171), 97, (277, 265), head=-22, hold=0, move=1900),
+    onbar(neck_at(-2), 90, (272, 268), head=-6, hold=500, move=700),
+    step_up((-9, 168), 99, (33, 70), head=-10, hold=100, move=700),
+    props=[BAR, ("bench", 22, 52, 0, 66)], floor=False, yaw=-42,
 )
 
-# Near foot in the loop of the band, the other leg crossed behind it.
-MOTIONS["pull.band"] = motion(
-    hang(on_bar(-2), 90, (284, 272), leg2=(268, 205), hold=250, move=900),
-    hang((-14, 192), 103, (294, 270), leg2=(276, 210), head=-28, hold=300, move=900),
-    props=HIGH + [("band_foot", *BAR)], floor=False,
+# Near foot in the loop with the leg straight, the other ankle crossed behind it.
+MOTIONS["pull.band"] = rnd(
+    onbar(neck_at(-2), 90, (273, 270), far=(262, 222), hold=300, move=450),
+    onbar((-8, 171), 97, (279, 276), far=(268, 228), head=-12, hold=0, move=450),
+    onbar((-12, 194), 103, (284, 281), far=(274, 232), head=-20, hold=350, move=750),
+    onbar((-8, 171), 97, (279, 276), far=(268, 228), head=-12, hold=0, move=750),
+    props=[BAR, ("band_foot", 0, 200)], floor=False, yaw=-38,
 )
 
-# Upright, elbows driven down in front of the ribs.
-MOTIONS["pull.chin"] = motion(
-    hang(on_bar(-2), 90, (270, 266), hold=250, move=900),
-    hang((-13, 196), 90, (276, 258), head=-26, hold=300, move=1000),
-    props=HIGH, floor=False,
+# Palms towards you: narrow grip, elbows come down in front of the ribs.
+MOTIONS["pull.chin"] = rnd(
+    onbar(neck_at(-2, 15), 90, (274, 271), grip=15, flare=10, hold=300, move=450),
+    onbar((-12, 171), 93, (278, 274), grip=15, flare=14, head=-10, hold=0, move=450),
+    onbar((-13, 196), 96, (281, 277), grip=15, flare=18, head=-20, hold=350, move=750),
+    onbar((-12, 171), 93, (278, 274), grip=15, flare=14, head=-10, hold=0, move=750),
+    props=[BAR], floor=False, yaw=44,
 )
 
-# Wide overhand grip, facing us: elbows out and down.
-MOTIONS["pull.full"] = motion(
-    front((0, 144.5), (28, 200), (-28, 200), hold=250, move=900),
-    front((0, 191), (28, 200), (-28, 200), hold=300, move=1100),
-    props=WIDE, view="front", floor=False,
+# Wider overhand grip, seen from behind: elbows out and down, chin over the bar.
+MOTIONS["pull.full"] = rnd(
+    onbar(neck_at(-2, 26), 90, (275, 272), grip=26, flare=60, hold=350, move=500),
+    onbar((-9, 170), 99, (279, 276), grip=26, flare=62, head=-8, hold=0, move=500),
+    onbar((-12, 195), 102, (282, 279), grip=26, flare=66, head=-18, hold=350, move=750),
+    onbar((-9, 170), 99, (279, 276), grip=26, flare=62, head=-8, hold=0, move=750),
+    props=[BAR], floor=False, yaw=-58,
 )
 
-MOTIONS["pull.l_sit_pull"] = motion(
-    hang(on_bar(-14), 92, (0, 0), toe=30, hold=350, move=1000),
-    hang((-18, 191), 100, (2, 2), toe=32, head=-30, hold=300, move=1100),
-    props=HIGH, floor=False,
+MOTIONS["pull.l_sit_pull"] = rnd(
+    onbar(neck_at(-13), 93, (1, 1), toe=25, flare=40, hold=400, move=550),
+    onbar((-18, 172), 101, (0, 0), toe=24, flare=40, head=-12, hold=0, move=550),
+    onbar((-17, 195), 107, (2, 2), toe=26, flare=40, head=-24, hold=350, move=800),
+    onbar((-18, 172), 101, (0, 0), toe=24, flare=40, head=-12, hold=0, move=800),
+    props=[BAR], floor=False, yaw=-20,
 )
 
-# Stays at the top and travels from one hand to the other.
+# Knees bent and ankles back to keep the plate clear.
+MOTIONS["pull.weighted"] = rnd(
+    onbar(neck_at(-2), 90, (264, 208), toe=225, hold=450, move=600),
+    onbar((-9, 170), 98, (266, 206), toe=225, head=-10, hold=0, move=600),
+    onbar((-12, 195), 102, (268, 205), toe=225, head=-20, hold=350, move=900),
+    onbar((-9, 170), 98, (266, 206), toe=225, head=-10, hold=0, move=900),
+    props=[BAR, ("weight",)], floor=False, yaw=-40,
+)
+
+
+def behind(neck, torso, hand, hand2, *, leg=(270, 270), **kw):
+    """Seen from behind, placed by the neck. The first hand is the one on the right of the picture."""
+    kw.setdefault("elbow", -1)
+    kw.setdefault("elbow2", 1)
+    return pose(polar(neck, torso, -50), torso, hand, angles(*leg), hand2=hand2,
+                foot2=angles(360 - leg[0] + 180, 360 - leg[1] + 180), knee=1, knee2=-1, toe=-78, toe2=258, **kw)
+
+
+# Stays above the bar the whole way across.
 GRIP = ((44, 200), (-44, 200))
+WIDE = [("bar_wide", -62, 62, 200)]
 MOTIONS["pull.typewriter"] = motion(
-    front((0, 154), *GRIP, hold=200, move=900),
-    front((23, 193), *GRIP, hold=300, move=1400),
-    front((-23, 193), *GRIP, hold=300, move=900),
-    props=[("bar_wide", -65, 65, 200)], view="front", floor=False,
+    behind((22, 193), 83, *GRIP, leg=(268, 268), flare=30, look=20, hold=450, move=750),
+    behind((0, 196), 90, *GRIP, flare=30, hold=0, move=750),
+    behind((-22, 193), 97, *GRIP, leg=(272, 272), flare=30, look=-20, hold=450, move=750),
+    props=WIDE, view="front", mirror=True, floor=False, yaw=8,
 )
 
-# Up to one hand, down to the middle, up to the other.
-MOTIONS["pull.archer"] = motion(
-    front((0, 154), *GRIP, hold=150, move=900),
-    front((25.5, 192), *GRIP, hold=350, move=900),
-    front((0, 154), *GRIP, hold=150, move=900),
-    front((-25.5, 192), *GRIP, hold=350, move=900),
-    props=[("bar_wide", -65, 65, 200)], view="front", loop="round", floor=False,
-)
-
-# Both hands at the top, let one go, lower on the other, then two hands back up.
-ONE = (26, 200)
-MOTIONS["pull.one_arm_negative"] = motion(
-    front((-3, 191), ONE, (-26, 200), hold=350, move=500),
-    front((-1, 190), ONE, (-34, 150), hold=300, move=3600),
-    front((10, 145), ONE, (-25, 95), hold=350, move=600),
-    front((0, 146), ONE, (-26, 200), hold=150, move=800),
-    props=WIDE, view="front", loop="round", floor=False,
-)
-
-# From the side: the far arm is held free behind the back, the working elbow comes down to the ribs.
-MOTIONS["pull.one_arm"] = motion(
-    hang(on_bar(-2), 90, (274, 262), hand2=angles(236, 248), hold=400, move=1200),
-    hang((-12, 196), 94, (286, 250), hand2=angles(232, 256), head=-24, hold=350, move=1400),
-    props=HIGH, floor=False,
+# All the way down between sides.
+_low = neck_at(0, 44, 55, shoulder=15.5)
+MOTIONS["pull.archer"] = rnd(
+    behind(_low, 90, *GRIP, flare=25, hold=200, move=1000),
+    behind((25, 192), 82, *GRIP, leg=(268, 268), flare=25, look=22, hold=350, move=1200),
+    behind(_low, 90, *GRIP, flare=25, hold=200, move=1000),
+    behind((-25, 192), 98, *GRIP, leg=(272, 272), flare=25, look=-22, hold=350, move=1200),
+    props=WIDE, view="front", mirror=True, floor=False, yaw=8,
 )
 
 
-# --- muscle-up --------------------------------------------------------------------------------------
-
-def mu_hang(**kw):
-    return hang(on_bar(-2), 90, (278, 272), **kw)
-
-
-def mu_high(**kw):
-    return hang((-11, 205), 108, (298, 282), **kw)
+def towel(x, top, bottom):
+    """A towel hanging from the bar, drawn thick."""
+    return [("band", x + d, top, x + d, bottom) for d in (-1.8, 0, 1.8)]
 
 
-def mu_turn(**kw):
-    return hang((1, 216), 58, (300, 278), **kw)
+def held_towel(x, top, hand):
+    """A towel with a hand closed round it: cloth above the fist, a short tail below, a knot inside."""
+    return [*towel(x, top, hand + 3), *towel(x, hand - 3, hand - 11), ("bar_wide", x - 0.5, x + 0.5, hand)]
 
 
-def mu_dip(**kw):
-    return hang((2, 224), 66, (290, 274), **kw)
+# One hand on the bar, the other low on a towel.
+def helped(neck, **kw):
+    return behind(neck, 90, (11, 200), (-30, 164), flare=30, **kw)
 
 
-def mu_top(**kw):
-    return hang((-2, 254.8), 82, (278, 268), **kw)
-
-
-MOTIONS["muscle_up.high_pull"] = motion(
-    mu_hang(hold=350, move=450),
-    mu_high(hold=250, move=1000),
-    props=HIGH, floor=False,
+MOTIONS["pull.assisted_one_arm"] = rnd(
+    helped((-4, 145.6), hold=350, move=600),
+    helped((-4, 169), hold=0, move=600),
+    helped((-2, 193), head=4, hold=350, move=900),
+    helped((-4, 169), hold=0, move=900),
+    props=[("bar_wide", -44, 36, 200), *towel(-30, 200, 140), ("bar_wide", -30.5, -29.5, 164)], view="front", mirror=True, floor=False, yaw=14,
 )
 
-MOTIONS["muscle_up.negative"] = motion(
-    mu_top(hold=500, move=1500),
-    mu_dip(hold=150, move=1500),
-    mu_turn(hold=100, move=1200),
-    mu_high(move=1400),
-    mu_hang(hold=350, move=500),
-    mu_high(move=600),
-    props=HIGH, loop="round", floor=False,
+# Both hands at the top, let one go, lower slowly on the other, then two hands back up.
+ONE = (13, 200)
+MOTIONS["pull.one_arm_negative"] = rnd(
+    behind((-2, 193), 90, ONE, (-20, 200), flare=30, hold=500, move=600),
+    behind((0, 192), 90, ONE, (-30, 165), flare=30, flare2=40, hold=200, move=2000),
+    behind((-1, 170), 90, ONE, (-33, 130), flare=30, flare2=20, hold=0, move=2000),
+    behind((-3, 145.6), 90, ONE, (-24, 92), flare=30, flare2=0, hold=500, move=700),
+    behind((-3, 145.8), 90, ONE, (-20, 200), flare=30, flare2=30, hold=150, move=800),
+    props=[("bar_wide", -42, 34, 200)], view="front", mirror=True, floor=False, yaw=20,
 )
 
-# Near foot in the band the whole way.
-MOTIONS["muscle_up.band"] = motion(
-    hang(on_bar(-2), 90, (282, 272), leg2=(268, 210), hold=250, move=550),
-    hang((-16, 204), 108, (304, 278), leg2=(292, 220), move=400),
-    hang((1, 216), 58, (304, 272), leg2=(290, 215), move=450),
-    hang((2, 224), 66, (294, 268), leg2=(280, 210), move=700),
-    hang((-2, 254.8), 82, (280, 264), leg2=(268, 205), hold=500, move=900),
-    props=HIGH + [("band_foot", *BAR)], floor=False,
+# From behind and to the side: the body turns a little and the free arm stays by the side.
+MOTIONS["pull.one_arm"] = rnd(
+    onbar(neck_at(-2, 6), 90, (277, 270), grip=6, flare=15, hand2=angles(255, 268, 12), hold=450, move=700),
+    onbar((-9, 169), 97, (284, 274), grip=6, flare=18, twist=14, hip_twist=8, hand2=angles(250, 300, 16),
+          head=-8, hold=0, move=700),
+    onbar((-11, 194), 101, (290, 280), grip=6, flare=22, twist=26, hip_twist=14, hand2=angles(245, 345, 20),
+          head=-18, hold=400, move=1000),
+    onbar((-9, 169), 97, (284, 274), grip=6, flare=18, twist=14, hip_twist=8, hand2=angles(250, 300, 16),
+          head=-8, hold=0, move=1000),
+    props=[BAR], floor=False, yaw=-52,
 )
-
-MOTIONS["muscle_up.full"] = motion(
-    mu_hang(hold=350, move=400),
-    mu_high(move=300),
-    mu_turn(move=350),
-    mu_dip(move=600),
-    mu_top(hold=600, move=900),
-    props=HIGH, floor=False,
-)
-
-
-# --- front lever ------------------------------------------------------------------------------------
-
-def lever(sx, torso, leg, leg2=None, *, sh=None, **kw):
-    """Straight arms, shoulders at x = sx under the bar."""
-    sh = sh or on_bar(sx)
-    return hang(sh, torso, leg, leg2=leg2, toe=leg[1] + 10, toe2=None if leg2 is None else leg2[1] + 10, **kw)
-
-
-def front_hold(sx, way_in, hold_pose, curve=0):
-    """Way in with the body still angled, then level."""
-    (in_torso, in_leg, in_leg2), (leg, leg2) = way_in, hold_pose
-    return motion(
-        lever(sx * 0.5, in_torso, in_leg, in_leg2, curve=curve, hold=200, move=1200),
-        lever(sx, 180, leg, leg2, curve=curve, hold=2600, move=1200),
-        props=HIGH, floor=False,
-    )
-
-
-TUCK = (152, 340)
-MOTIONS["front_lever.tuck"] = front_hold(-22, (128, (122, 300), None), (TUCK, None), curve=5)
-# Back flat, hips and knees at a right angle.
-MOTIONS["front_lever.adv_tuck"] = front_hold(-28, (135, (115, 300), None), ((84, 354), None))
-MOTIONS["front_lever.one_leg"] = front_hold(-33, (140, (325, 325), (112, 290)), ((0, 0), (148, 342)))
-# Seen from the side the spread legs part above and below the body line.
-MOTIONS["front_lever.straddle"] = front_hold(-37, (145, (330, 330), (310, 310)), ((11, 11), (-15, -15)))
-MOTIONS["front_lever.full"] = front_hold(-42, (148, (328, 328), None), ((0, 0), None))
-
-
-# --- back lever -------------------------------------------------------------------------------------
-
-def back_hold(sx, way_in, hold_pose, curve=0):
-    (in_torso, in_leg, in_leg2), (leg, leg2) = way_in, hold_pose
-    return motion(
-        lever(sx * 0.4, in_torso, in_leg, in_leg2, curve=curve, hold=200, move=1300),
-        lever(sx, 0, leg, leg2, curve=curve, hold=2600, move=1300),
-        props=HIGH, floor=False,
-    )
-
-
-german = dict(sh=(24, 150.5), torso=42, leg=(264, 258))
-
-MOTIONS["back_lever.skin_the_cat"] = motion(
-    lever(0, 90, (270, 268), sh=on_bar(-2), hold=300, move=900),
-    lever(0, 160, (130, 320), sh=on_bar(-14), curve=8, move=900),
-    lever(0, 268, (95, 250), sh=on_bar(0), curve=8, move=900),
-    lever(0, 350, (320, 195), sh=on_bar(17), curve=8, move=1200),
-    hang(**german, hold=700, move=1200),
-    props=HIGH, floor=False,
-)
-
-MOTIONS["back_lever.german_hang"] = motion(
-    lever(0, 352, (322, 194), sh=on_bar(18), curve=8, hold=250, move=1600),
-    hang(**german, hold=2600, move=1600),
-    props=HIGH, floor=False,
-)
-
-MOTIONS["back_lever.tuck"] = back_hold(22, (315, (335, 195), None), ((332, 196), None), curve=5)
-MOTIONS["back_lever.adv_tuck"] = back_hold(28, (320, (310, 185), None), ((268, 178), None))
-MOTIONS["back_lever.straddle"] = back_hold(36, (325, (200, 200), (222, 222)), ((169, 169), (195, 195)))
-MOTIONS["back_lever.full"] = back_hold(40, (328, (148, 148), None), ((180, 180), None))
-
-
-# --- human flag -------------------------------------------------------------------------------------
-# Facing us, the pole on the left.
-
-POLE = [("pole", 0)]
-
-
-def flag(neck, torso, top, bottom, **kw):
-    """Body out to the side of the pole: `top` and `bottom` are each (thigh, shin). The near hand is high."""
-    return pose(polar(neck, torso, -50), torso, (0, 159), legs(*top), hand2=(0, 41), foot2=legs(*bottom),
-                elbow=1, elbow2=-1, toe=top[1], toe2=bottom[1], **kw)
-
-
-def flag_hold(way_in, top, bottom):
-    return motion(
-        flag((22, 101), 142, way_in[0], way_in[1], hold=200, move=1300),
-        flag((33.5, 100), 180, top, bottom, hold=2600, move=1300),
-        props=POLE, view="front",
-    )
-
-
-# Upright beside the pole: the far hand high, the near arm pushing low.
-MOTIONS["human_flag.vertical"] = motion(
-    pose((23, 87), 90, (0, 178), (33, 4), hand2=(0, 98), foot2=(15, 4), elbow=-1, elbow2=1, knee=1, knee2=-1,
-         toe=-30, toe2=210, head=28, hold=300, move=1100),
-    pose((22, 102), 90, (0, 194), (30, 19), hand2=(0, 98), foot2=(14, 19), elbow=-1, elbow2=1, knee=1, knee2=-1,
-         toe=-75, toe2=255, head=30, hold=2600, move=1100),
-    props=POLE, view="front",
-)
-# Knees drawn in towards the chest.
-MOTIONS["human_flag.tuck"] = flag_hold(((268, 348), (282, 352)), (158, 312), (212, 345))
-MOTIONS["human_flag.one_leg"] = flag_hold(((322, 322), (268, 350)), (0, 0), (212, 345))
-MOTIONS["human_flag.straddle"] = flag_hold(((328, 328), (317, 317)), (22, 22), (-22, -22))
-MOTIONS["human_flag.full"] = flag_hold(((322, 322), (317, 317)), (-4, -4), (4, 4))
 
 
 # --- grip -------------------------------------------------------------------------------------------
 
-def towels(x=22):
-    ends = [("band", x, 196, x + 9, 170), ("band", -x, 196, -x - 9, 170)]
-    return [("bar_wide", -55, 55, 215), ("band", x, 215, x, 196), ("band", -x, 215, -x, 196), *ends]
+def facing(neck, torso, hand, hand2, *, leg=(270, 270), **kw):
+    """Facing us, placed by the neck."""
+    kw.setdefault("elbow", -1)
+    kw.setdefault("elbow2", 1)
+    return pose(polar(neck, torso, -50), torso, hand, angles(*leg), hand2=hand2,
+                foot2=angles(540 - leg[0], 540 - leg[1]), knee=1, knee2=-1, toe=-78, toe2=258, **kw)
 
 
-HIGHWIDE = [("bar_wide", -55, 55, 200)]
-TOWEL = ((22, 196), (-22, 196))
+TOWELS = [("bar_wide", -55, 55, 228), *held_towel(20, 228, 196), *held_towel(-20, 228, 196)]
+HANDS = ((20, 196), (-20, 196))
 
+# Loose first, then the shoulders draw down and hold.
 MOTIONS["grip.towel_hang"] = motion(
-    front((0, 142), *TOWEL, hold=300, move=1400),
-    front((0, 140.5), *TOWEL, hold=2600, move=1400),
-    props=towels(), view="front", floor=False,
+    facing((0, 140), 90, *HANDS, flare=90, nod=16, head=0, hold=500, move=900),
+    facing((0, 144), 90, *HANDS, flare=90, hold=2600, move=900),
+    props=TOWELS, view="front", floor=False, yaw=16,
 )
 
-# Body under the working hand, the other arm reaching out to rest a few fingers on the bar.
+MOTIONS["grip.towel_pull"] = rnd(
+    behind((0, 141.2), 90, *HANDS, flare=20, hold=350, move=600),
+    behind((0, 168), 90, *HANDS, flare=30, hold=0, move=600),
+    behind((0, 193), 90, *HANDS, flare=36, hold=350, move=900),
+    behind((0, 168), 90, *HANDS, flare=30, hold=0, move=900),
+    props=TOWELS, view="front", mirror=True, floor=False, yaw=16,
+)
+
+# Both hands, then the weight moves over to the working arm and the other rests on its fingers.
 MOTIONS["grip.assisted_one_arm"] = motion(
-    front((-4, 145), (13, 200), (-37, 200), hold=300, move=1400),
-    front((-4, 145.8), (13, 200), (-37, 200), hold=2600, move=1400),
-    props=HIGHWIDE, view="front", floor=False,
+    facing((-14, 145.6), 90, (8, 200), (-36, 200), flare=0, hold=500, move=1000),
+    facing((-6, 147.8), 80, (8, 200), (-36, 200), flare=0, look=14, hold=2600, move=1000),
+    props=[("bar_wide", -55, 40, 200)], view="front", floor=False, yaw=14,
 )
 
 MOTIONS["grip.one_arm_hang"] = motion(
-    front((-9, 145.5), (8, 200), (-28, 92), hold=300, move=1400),
-    front((-9, 144), (8, 200), (-28, 90.5), hold=2600, move=1400),
-    props=HIGHWIDE, view="front", floor=False,
-)
-
-MOTIONS["grip.towel_pull"] = motion(
-    front((0, 142), *TOWEL, hold=250, move=1000),
-    front((0, 188), *TOWEL, hold=300, move=1200),
-    props=towels(), view="front", floor=False,
+    facing((-7, 143.8), 90, (8.5, 200), angles(236, 250), flare=90, nod=16, hold=500, move=900),
+    facing((-7, 148), 90, (8.5, 200), angles(258, 266), flare=90, hold=2600, move=900),
+    props=[("bar_wide", -45, 45, 200)], view="front", floor=False, yaw=20,
 )
 
 
-# --- rows, curls and shrugs under a low bar ---------------------------------------------------------
+# --- rows, curls and shrugs: straight from the heels, under a low bar --------------------------------
 
-def plank_row(a, torso, bar, *, hand=None, **kw):
-    """Straight body from the heels at `a`, hands on the bar."""
-    return pose(polar(a, torso, 83), torso, hand or bar, a, toe=torso - 90, elbow=-1, **kw)
-
-
-def heels(bar_y, reach, lean, ankle_y=4.0):
-    """Where the heels go so that `reach` along a body at `lean` degrees from them meets the bar at (0, bar_y)."""
-    return (-math.cos(math.radians(lean)) * reach, ankle_y), (0, bar_y)
+def under_bar(heel, th, hand, **kw):
+    kw.setdefault("elbow", -1)
+    kw.setdefault("toe", th - 90)
+    return pose(polar(heel, th, 83), th, hand, heel, **kw)
 
 
-def post(bar_y):
-    """The upright that holds a low bar, so the bar can be seen."""
-    return ("bench", -1.5, 1.5, 0, bar_y - 3)
+def angle_for(heel, bar_y, grip, reach, curve=0, shoulder=15.5):
+    """The body angle at which the shoulders are `reach` from the hands."""
+    low, high = 105.0, 200.0
+    for _ in range(50):
+        th = (low + high) / 2
+        neck = polar(polar(heel, th, 83), th, chord_of(curve))
+        d = math.sqrt(neck[0] ** 2 + (neck[1] - bar_y) ** 2 + (grip - shoulder) ** 2)
+        low, high = (low, th) if d > reach else (th, high)
+    return th
 
 
-def row(bar_y, ankle_y=4.0, *, props=(), one=False, up_hold=350):
-    # At the top the chest is at the bar: 123 along the body from the heels and 9 in front of it.
-    reach = math.hypot(123, 9)
-    aim = 180 - math.degrees(math.asin((bar_y - ankle_y) / reach))
-    a, bar = heels(bar_y, reach, aim, ankle_y)
-    top = aim + math.degrees(math.atan2(9, 123))
-    bottom = top + 20.0
-
-    def one_pose(torso, **kw):
-        extra = {}
-        if one:
-            # The free arm is held straight, clear of the body. Feet set wide are one behind the other from the side.
-            extra = dict(hand2=angles(torso + 208, torso + 200))
-        return plank_row(a, torso, bar, **extra, **kw)
-
-    return motion(one_pose(bottom, hold=250, move=900), one_pose(top, hold=up_hold, move=1200),
-                  props=[post(bar_y), ("bar", *bar), *props])
+def touching(bar_y, along, gap, ankle=5.0):
+    """Heels and body angle that put the point `along` the body and `gap` in front of it on the bar at x = 0."""
+    d = math.hypot(along, gap)
+    way = 180 - math.degrees(math.asin((bar_y - ankle) / d))
+    return (-d * math.cos(math.radians(way)), ankle), way + math.degrees(math.atan2(gap, along))
 
 
-def bench_at(bar_y, ankle_y=54):
-    reach = math.hypot(123, 9)
-    a, _ = heels(bar_y, reach, 180 - math.degrees(math.asin((bar_y - ankle_y) / reach)), ankle_y)
-    return [("bench", a[0] - 10, a[0] + 24, 0, ankle_y - 5)]
+def low(bar_y, *more):
+    return [("low_bar", 0, bar_y), *more]
 
 
-MOTIONS["row.incline"] = row(112)
-MOTIONS["row.horizontal"] = row(80)
-MOTIONS["row.feet_elevated"] = row(100, 54, props=bench_at(100))
-MOTIONS["row.one_arm"] = row(80, one=True)
+def bench_under(heel, top):
+    return ("bench", heel[0] - 9, heel[0] + 24, 0, top)
 
 
-# Seen from above: the bar lies across the chest, one arm bends while the other stays straight along it.
-def above(neck, **kw):
-    hip = (neck[0], neck[1] - 50)
-    # Heels stay close to where they are; the legs swing a little as the body shifts.
-    heel = hip[0] * 0.3
-    low = hip[1] - math.sqrt(83 ** 2 - (hip[0] - heel) ** 2)
-    return pose(hip, 90, (52, 132), (heel + 8, low), hand2=(-52, 132), foot2=(heel - 8, low),
-                elbow=-1, elbow2=1, knee=1, knee2=-1, toe=-60, toe2=240, **kw)
-
-
-MOTIONS["row.archer"] = motion(
-    above((0, 141), hold=200, move=900),
-    above((19, 141), hold=400, move=900),
-    above((0, 141), hold=200, move=900),
-    above((-19, 141), hold=400, move=900),
-    props=[("bar_wide", -75, 75, 132)], view="front", loop="round", floor=False,
-)
-
-# Palms up, elbows kept close to the ribs.
-MOTIONS["curl.underhand_incline"] = row(104, up_hold=450)
-
-
-def curl_body(bar_y, ankle_y=4.0):
-    """Heels, bar and the two body angles for a curl: arms straight, then forehead at the bar."""
-    reach = math.hypot(154, 11)
-    aim = 180 - math.degrees(math.asin((bar_y - ankle_y) / reach))
-    a, bar = heels(bar_y, reach, aim, ankle_y)
-    top = aim + math.degrees(math.atan2(11, 154))
-    return a, bar, top + 16.2, top
-
-
-def curl(bar_y, ankle_y=4.0, *, down=2000, props=()):
-    a, bar, low, high = curl_body(bar_y, ankle_y)
-    return motion(
-        plank_row(a, low, bar, hold=300, move=1000),
-        plank_row(a, high, bar, hold=350, move=down),
-        props=[post(bar_y), ("bar", *bar), *props],
+def row(bar_y, *, ankle=5.0, grip=25.0, flare=45, up=900, down=1300, hold=350, along=122, gap=11, props=(),
+        yaw=30, head=-6):
+    heel, top = touching(bar_y, along, gap, ankle)
+    bottom = angle_for(heel, bar_y, grip, 55.0)
+    hand = (0, bar_y, grip)
+    return rnd(
+        under_bar(heel, bottom, hand, flare=flare, head=head, hold=300, move=up),
+        under_bar(heel, top, hand, flare=flare, head=head - 4, hold=hold, move=down),
+        props=low(bar_y, *props), yaw=yaw,
     )
 
 
-MOTIONS["curl.incline_curl"] = curl(116, down=1400)
+MOTIONS["row.incline"] = row(108, flare=45, yaw=28)
+MOTIONS["row.horizontal"] = row(80, flare=45, yaw=34)
 
-_a, _bar, _low, _high = curl_body(80)
-MOTIONS["curl.hold"] = motion(
-    plank_row(_a, _high + 1.2, _bar, hold=300, move=1400),
-    plank_row(_a, _high, _bar, hold=2600, move=1400),
-    props=[post(80), ("bar", *_bar)],
+_heel, _ = touching(102, 122, 11, 49)
+MOTIONS["row.feet_elevated"] = row(102, ankle=49, flare=25, props=[bench_under(_heel, 45)], yaw=30)
+
+
+def archer_row():
+    heel, top = touching(80, 122, 11)
+    start = angle_for(heel, 80, 40, 55.0)
+
+    def p(th, shift, **kw):
+        near = shift >= 0
+        # The feet stay put; the trunk leans across to the working hand.
+        return pose(polar(heel, th, 81.5), th, (0, 80, 40), (*heel, 13), elbow=-1, toe=th - 90,
+                    flare=30 if near else 0, flare2=0 if near else 30, head=-8, tilt=shift, **kw)
+
+    return rnd(
+        p(start, 0, hold=200, move=900),
+        p(top + 4.5, 28, look=16, hold=400, move=1200),
+        p(start, 0, hold=200, move=900),
+        p(top + 4.5, -28, look=-16, hold=400, move=1200),
+        props=low(80), yaw=58,
+    )
+
+
+MOTIONS["row.archer"] = archer_row()
+
+
+def one_arm_row():
+    heel, top = touching(80, 122, 11)
+    start = angle_for(heel, 80, 5, 55.0)
+
+    def p(th, **kw):
+        return pose(polar(heel, th, 83), th, (0, 80, 5), (*heel, 25), hand2=angles(th + 188, th + 180, 10),
+                    elbow=-1, toe=th - 90, head=-8, **kw)
+
+    return rnd(
+        p(start, flare=20, hold=350, move=1000),
+        p(top, flare=38, hold=350, move=1300),
+        props=low(80), yaw=40,
+    )
+
+
+MOTIONS["row.one_arm"] = one_arm_row()
+
+# Palms up: narrow grip, elbows brushing the sides.
+MOTIONS["curl.underhand_incline"] = row(104, grip=15.5, flare=2, hold=400, up=1000, down=1400, yaw=16)
+
+
+def curl_points(bar_y, ankle=5.0, grip=17.0):
+    """Arms straight, and forehead at the bar with the upper arms where they started."""
+    heel, top = touching(bar_y, 155, 12, ankle)
+    return heel, angle_for(heel, bar_y, grip, 55.0), top
+
+
+def curl(bar_y, *, ankle=5.0, down=2000, up=1000, props=(), yaw=26):
+    heel, bottom, top = curl_points(bar_y, ankle)
+    hand = (0, bar_y, 17)
+    return rnd(
+        under_bar(heel, bottom, hand, flare=4, head=-6, hold=300, move=up),
+        under_bar(heel, top, hand, flare=4, head=-8, hold=400, move=down),
+        props=low(bar_y, *props), yaw=yaw,
+    )
+
+
+MOTIONS["curl.incline_curl"] = curl(114, down=1400, yaw=22)
+MOTIONS["curl.full"] = curl(80, yaw=28)
+_heel, _, _ = curl_points(100, 49)
+MOTIONS["curl.feet_raised"] = curl(100, ankle=49, props=[bench_under(_heel, 45)], yaw=32)
+
+
+def curl_hold():
+    heel, bottom, top = curl_points(80)
+    hand = (0, 80, 17)
+    return motion(
+        under_bar(heel, bottom, hand, flare=4, head=-6, hold=250, move=1100),
+        under_bar(heel, top, hand, flare=4, head=-8, hold=2600, move=1100),
+        under_bar(heel, top + 0.9, hand, flare=4, head=-8, hold=400, move=900),
+        props=low(80), yaw=36,
+    )
+
+
+MOTIONS["curl.hold"] = curl_hold()
+
+
+def inverted_shrug():
+    heel, _ = touching(80, 122, 11)
+    grip = 22.0
+    loose = angle_for(heel, 80, grip, 57.0)
+    tight = angle_for(heel, 80, grip, 49.0, curve=-4)
+    hand = (0, 80, grip)
+    return motion(
+        under_bar(heel, loose, hand, flare=90, head=14, hold=500, move=1000),
+        under_bar(heel, tight, hand, flare=90, head=-14, curve=-4, hold=800, move=1100),
+        props=low(80), yaw=7,
+    )
+
+
+MOTIONS["shrug.inverted"] = inverted_shrug()
+
+
+def support_shrug(shrug, **kw):
+    # Straight arms: the shoulders stay 55 above the hands and the body moves between them.
+    return pose((0, 92 + 54.8 - 50 - shrug), 90, (0, 92, 15.5), angles(276, 270), toe=292, elbow=1, shrug=shrug, **kw)
+
+
+MOTIONS["shrug.support"] = rnd(
+    support_shrug(-5, hold=600, move=1400),
+    support_shrug(7, head=-4, hold=400, move=900),
+    props=[("parallel", 0, 92)], yaw=-34,
 )
-MOTIONS["curl.full"] = curl(80)
-
-_a, _bar, _low, _high = curl_body(100, 54)
-MOTIONS["curl.feet_raised"] = curl(100, 54, props=[("bench", _a[0] - 10, _a[0] + 24, 0, 49)])
-
-# Arms stay straight: the shoulder blades squeeze and the chest rises a little.
-def inverted(reach, curve, **kw):
-    """The straight body from the heels that puts the shoulders `reach` from the bar."""
-    a, bar = (97.2, 4), (0, 80)
-    low, high = 150.0, 180.0
-    for _ in range(40):
-        torso = (low + high) / 2
-        chord = 2 * math.sqrt(25 ** 2 - curve ** 2 * 0.9)
-        if math.dist(polar(a, torso, 83 + chord), bar) > reach:
-            high = torso
-        else:
-            low = torso
-    return plank_row(a, torso, bar, curve=curve, **kw)
 
 
-MOTIONS["shrug.inverted"] = motion(
-    inverted(57.6, 0, head=14, hold=400, move=1100),
-    inverted(54.4, -4, head=-12, hold=900, move=1100),
-    props=[post(80), ("bar", 0, 80)],
+def shrug_hang(shrug, **kw):
+    y = 200 - math.sqrt(54.8 ** 2 - (24 - 15.5) ** 2) - shrug
+    return behind((0, y), 90, (24, 200), (-24, 200), shrug=shrug, **kw)
+
+
+MOTIONS["shrug.hanging"] = rnd(
+    shrug_hang(7, nod=10, hold=600, move=900),
+    shrug_hang(-5, hold=2000, move=1600),
+    props=[("bar_wide", -52, 52, 200)], view="front", mirror=True, floor=False, yaw=8,
 )
 
 
-def support(reach, lean, **kw):
-    hand = (0, 92)
-    sh = add(hand, lean, reach)
-    return pose(under(sh, 86), 86, hand, legs(272, 250), toe=290, elbow=1, **kw)
+# --- rings ------------------------------------------------------------------------------------------
+
+def ring_plank(th, **kw):
+    return pose(polar((0, 9), th, 83), th, (114.4, 22, 18), (0, 9), elbow=-1, toe=-65, head=5, flare=45, **kw)
 
 
-MOTIONS["shrug.support"] = motion(
-    support(57.8, 90, head=0, hold=500, move=1400),
-    support(54.5, 98, head=-34, hold=350, move=900),
-    props=[("parallel", 0, 92)],
+MOTIONS["rings.ring_push"] = rnd(
+    ring_plank(30.7, hold=400, move=1200),
+    ring_plank(11.0, hold=300, move=900),
+    props=[("rings", 114.4, 200)], yaw=36,
 )
 
-MOTIONS["shrug.hanging"] = motion(
-    hang(on_bar(0, 57.8), 90, (268, 268), head=-36, hold=600, move=900),
-    hang(on_bar(-7, 54.4), 95, (272, 270), head=8, curve=-3, hold=2000, move=1600),
-    props=HIGH, floor=False,
+
+
+def support_front(neck_y, *, leg, flare=0, **kw):
+    return pose((0, neck_y - 50), 90, (18, 100), leg[0], hand2=(-18, 100), foot2=leg[1], elbow=-1, elbow2=1,
+                knee=1, knee2=-1, flare=flare, **kw)
+
+
+# Step up from the floor, then hold.
+MOTIONS["rings.support"] = motion(
+    support_front(137, leg=((7, 4), (-7, 4)), flare=-55, toe=-25, toe2=205, hold=400, move=900),
+    support_front(154.8, leg=((6, 22.2), (-6, 22.2)), toe=-80, toe2=260, hold=1600, move=800),
+    support_front(154.2, leg=((6, 21.8), (-6, 21.8)), toe=-80, toe2=260, hold=1000, move=800),
+    props=[("rings", 0, 235)], view="front", yaw=24,
+)
+
+# Feet on the floor to set the wrists, then the weight goes on with the elbows a little bent.
+MOTIONS["rings.false_grip"] = motion(
+    pose((0, 87), 90, (3, 192, 15), (0, 4), elbow=-1, toe=0, flare=40, head=-14, hold=600, move=1100),
+    pose((-2, 89), 91, (3, 192, 15), angles(283, 232), elbow=-1, toe=245, flare=60, head=-14, hold=2600,
+         move=1100),
+    props=[("rings", 3, 262)], yaw=46,
+)
+
+
+def ring_dip(neck, torso, thigh, shin, **kw):
+    return pose(polar(neck, torso, -50), torso, (0, 112, 18), angles(thigh, shin), elbow=-1, toe=shin + 20, **kw)
+
+
+MOTIONS["rings.dip"] = rnd(
+    ring_dip((2, 166.9), 86, 278, 232, flare=8, hold=450, move=1400),
+    ring_dip((11, 131), 62, 282, 222, flare=20, head=12, hold=250, move=1000),
+    props=[("rings", 0, 240)], yaw=28,
+)
+
+
+def ring_mu(neck, torso, z, thigh, shin, **kw):
+    kw.setdefault("elbow", -1)
+    return pose(polar(neck, torso, -50), torso, (0, 190, z), angles(thigh, shin), toe=shin + 20, **kw)
+
+
+_hang = ring_mu((-2, 135.2), 90, 18, 280, 262, flare=30, hold=400, move=600)
+MOTIONS["rings.muscle_up"] = rnd(
+    _hang,
+    ring_mu((-15, 201), 112, 13, 303, 290, flare=25, head=-10, hold=0, move=300),
+    ring_mu((-6, 214), 84, 17, 300, 286, flare=45, hold=0, move=300),
+    ring_mu((10, 212), 55, 19, 298, 282, flare=30, head=10, hold=200, move=800),
+    ring_mu((2, 244.8), 84, 18, 282, 272, flare=8, hold=600, move=1100),
+    ring_mu((10, 212), 55, 19, 298, 282, flare=30, head=10, hold=0, move=900),
+    ring_mu((-15, 195), 108, 14, 295, 280, flare=25, hold=0, move=1000),
+    props=[("rings", 0, 285)], floor=False, yaw=30,
+)
+
+
+# --- prone floor pulls: lying face down, head to the right --------------------------------------------
+
+def prone(hand, *, torso=0.0, hip=(0, 9), head=4, **kw):
+    kw.setdefault("elbow", 1)
+    return pose(hip, torso, hand, angles(180, 180), toe=180, head=head, **kw)
+
+
+MOTIONS["floor_pull.w_pull"] = motion(
+    prone((64, 4, 37), flare=92, hold=350, move=1100),
+    prone((52, 14, 31), flare=68, hold=900, move=1200),
+    yaw=44,
+)
+
+MOTIONS["floor_pull.t_raise"] = motion(
+    prone((51, 3, 70), flare=20, hold=350, move=1100),
+    prone((50, 17, 69.8), flare=20, hold=800, move=1300),
+    yaw=62,
+)
+
+MOTIONS["floor_pull.y_raise"] = motion(
+    prone((97.5, 3, 42.5), flare=20, hold=350, move=1100),
+    prone((96.5, 18, 43), flare=20, hold=800, move=1300),
+    yaw=30,
+)
+
+MOTIONS["floor_pull.lat_pull"] = motion(
+    prone((102, 9, 22), flare=80, hold=300, move=800),
+    prone((80, 12, 36), flare=92, torso=3, hold=0, move=800),
+    prone((58, 14, 30), flare=91, torso=5, hold=700, move=1300),
+    yaw=34,
+)
+
+
+def drag(sx, sy, **kw):
+    torso = math.degrees(math.asin((sy - 9) / 50))
+    return pose(polar((sx, sy), torso, -50), torso, (108, 2, 19), angles(180, 180), toe=180, elbow=-1, flare=12,
+                head=5, **kw)
+
+
+# Forearms stay planted; the body slides up until the shoulders are over the elbows.
+MOTIONS["floor_pull.towel_pull"] = rnd(
+    drag(55, 16, hold=350, move=1300),
+    drag(80, 30, hold=400, move=1100),
+    props=[("bench", 0, 70, -2, 0.5)], yaw=40,
+)
+
+
+# Palms stay wide of the head; straight arms sweep the body past them.
+def sweep(sx, sy, **kw):
+    torso = math.degrees(math.asin((sy - 9) / 50))
+    return pose(polar((sx, sy), torso, -50), torso, (72, 2, 65), angles(180, 180), toe=180, elbow=1, flare=0,
+                head=6, **kw)
+
+
+MOTIONS["floor_pull.straight_arm"] = rnd(
+    sweep(51, 10, hold=400, move=800),
+    sweep(72, 23, hold=0, move=800),
+    sweep(93, 10, hold=400, move=600),
+    sweep(72, 14, hold=0, move=600),
+    props=[("bench", 5, 80, -2, 0.5)], yaw=56,
 )
 
 
 # --- bands at a door --------------------------------------------------------------------------------
 
-def stand(hand, **kw):
-    """Split stance facing the door."""
-    return pose((0, 85), 90, hand, (14, 4), foot2=(-14, 4), toe=0, toe2=0, knee=1, **kw)
+def stand(hand, *, near=13.0, **kw):
+    """A split stance facing the door; near = where the near foot goes, the far one opposite."""
+    return pose((0, 85), 90, hand, (near, 4), foot2=(-near, 4), toe=0, toe2=0, knee=1, **kw)
 
 
 DOOR = ("wall", 96)
 
-MOTIONS["band_pull.door_row"] = motion(
-    stand((53, 122), elbow=-1, hold=250, move=900),
-    stand((9, 113), elbow=-1, hold=450, move=1100),
-    props=[DOOR, ("band_hand", 96, 120)],
+MOTIONS["band_pull.door_row"] = rnd(
+    stand((51, 119, 7), elbow=-1, flare=10, hold=300, move=900),
+    stand((8, 110, 17), elbow=-1, flare=14, curve=-2.5, head=-2, hold=500, move=1200),
+    props=[DOOR, ("band_hand", 96, 120)], yaw=20,
 )
 
-MOTIONS["band_pull.face_pull"] = motion(
-    stand((53, 148), elbow=1, hold=250, move=900),
-    stand((5, 153), elbow=1, hold=500, move=1100),
-    props=[DOOR, ("band_hand", 96, 156)],
+# Seen from behind: only the pulling arm moves, the opposite foot is forward.
+MOTIONS["band_pull.single_arm_row"] = rnd(
+    stand((51, 119, 11), near=-13, elbow=-1, flare=10, hand2=angles(262, 278, 8), hold=300, move=900),
+    stand((5, 108, 19), near=-13, elbow=-1, flare=16, hand2=angles(262, 278, 8), hold=500, move=1200),
+    props=[DOOR, ("band_hand", 96, 120)], yaw=-32,
 )
 
-
-# Side-on to the door: only the arm on that side moves.
-def side_on(hand, elbow, **kw):
-    return pose((0, 87), 90, hand, (13, 4), hand2=(-23, 86), foot2=(-13, 4), elbow=elbow, elbow2=-1,
-                knee=1, knee2=-1, toe=-30, toe2=210, **kw)
-
-
-MOTIONS["band_pull.single_arm_row"] = motion(
-    side_on((68, 123), 1, hold=250, move=900),
-    side_on((19, 110), 1, hold=450, move=1100),
-    props=[("wall", 92), ("band_hand", 92, 120)], view="front",
+MOTIONS["band_pull.face_pull"] = rnd(
+    stand((52, 147, 8), elbow=1, flare=80, hold=300, move=800),
+    stand((30, 151, 22), elbow=1, flare=88, hold=0, move=300),
+    stand((8, 156, 23), elbow=1, flare=92, curve=-2, hold=600, move=1200),
+    props=[DOOR, ("band_hand", 96, 153)], yaw=-40,
 )
 
 
-# --- prone floor pulls ------------------------------------------------------------------------------
+# --- front lever pulls ------------------------------------------------------------------------------
 
-def mat(top=200):
-    """Outline of the mat, so a figure seen from above reads as lying, not standing."""
-    return ("bench", -88, 88, -24, top)
-
-
-def prone(hands, neck=(0, 130), *, elbow=-1, **kw):
-    """Seen from above, head towards the top. `hands` is the right-hand target; the left mirrors it."""
-    hip = (neck[0], neck[1] - 50)
-    return pose(hip, 90, (hands[0], hands[1]), (9, hip[1] - 83), hand2=(-hands[0], hands[1]), foot2=(-9, hip[1] - 83),
-                elbow=elbow, elbow2=-elbow, knee=1, knee2=-1, toe=-80, toe2=260, **kw)
+def lever(sx, torso, legs, *, y=None, **kw):
+    neck = (sx, y) if y is not None else neck_at(sx, 18)
+    kw.setdefault("flare", 20)
+    toe = legs[1] + (30 if torso < 100 else 12)
+    return onbar(neck, torso, legs, grip=18, toe=toe, **kw)
 
 
-MOTIONS["floor_pull.w_pull"] = motion(
-    prone((45, 148), hold=250, move=1000),
-    prone((38, 133), hold=600, move=1200),
-    props=[mat()], view="front", floor=False,
+_tuck = [(-2, 90, (273, 268)), (-10, 112, (15, 265)), (-18, 146, (95, 300)), (-25, 180, (146, 338))]
+
+
+def tuck_at(k, **kw):
+    sx, torso, legs = _tuck[k]
+    return lever(sx, torso, legs, head=-8 if k == 3 else 0, **kw)
+
+
+MOTIONS["lever_pull.tuck_raise"] = rnd(
+    tuck_at(0, hold=350, move=350), tuck_at(1, move=300), tuck_at(2, move=350), tuck_at(3, hold=450, move=550),
+    tuck_at(2, move=500), tuck_at(1, move=550),
+    props=[BAR], floor=False, yaw=12,
 )
 
-# The lift is small; from above it shows as the arms drawing back with the shoulder blades.
-MOTIONS["floor_pull.t_raise"] = motion(
-    prone((69.8, 133), hold=300, move=1000),
-    prone((69, 122), hold=600, move=1200),
-    props=[mat()], view="front", floor=False,
+MOTIONS["lever_pull.tuck_pull"] = rnd(
+    lever(-25, 180, (142, 336), head=-8, hold=400, move=550),
+    lever(-32, 180, (142, 336), y=164, head=-10, hold=0, move=500),
+    lever(-32, 180, (142, 336), y=178, head=-12, hold=350, move=800),
+    lever(-32, 180, (142, 336), y=164, head=-10, hold=0, move=800),
+    props=[BAR], floor=False, yaw=-30,
 )
 
-MOTIONS["floor_pull.lat_pull"] = motion(
-    prone((23, 183), hold=250, move=1100),
-    prone((29, 129), hold=600, move=1200),
-    props=[mat()], view="front", floor=False,
+_full = [(-2, 90, (270, 270)), (-13, 115, (295, 295)), (-29, 148, (328, 328)), (-40, 180, (0, 0))]
+
+
+def full_at(k, **kw):
+    sx, torso, legs = _full[k]
+    return lever(sx, torso, legs, head=-8 if k == 3 else 0, **kw)
+
+
+MOTIONS["lever_pull.raise"] = rnd(
+    full_at(0, hold=350, move=450), full_at(1, move=400), full_at(2, move=450), full_at(3, hold=500, move=650),
+    full_at(2, move=600), full_at(1, move=650),
+    props=[BAR], floor=False, yaw=12,
+)
+
+MOTIONS["lever_pull.full_pull"] = rnd(
+    lever(-40, 180, (0, 0), head=-8, hold=450, move=500),
+    lever(-35, 180, (0, 0), y=176, head=-10, hold=0, move=450),
+    lever(-28, 180, (0, 0), y=189, head=-12, hold=300, move=800),
+    lever(-35, 180, (0, 0), y=176, head=-10, hold=0, move=800),
+    props=[BAR], floor=False, yaw=22,
 )
 
 
-# From the side, so the lift shows: straight arms reaching past the head.
-def y_raise(hand, **kw):
-    return pose((0, 9), 0, hand, legs(180), toe=180, elbow=1, head=4, **kw)
+# --- iron cross -------------------------------------------------------------------------------------
+# Facing us between the rings. The rings stay at one height; the body sinks as the arms open.
+
+RING_Y = 150
 
 
-MOTIONS["floor_pull.y_raise"] = motion(
-    y_raise((104.8, 6), hold=300, move=1100),
-    y_raise((103, 24), hold=700, move=1300),
+def cross(a, **kw):
+    """Arms `a` degrees out from hanging straight down beside the body."""
+    r = math.radians(a)
+    neck = RING_Y + 55 * math.cos(r)
+    x = 15.5 + 55 * math.sin(r)
+    return pose((0, neck - 50), 90, (x, RING_Y), angles(269, 269), hand2=(-x, RING_Y), foot2=angles(271, 271),
+                elbow=-1, elbow2=1, knee=1, knee2=-1, toe=-78, toe2=258, **kw)
+
+
+RINGS = ("rings", 0, 275)
+IRON = dict(view="front", floor=False, yaw=8)
+
+# A band from ring to ring under the feet takes part of the weight.
+MOTIONS["iron_cross.band"] = motion(
+    cross(87, hold=600, move=900),
+    cross(89.5, hold=2600, move=900),
+    props=[("band", -70.5, RING_Y, 0, 11), ("band", 70.5, RING_Y, 0, 11), RINGS], **IRON,
+)
+
+# Slowly out, stopping just short of level, then back up much faster.
+MOTIONS["iron_cross.negative"] = rnd(
+    cross(4, hold=700, move=1400),
+    cross(32, hold=0, move=1400),
+    cross(58, hold=0, move=1400),
+    cross(79, head=0, hold=500, move=600),
+    cross(42, hold=0, move=600),
+    props=[RINGS], **IRON,
+)
+
+MOTIONS["iron_cross.full"] = motion(
+    cross(4, hold=400, move=800),
+    cross(46, hold=0, move=800),
+    cross(90, hold=2600, move=900),
+    props=[RINGS], **IRON,
 )
 
 
-# Forearms planted; the body slides up until the shoulders are over the elbows.
-def drag(sh, **kw):
-    torso = math.degrees(math.asin((sh[1] - 9) / 50))
-    return pose(under(sh, torso), torso, (27, 2), legs(180), toe=180, elbow=-1, head=4, **kw)
+def maltese(neck, z, **kw):
+    return pose((neck[0] - 50, neck[1]), 0, (0, 16, z), angles(180, 180), toe=180, elbow=-1, flare=20, head=6, **kw)
 
 
-MOTIONS["floor_pull.towel_pull"] = motion(
-    drag((-23, 19), hold=300, move=1500),
-    drag((-3, 29.5), hold=300, move=900),
-    props=[("bench", -68, -8, 0, 2)],
+# Low rings: from a support above them, lean forward and open until the body is level just above ring height.
+MOTIONS["iron_cross.maltese"] = motion(
+    maltese((7, 66.5), 20, hold=400, move=800),
+    maltese((19, 52), 38, hold=0, move=800),
+    maltese((30, 38), 53, hold=2600, move=1000),
+    props=[("rings", 0, 150)], yaw=44,
 )
 
-# Palms stay put beside the head; the body slides forward past them.
-MOTIONS["floor_pull.straight_arm"] = motion(
-    prone((62, 148), (0, 120), elbow=-1, hold=350, move=1600),
-    prone((62, 148), (0, 175), elbow=-1, hold=350, move=1000),
-    props=[mat(212)], view="front", floor=False,
+
+# --- muscle-up --------------------------------------------------------------------------------------
+
+def dip_bar(neck, torso, legs, **kw):
+    return onbar(neck, torso, legs, grip=19, bar=(0, 110), toe=legs[1] + 30, **kw)
+
+
+MOTIONS["muscle_up.straight_bar_dip"] = rnd(
+    dip_bar((3.5, 164.8), 75, (287, 283), flare=10, hold=450, move=1300),
+    dip_bar((10.5, 139), 52, (306, 300), flare=30, head=14, hold=250, move=900),
+    props=[("bar", 0, 110)], floor=False, yaw=26,
+)
+
+
+def mu(neck, torso, legs, *, grip=20.0, **kw):
+    kw.setdefault("flare", 35)
+    return onbar(neck, torso, legs, grip=grip, **kw)
+
+
+# Chest to bar: fast up, lean back, lower with control.
+MOTIONS["muscle_up.high_pull"] = rnd(
+    mu(neck_at(-2, 20), 90, (275, 272), hold=350, move=220),
+    mu((-12, 180), 103, (284, 280), head=-6, hold=0, move=230),
+    mu((-14, 209), 112, (293, 289), head=-16, hold=300, move=650),
+    mu((-11, 178), 101, (283, 279), head=-6, hold=0, move=650),
+    props=[BAR], floor=False, yaw=-28,
+)
+
+# A swing to start, a fast pull round the bar, a quick turn and a press.
+MOTIONS["muscle_up.full"] = rnd(
+    mu(neck_at(-2, 20), 90, (272, 270), hold=250, move=400),
+    mu((9, 147.5), 79, (253, 246), head=4, hold=0, move=450),
+    mu((-24, 209), 117, (316, 311), head=-14, hold=0, move=230),
+    mu((-6, 230), 80, (312, 305), flare=50, head=6, hold=0, move=230),
+    mu((8, 227), 56, (303, 296), head=10, hold=120, move=600),
+    mu((3, 255), 75, (287, 283), flare=10, hold=600, move=1000),
+    mu((8, 227), 56, (303, 296), head=10, hold=0, move=900),
+    mu((-15, 195), 106, (292, 288), hold=0, move=900),
+    props=[BAR], floor=False, yaw=24,
+)
+
+# No swing and no kick: the legs hold one shape all the way.
+_q = (284, 282)
+MOTIONS["muscle_up.strict"] = rnd(
+    mu((-2, 146.2), 90, _q, head=-8, hold=900, move=900),
+    mu((-19, 188), 107, _q, head=-12, hold=0, move=900),
+    mu((-23, 214), 115, _q, head=-14, hold=150, move=700),
+    mu((-5, 231), 80, _q, flare=50, head=6, hold=0, move=700),
+    mu((8, 227), 56, _q, head=10, hold=250, move=1200),
+    mu((3, 255), 75, _q, flare=10, hold=600, move=1100),
+    mu((8, 227), 56, _q, head=10, hold=0, move=1100),
+    mu((-16, 195), 107, _q, hold=0, move=1100),
+    props=[BAR], floor=False, yaw=17,
+)
+
+# Slowly from the top to a hang, then quickly back.
+MOTIONS["muscle_up.negative"] = rnd(
+    mu((3, 255), 75, _q, flare=10, hold=600, move=1800),
+    mu((8, 227), 56, _q, head=10, hold=300, move=1500),
+    mu((-5, 231), 80, _q, flare=50, head=6, hold=0, move=1500),
+    mu((-23, 212), 114, _q, head=-14, hold=0, move=1500),
+    mu((-14, 178), 104, _q, hold=0, move=1400),
+    mu(neck_at(-2, 20), 90, (276, 273), hold=500, move=500),
+    mu((-23, 212), 114, _q, head=-14, hold=0, move=350),
+    mu((-5, 231), 80, _q, flare=50, hold=0, move=450),
+    props=[BAR], floor=False, yaw=36,
+)
+
+
+# Near foot in the loop the whole way, the other ankle crossed behind.
+def mu_band(neck, torso, leg, far, **kw):
+    return mu(neck, torso, leg, far=far, **kw)
+
+
+MOTIONS["muscle_up.band"] = rnd(
+    mu_band(neck_at(-2, 20), 90, (273, 270), (262, 222), hold=350, move=600),
+    mu_band((-24, 210), 116, (301, 297), (288, 250), head=-14, hold=0, move=350),
+    mu_band((-6, 230), 80, (296, 291), (283, 245), flare=50, head=6, hold=0, move=350),
+    mu_band((8, 227), 56, (292, 286), (279, 240), head=10, hold=150, move=700),
+    mu_band((3, 255), 75, (282, 277), (270, 232), flare=10, hold=600, move=1100),
+    mu_band((8, 227), 56, (292, 286), (279, 240), head=10, hold=0, move=900),
+    mu_band((-16, 195), 107, (286, 282), (273, 236), hold=0, move=900),
+    props=[BAR, ("band_foot", 0, 200)], floor=False, yaw=40,
 )

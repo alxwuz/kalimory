@@ -10,6 +10,15 @@ from which Kalimory was forked; their version numbers are the original app's, no
 
 ## [Unreleased]
 
+### Added
+
+- A list of common mistakes for every exercise, on its page and in the catalogue.
+
+### Changed
+
+- Every animation is new: a real body in depth instead of a stick figure, with the working muscles in red, hands that grip and solid gear. Exercises for the hands are shown close up.
+- Every instruction is rewritten in clear steps and checked against published guidance. The wiki lists the pages used.
+
 ### Removed
 
 - Every language except English, and the language setting.

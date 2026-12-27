@@ -36,7 +36,7 @@ class TextLimitsTest {
                 val key = node.getAttribute("name")
                 val text = node.textContent.replace("\\'", "'")
                 val limit = when {
-                    key.endsWith("_cues") -> return@mapNotNull null
+                    key.endsWith("_cues") || key.endsWith("_avoid") -> return@mapNotNull null
                     key.endsWith("_desc") -> TextLimits.DESCRIPTION
                     key.startsWith("cat_chain_") -> TextLimits.GROUP_NAME // a chain becomes the exercise's group
                     else -> TextLimits.EXERCISE_NAME

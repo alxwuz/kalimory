@@ -564,16 +564,7 @@ private fun StepDetails(step: CatalogueStep, number: Int, inLibrary: Boolean, no
         }
         ExerciseAnimation(step)
         note?.let { Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        Text(stringResource(step.description), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-
-        Section(stringResource(R.string.catalogue_how_to)) {
-            stringResource(step.cues).split("\n").forEachIndexed { index, cue ->
-                Row {
-                    Text("${index + 1}.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(28.dp))
-                    Text(cue, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-                }
-            }
-        }
+        FormGuide(step)
 
         // Decorative: the muscles are listed as text right below it.
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -617,6 +608,28 @@ private fun StepDetails(step: CatalogueStep, number: Int, inLibrary: Boolean, no
             KalOutlinedButton(stringResource(R.string.catalogue_in_library), {}, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), icon = AppIcons.Check, enabled = false)
         } else {
             KalButton(stringResource(R.string.catalogue_add), onAdd, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), icon = AppIcons.Add)
+        }
+    }
+}
+
+/** What a step is, how to do it and what often goes wrong. */
+@Composable
+internal fun FormGuide(step: CatalogueStep) {
+    Text(stringResource(step.description), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+    Section(stringResource(R.string.catalogue_how_to)) {
+        stringResource(step.cues).split("\n").forEachIndexed { index, cue ->
+            Row {
+                Text("${index + 1}.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(28.dp))
+                Text(cue, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
+    Section(stringResource(R.string.catalogue_mistakes)) {
+        stringResource(step.mistakes).split("\n").forEach { mistake ->
+            Row {
+                Icon(AppIcons.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.width(28.dp).padding(end = Spacing.s, top = Spacing.xs).size(18.dp))
+                Text(mistake, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            }
         }
     }
 }

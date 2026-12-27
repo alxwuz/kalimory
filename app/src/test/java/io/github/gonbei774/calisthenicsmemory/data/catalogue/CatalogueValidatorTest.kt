@@ -41,11 +41,13 @@ class CatalogueValidatorTest {
         assertEquals(emptyList<List<String>>(), clashes)
     }
 
-    @Test fun `every step has exactly three clean cues`() {
+    @Test fun `every step says how to do it and what goes wrong`() {
         steps.forEach { (_, step) ->
             val cues = english.getValue(resName(step.cues)).split("\\n")
-            assertEquals(step.id, 3, cues.size)
-            cues.forEach { cue -> assertTrue("${step.id}: '$cue'", cue.isNotBlank() && cue == cue.trim() && !cue.contains("  ")) }
+            val mistakes = english.getValue(resName(step.mistakes)).split("\\n")
+            assertTrue("${step.id}: ${cues.size} steps", cues.size in 4..6)
+            assertTrue("${step.id}: ${mistakes.size} mistakes", mistakes.size in 2..3)
+            (cues + mistakes).forEach { cue -> assertTrue("${step.id}: '$cue'", cue.isNotBlank() && cue == cue.trim() && !cue.contains("  ")) }
         }
     }
 

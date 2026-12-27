@@ -98,8 +98,10 @@ data class CatalogueStep(
     val chainId: String,
     @StringRes val name: Int,
     @StringRes val description: Int,
-    /** Form cues, one per line. */
+    /** How to do it, in order, one step per line. */
     @StringRes val cues: Int,
+    /** Common mistakes, one per line. */
+    @StringRes val mistakes: Int,
     val kind: ExerciseKind,
     val laterality: Laterality,
     /** 1 (easiest) to 10, one scale across all chains. */

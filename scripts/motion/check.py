@@ -7,20 +7,16 @@ from specs import load
 
 
 def frames(m):
-    ps = m["poses"]; n = len(ps)
-    if n < 2: return
-    if m["loop"] == "round": legs = [(ps[i], ps[(i + 1) % n], ps[i]["move"]) for i in range(n)]
-    else: legs = [(ps[i], ps[i + 1], ps[i]["move"]) for i in range(n - 1)] + [(ps[i], ps[i - 1], ps[i - 1]["move"]) for i in range(n - 1, 0, -1)]
-    for k, (a, b, move) in enumerate(legs):
+    for k, (a, b, _, move, s, e) in enumerate(rig.path(m)):
         for f in range(0, move + 1, 16):
-            t = f / max(move, 1); t = t * t * (3 - 2 * t)
-            yield k, t, rig.solve(rig.mix(a, b, t, m["view"], m["floor"]), m["view"]), move
+            t = rig.ease(f / max(move, 1), s, e)
+            yield k, t, rig.solve(rig.mix(a, b, t, m), m), move
 
 
 def check(name, m):
     bad = {}; last = None
     for k, t, s, move in frames(m):
-        j = {"head": s["crown"], "hip": s["hip"], **{f"elbow{i+1}": s["arms"][i][1] for i in (0, 1)}, **{f"hand{i+1}": s["arms"][i][2] for i in (0, 1)},
+        j = {"head": s["head"], "hip": s["hip"], **{f"elbow{i+1}": s["arms"][i][1] for i in (0, 1)}, **{f"hand{i+1}": s["arms"][i][2] for i in (0, 1)},
              **{f"knee{i+1}": s["legs"][i][1] for i in (0, 1)}, **{f"ankle{i+1}": s["legs"][i][2] for i in (0, 1)}}
         if m["floor"]:
             for n, p in j.items():

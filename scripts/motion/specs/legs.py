@@ -1,666 +1,591 @@
-"""Legs: squat, hinge, calf, lunge, explosive, standing hinge, step, inner thigh, outer hip, lower leg,
-glute kickback, bench squat and hamstring curl chains."""
+"""Animations: the legs group."""
 import math
 
-from rig import angles, motion, polar, pose
+from rig import angles, motion, pose
 
 MOTIONS = {}
 
-DOWN = angles(270, 270)
-AHEAD = angles(0, 0)
+
+def add(name, *poses, **kw):
+    MOTIONS[name] = motion(*poses, **kw)
 
 
-def shoulder(hip, torso):
-    return polar(hip, torso, 50)
+def on_hips(x, y, z=0):
+    """Hands resting on the hips, elbows out and back."""
+    return dict(hand=(x + 1, y + 7, z + 12), hand2=(x + 1, y + 7, z - 12), elbow=-1, flare=65)
 
 
-def on_hips(torso=90):
-    """Hands resting on the hips, turning with the trunk."""
-    return angles(240 + torso - 90, 320 + torso - 90)
-
-
-def crossed(torso=90):
-    """Hands crossed on the chest."""
-    return angles(torso + 210, torso + 25)
+def feet(x, y=4, wide=13):
+    return dict(foot=(x, y, wide), foot2=(x, y, -wide))
 
 
 # --------------------------------------------------------------------------------------------- squat
-# Holding a door frame: the hands stay on it, feet flat.
-MOTIONS["squat.assisted"] = motion(
-    pose((0, 87), 90, (42, 106), (0, 4), elbow=-1, toe=0, hold=300),
-    pose((-28, 38), 66, (42, 106), (0, 4), elbow=-1, toe=0, hold=250),
-    props=[("pole", 45)],
-)
-MOTIONS["squat.wall_sit"] = motion(
-    pose((-2, 72), 90, angles(268, 272), (40, 4), toe=0, elbow=-1, hold=200, move=1400),
-    pose((-2, 45), 90, angles(268, 275), (40, 4), toe=0, elbow=-1, hold=2600, move=1400),
-    props=[("wall", -13)],
-)
-MOTIONS["squat.full"] = motion(
-    pose((0, 87), 90, angles(272, 275), (0, 4), toe=0, elbow=-1, hold=300),
-    pose((-28, 37), 55, AHEAD, (0, 4), toe=0, elbow=-1, hold=250),
-)
-# Long stride, back heel up; straight down until the back knee nearly touches.
-MOTIONS["squat.split"] = motion(
-    pose((-3, 76), 90, on_hips(), (38, 4), foot2=(-47, 14), toe=0, toe2=-70, elbow=-1, hold=250),
-    pose((-3, 49), 88, on_hips(), (38, 4), foot2=(-47, 14), toe=0, toe2=-70, elbow=-1, hold=250),
-)
-# Back foot laces down on the bench.
-MOTIONS["squat.bulgarian"] = motion(
-    pose((-5, 80), 86, on_hips(86), (24, 4), foot2=(-50, 39), toe=0, toe2=182, elbow=-1, hold=250),
-    pose((-14, 47), 78, on_hips(78), (24, 4), foot2=(-50, 39), toe=0, toe2=182, elbow=-1, hold=250),
-    props=[("bench", -76, -42, 0, 35)],
-)
-MOTIONS["squat.assisted_pistol"] = motion(
-    pose((-1, 87), 90, (38, 104), (0, 4), foot2=angles(292, 292), toe=0, toe2=15, elbow=-1, hold=300, move=1400),
-    pose((-22, 29), 62, (38, 104), (0, 4), foot2=angles(3, 3), toe=0, toe2=75, elbow=-1, hold=300, move=900),
-    props=[("pole", 41)],
-)
+# Both hands on a door frame, feet a little wider than the hips, knees following the toes.
+def assisted(hip, torso, **kw):
+    return pose(hip, torso, (39, 101, 4), hand2=(39, 101, -4), elbow=-1, flare=10, **feet(0), toe=0, splay=14, knee_flare=18, **kw)
 
 
-# The rear foot (near side) is held behind by the hand on the same side.
-def shrimp(hip, torso, thigh, shin, free_arm, **kw):
-    foot = polar(polar(hip, thigh, 42), shin, 41)
-    return pose(hip, torso, foot, angles(thigh, shin), hand2=free_arm, foot2=(0, 4), toe2=0, elbow=-1,
-                elbow2=-1, knee2=1, **kw)
+add("squat.assisted",
+    assisted((0, 86), 90, hold=350, move=1500),
+    assisted((-29, 40), 72, head=10, hold=350, move=1100),
+    props=[("pole", 43)], yaw=34)
 
 
-MOTIONS["squat.shrimp"] = motion(
-    shrimp((0, 87), 90, 264, 104, angles(300, 340), hold=300, move=1300),
-    shrimp((-13, 46), 62, 251, 90, AHEAD, hold=300, move=900),
-)
-MOTIONS["squat.pistol"] = motion(
-    pose((0, 87), 90, angles(290, 300), angles(294, 294), foot2=(0, 4), toe=15, toe2=0, elbow=-1, hold=300, move=1400),
-    pose((-22, 27), 52, AHEAD, angles(5, 5), foot2=(0, 4), toe=75, toe2=0, elbow=-1, hold=350, move=900),
-)
-
-# --------------------------------------------------------------------------------------------- hinge
-# Lying on the back, head left. Shoulders stay at (-50, 9), arms flat on the floor.
-FLAT = (4, 2)
-MOTIONS["hinge.bridge"] = motion(
-    pose((0, 9), 180, FLAT, (38, 4), toe=0, hold=250),
-    pose((-4, 28), 202, FLAT, (38, 4), toe=0, head=-22, hold=700),
-)
-MOTIONS["hinge.single_bridge"] = motion(
-    pose((0, 9), 180, FLAT, (38, 4), foot2=angles(48, 48), toe=0, toe2=110, hold=250),
-    pose((-4, 28), 202, FLAT, (38, 4), foot2=angles(48, 48), toe=0, toe2=110, head=-22, hold=800),
-)
-# Shoulder blades on the bench edge; level from shoulders to knee at the top.
-MOTIONS["hinge.hip_thrust"] = motion(
-    pose((-10.6, 11.2), 142, angles(300, 335), (43, 4), foot2=angles(85, 345), toe=0, head=-22, hold=250),
-    pose((0, 42), 180, angles(340, 8), (43, 4), foot2=angles(55, 330), toe=0, head=-30, hold=600),
-    props=[("bench", -82, -45, 0, 33)],
-)
-# Hips stay up while both heels slide in and out.
-MOTIONS["hinge.slider_curl"] = motion(
-    pose((-2, 22), 196, FLAT, (74, 6), toe=55, head=-16, hold=200, move=1300),
-    pose((-6, 31), 208, FLAT, (36, 6), toe=40, head=-28, hold=300, move=1300),
-    props=[("slider_feet",)],
-)
+# Slide down the wall until the thighs are level, then hold.
+def sit(hip_y, **kw):
+    return pose((-2, hip_y), 90, angles(268, 274, 6), foot=(40, 4, 11), foot2=(40, 4, -11), toe=0, elbow=-1, splay=8, **kw)
 
 
-# Kneeling with the knee fixed at (0, 6); straight from knee to head at `lean` degrees above the floor.
-def nordic(lean, hand, **kw):
-    hip = polar((0, 6), lean, 42)
-    return pose(hip, lean, hand, angles(lean + 180, 176), toe=200, **kw)
+add("squat.wall_sit",
+    sit(76, hold=300, move=1700),
+    sit(45.5, hold=2600, move=900),
+    sit(46, hold=600, move=1300),
+    props=[("wall", -13)], yaw=34)
+
+add("squat.full",
+    pose((0, 86.5), 90, angles(268, 274, 6), elbow=-1, **feet(0), toe=0, splay=14, knee_flare=18, hold=350, move=750),
+    pose((-13, 66), 71, angles(315, 326, 3), elbow=-1, **feet(0), toe=0, splay=14, knee_flare=20, head=10, move=750),
+    pose((-29, 38), 55, angles(354, 2), elbow=-1, **feet(0), toe=0, splay=14, knee_flare=22, head=22, hold=300, move=1100),
+    yaw=36)
 
 
-ANCHOR = ("bench", -50, -33, 12, 24)
-MOTIONS["hinge.nordic_negative"] = motion(
-    nordic(90, (17, 84), elbow=-1, hold=300, move=2200),
-    nordic(48, (80, 56), elbow=-1, move=1800),
-    nordic(13, (93, 2), elbow=-1, hold=200, move=600),
-    nordic(32, (93, 2), elbow=-1, move=900),
-    props=[ANCHOR], loop="round",
-)
-MOTIONS["hinge.nordic"] = motion(
-    nordic(90, (16, 82), elbow=-1, hold=300, move=1800),
-    nordic(56, (74, 66), elbow=-1, move=900),
-    nordic(24, (101, 27), elbow=-1, hold=200, move=1400),
-    props=[ANCHOR],
-)
+# Long stride, back heel up: straight down until the back knee nearly touches.
+def split(y, torso, **kw):
+    return pose((-4, y), torso, foot=(36, 4, 10), foot2=(-46, 13, -10), toe=0, toe2=-68, **on_hips(-4, y), **kw)
 
-# --------------------------------------------------------------------------------------------- calf
-# The ball of the foot stays at (11, 3); only the heel moves.
-MOTIONS["calf.two_leg"] = motion(
-    pose((-2, 87), 90, DOWN, (-2, 4), toe=0, elbow=-1, hold=200, move=700),
-    pose((4.5, 97.3), 90, DOWN, (4.5, 14.3), toe=-60, elbow=-1, hold=600, move=1200),
-)
-# Balls of the feet on the step edge, heels dropping below it.
-MOTIONS["calf.elevated"] = motion(
-    pose((0, 98.5), 90, DOWN, (0.2, 15.5), toe=25, elbow=-1, hold=400, move=800),
-    pose((4.5, 114.6), 90, DOWN, (4.5, 31.6), toe=-55, elbow=-1, hold=500, move=1400),
-    props=[("bench", 6, 48, 0, 18)],
-)
-MOTIONS["calf.single"] = motion(
-    pose((-2, 87), 90, (43, 122), (-2, 4), hand2=DOWN, foot2=angles(268, 190), toe=0, elbow=-1, hold=200, move=700),
-    pose((4.5, 97.3), 90, (43, 122), (4.5, 14.3), hand2=DOWN, foot2=angles(268, 190), toe=-60, elbow=-1, hold=600, move=1200),
-    props=[("wall", 45)],
-)
-MOTIONS["calf.single_elevated"] = motion(
-    pose((0, 98.5), 90, on_hips(), (0.2, 15.5), foot2=angles(266, 188), toe=25, elbow=-1, hold=400, move=800),
-    pose((4.5, 114.6), 90, on_hips(), (4.5, 31.6), foot2=angles(266, 188), toe=-55, elbow=-1, hold=500, move=1500),
-    props=[("bench", 6, 48, 0, 18)],
-)
-MOTIONS["calf.pogo"] = motion(
-    pose((1, 94.5), 89, angles(262, 345), (2.6, 13), toe=-50, elbow=-1, hold=40, move=220),
-    pose((3, 108), 90, angles(268, 350), (3, 26), toe=-68, elbow=-1, hold=0, move=220),
-)
+
+add("squat.split",
+    split(73, 89, hold=300, move=1400),
+    split(46, 86, hold=300, move=1000),
+    yaw=30)
+
+
+# Laces of the back foot on a bench: a slight forward lean, straight down.
+def bulgarian(x, y, torso, **kw):
+    return pose((x, y), torso, foot=(26, 4, 10), foot2=(-55, 41.5, -10), toe=0, toe2=184, head=(90 - torso) * 0.6,
+                **on_hips(x, y), **kw)
+
+
+add("squat.bulgarian",
+    bulgarian(-2, 78, 85, hold=300, move=1500),
+    bulgarian(-14, 45, 74, hold=300, move=1000),
+    props=[("bench", -76, -46, 0, 37)], yaw=30)
+
+
+# One-leg squat holding a pole: the near leg works, the far leg goes straight out in front.
+def a_pistol(hip, torso, free, toe2, **kw):
+    return pose(hip, torso, (38, 100, 7), (0, 4, 6), hand2=(38, 100, -1), foot2=free, toe=0, toe2=toe2, elbow=-1,
+                flare=12, splay=8, **kw)
+
+
+add("squat.assisted_pistol",
+    a_pistol((0, 86), 90, angles(294, 294, 4), 20, hold=350, move=900),
+    a_pistol((-13, 60), 74, angles(335, 335, 7), 50, head=8, move=900),
+    a_pistol((-24, 31), 67, angles(2, 2, 9), 82, head=12, hold=350, move=1200),
+    props=[("pole", 42)], yaw=36)
+
+
+# Shrimp: the far leg works; the near foot is held behind by the hand on the same side.
+def shrimp(hip, torso, held, toe, free_arm, **kw):
+    return pose(hip, torso, (held[0] + 1, held[1] + 2, held[2] + 2), held, hand2=free_arm, foot2=(0, 4, -5), toe=toe,
+                toe2=0, elbow=-1, flare=8, **kw)
+
+
+add("squat.shrimp",
+    shrimp((0, 86), 89, (-15, 80, 9), 150, angles(312, 340), hold=350, move=900),
+    shrimp((-12, 66), 72, (-21, 64, 9), 165, angles(342, 358), head=10, move=900),
+    shrimp((-22, 45), 58, (-29, 43, 9), 170, angles(356, 6), head=22, hold=300, move=1100),
+    yaw=30)
+
+
+def pistol(hip, torso, arm, free, toe2, curve=0, **kw):
+    return pose(hip, torso, arm, (0, 4, 6), foot2=free, toe=0, toe2=toe2, elbow=-1, flare=12, splay=8, knee_flare=14,
+                knee_flare2=0, curve=curve, **kw)
+
+
+add("squat.pistol",
+    pistol((-1, 86), 89, angles(290, 300, 6), angles(296, 296, 4), 20, hold=350, move=900),
+    pistol((-14, 60), 68, angles(335, 345, 2), angles(338, 338, 8), 50, head=10, move=900),
+    pistol((-23, 26), 52, angles(354, 2), angles(7, 7, 10), 88, curve=-3, head=26, hold=350, move=1100),
+    yaw=34)
+
+
+# Facing us: the free leg (far) threads behind the standing leg and reaches out past it without touching.
+def dragon(hip, lean, foot2, hands, toe2, flare2, **kw):
+    (x, y, z), (hx, hy, hz) = hip, hands
+    return pose(hip, 90, (x + hx, y + hy, hz), (8, 4, 0), hand2=(x - hx, y + hy, hz), foot2=foot2, tilt=lean,
+                elbow=-1, elbow2=1, flare=0, knee=1, knee_flare=78, knee2=-1, knee_flare2=flare2, toe=-42, toe2=toe2, **kw)
+
+
+add("squat.dragon",
+    dragon((4, 84, 0), 6, (13, 18, -17), (62, 42, 22), 250, 40, hold=300, move=900),
+    dragon((1, 63, -8), 20, (31, 17, -22), (62, 44, 30), 300, 20, nod=-8, move=900),
+    dragon((-3, 38, -13), 32, (60, 13, -22), (60, 44, 42), 355, 10, nod=-18, hold=350, move=1200),
+    view="front", yaw=18)
+
 
 # --------------------------------------------------------------------------------------------- lunge
-# The front (near) foot never moves; the far foot steps back.
-MOTIONS["lunge.reverse"] = motion(
-    pose((0, 87), 90, on_hips(), (0, 4), foot2=(0, 4), toe=0, toe2=0, elbow=-1, hold=250, move=500),
-    pose((-16, 76), 87, on_hips(), (0, 4), foot2=(-48, 22), toe=0, toe2=-45, elbow=-1, move=600),
-    pose((-41, 49), 88, on_hips(), (0, 4), foot2=(-85, 14), toe=0, toe2=-70, elbow=-1, hold=250, move=800),
-)
+# The near foot never moves; the far foot steps back onto its toes.
+def reverse(x, y, torso, back, toe2, **kw):
+    return pose((x, y), torso, foot=(0, 4, 9), foot2=(*back, -9), toe=0, toe2=toe2, **on_hips(x, y), **kw)
 
 
-def walk(hip, near, far, toe, toe2, **kw):
-    return pose(hip, 89, on_hips(), near, foot2=far, toe=toe, toe2=toe2, elbow=-1, **kw)
+add("lunge.reverse",
+    reverse(0, 86.5, 90, (0, 4), 0, hold=300, move=380),
+    reverse(-12, 80, 87, (-38, 23), -40, move=380),
+    reverse(-25, 75, 86, (-76, 15), -68, move=700),
+    reverse(-39, 47, 85, (-83, 13), -70, hold=300, move=1000),
+    yaw=30)
 
 
-# Walking on the spot: the legs take turns in front.
-MOTIONS["lunge.walking"] = motion(
-    walk((0, 49), (41, 4), (-44, 14), 0, -70, hold=200, move=700),
-    walk((2, 85), (2, 4), (-10, 20), 0, -40, move=700),
-    walk((0, 49), (-44, 14), (41, 4), -70, 0, hold=200, move=700),
-    walk((2, 85), (-10, 20), (2, 4), -40, 0, move=700),
-    loop="round",
-)
+# Walking forward on the spot, as on a treadmill: the legs take turns in front.
+def walk(y, near, far, toe, toe2, **kw):
+    return pose((0, y), 88, foot=(*near, 9), foot2=(*far, -9), toe=toe, toe2=toe2, **on_hips(0, y), **kw)
 
 
-# Facing us, hands clasped in front of the chest.
-def wide(hip, near, far, torso=90, toe=-30, toe2=210, **kw):
-    chest = polar(hip, torso, 34)
-    return pose(hip, torso, (chest[0] + 3, chest[1]), near, hand2=(chest[0] - 3, chest[1]), foot2=far,
-                elbow=1, elbow2=-1, knee=1, knee2=-1, toe=toe, toe2=toe2, **kw)
+add("lunge.walking",
+    walk(47, (40, 4), (-43, 13), 0, -70, hold=200, move=600),
+    walk(74, (14, 4), (-34, 14), 0, -66, move=350),
+    walk(85, (-1, 4), (-6, 22), 0, -40, move=350),
+    walk(72, (-15, 5), (30, 8), -18, -4, move=550),
+    walk(47, (-43, 13), (40, 4), -70, 0, hold=200, move=600),
+    walk(74, (-34, 14), (14, 4), -66, 0, move=350),
+    walk(85, (-6, 22), (-1, 4), -40, 0, move=350),
+    walk(72, (30, 8), (-15, 5), -4, -18, move=550),
+    loop="round", yaw=34)
 
 
-MOTIONS["lunge.lateral"] = motion(
-    wide((-29, 87), (-19, 4), (-39, 4), hold=250, move=500),
-    wide((-10, 77), (38, 15), (-39, 4), move=600),
-    wide((33, 54), (78, 4), (-39, 4), torso=86, hold=350, move=900),
-    view="front",
-)
-MOTIONS["lunge.cossack"] = motion(
-    wide((-28, 29), (58, 4), (-58, 4), torso=94, toe=90, toe2=210, hold=300, move=1100),
-    wide((0, 63), (58, 4), (-58, 4), move=1100),
-    wide((28, 29), (58, 4), (-58, 4), torso=86, toe=-30, toe2=90, hold=300, move=1100),
-    view="front",
-)
-# Straight from knees to shoulders, leaning back as the knees travel forward over the toes.
-MOTIONS["lunge.sissy"] = motion(
-    pose((-2, 87), 90, (40, 108), (-2, 4), hand2=DOWN, toe=0, elbow=-1, hold=250, move=1200),
-    pose((13, 76), 122, (41, 108), (4, 14), hand2=angles(262, 285), toe=-57.5, elbow=-1, hold=250, move=900),
-    props=[("wall", 44)],
-)
-
-# --------------------------------------------------------------------------------------------- explosive
-MOTIONS["explosive.snap_down"] = motion(
-    pose((4.5, 97), 90, angles(82, 88), (4.5, 14.3), toe=-60, elbow=-1, hold=250, move=230),
-    pose((-22, 63), 56, angles(222, 235), (-2, 4), toe=0, elbow=-1, hold=900, move=900),
-)
-MOTIONS["explosive.jump_squat"] = motion(
-    pose((-24, 48), 52, angles(215, 225), (-2, 4), toe=0, elbow=-1, hold=100, move=300),
-    pose((3, 96), 88, angles(20, 45), (3, 13), toe=-55, elbow=-1, move=250),
-    pose((1, 121), 90, angles(78, 92), (-1, 41), toe=-70, elbow=-1, hold=60, move=300),
-)
+# Facing us, hands together in front of the chest; the far foot stays, the near foot steps out.
+def lateral(hip, near, lean, **kw):
+    x, y, z = hip
+    return pose(hip, 90, (x + 4, y + 30, z + 30), near, hand2=(x - 4, y + 30, z + 30), foot2=(-46, 4, 0), tilt=lean,
+                elbow=1, elbow2=-1, flare=20, knee=1, knee2=-1, splay=12, **kw)
 
 
-def box(hip, torso, arm, near, far=None, toe=0, toe2=0, **kw):
-    return pose(hip, torso, arm, near, foot2=far or near, toe=toe, toe2=toe2, elbow=-1, **kw)
+add("lunge.lateral",
+    lateral((-33, 87, 0), (-20, 4, 0), 0, knee_flare=60, hold=300, move=380),
+    lateral((-27, 82, -3), (9, 17, 0), 6, knee_flare=60, move=380),
+    lateral((-8, 73, -8), (45, 4, 0), 12, knee_flare=60, move=800),
+    lateral((17, 52, -22), (45, 4, 0), 28, knee_flare=72, knee_flare2=8, nod=-14, hold=350, move=1000),
+    view="front", yaw=22)
 
 
-MOTIONS["explosive.box_jump"] = motion(
-    box((-32, 56), 55, angles(215, 228), (-10, 4), hold=200, move=320),
-    box((8, 108), 72, angles(30, 55), (22, 58), toe=-30, toe2=-30, move=320),
-    box((30, 82), 58, AHEAD, (52, 39), hold=450, move=700),
-    box((51, 122), 90, DOWN, (52, 39), hold=350, move=600),
-    box((30, 102), 82, angles(285, 300), (14, 40), (52, 39), toe=-30, move=550),
-    box((9, 80), 80, angles(290, 310), (-6, 4), (18, 41), toe2=-30, move=600),
-    props=[("bench", 30, 86, 0, 35)], loop="round",
-)
-MOTIONS["explosive.broad_jump"] = motion(
-    pose((-86, 53), 48, angles(212, 225), (-62, 4), toe=0, elbow=-1, hold=150, move=330),
-    pose((-4, 92), 65, angles(25, 40), (-10, 36), toe=-40, elbow=-1, move=330),
-    pose((40, 52), 55, angles(350, 5), (64, 4), toe=0, elbow=-1, hold=700, move=700),
-    pose((62, 87), 90, DOWN, (64, 4), toe=0, elbow=-1, hold=250, move=800),
-    pose((-12, 85), 90, DOWN, (-26, 4), foot2=(2, 14), toe=0, toe2=-20, elbow=-1, move=800),
-    loop="round",
-)
-# Push-up positions with the toes planted and a straight line from heels to shoulders.
-TOES = (-84, 9)
-PUSH_BOTTOM = dict(hip=(-1.3, 16.2), torso=5, hand=(44, 2), foot=TOES, elbow=-1, toe=-60)
-PUSH_TOP = dict(hip=(-6.6, 39), torso=21.2, hand=(44, 2), foot=TOES, elbow=-1, toe=-60)
-MOTIONS["explosive.clap_push"] = motion(
-    pose(**PUSH_BOTTOM, hold=120, move=280),
-    pose(**PUSH_TOP, move=200),
-    pose((-9.4, 45.4), 26, (42, 45), TOES, elbow=-1, toe=-60, hold=80, move=260),
-)
-MOTIONS["explosive.explosive_pull"] = motion(
-    pose((0, 95), 90, (0, 200), angles(268, 264), elbow=-1, hold=300, move=300),
-    pose((-6, 130), 88, (0, 200), angles(275, 258), elbow=-1, move=200),
-    pose((2, 160), 104, (0, 200), angles(282, 255), elbow=-1, hold=200, move=1500),
-    props=[("bar", 0, 200)], floor=False,
-)
-# Hands and toes leave the floor together, arms reaching forward.
-MOTIONS["explosive.superman"] = motion(
-    pose(**PUSH_BOTTOM, hold=150, move=280),
-    pose(**PUSH_TOP, move=280),
-    pose((-6, 62), 4, (98, 70), (-88.5, 57), elbow=-1, head=12, toe=190, hold=80, move=320),
-)
-
-# --------------------------------------------------------------------------------------------- standing hinge
-MOTIONS["standing_hinge.wall_touch"] = motion(
-    pose((0, 87), 90, on_hips(), (0, 4), toe=0, elbow=-1, hold=300, move=1100),
-    pose((-21, 77), 40, on_hips(40), (0, 4), toe=0, elbow=-1, hold=400, move=900),
-    props=[("wall", -30)],
-)
-MOTIONS["standing_hinge.good_morning"] = motion(
-    pose((0, 87), 90, crossed(), (0, 4), toe=0, elbow=-1, hold=250, move=1400),
-    pose((-22, 78), 8, crossed(8), (0, 4), toe=0, elbow=-1, hold=250, move=900),
-)
-# Front (near) foot flat, back foot a half step behind on its toes.
-MOTIONS["standing_hinge.staggered"] = motion(
-    pose((0, 85), 90, DOWN, (4, 4), foot2=(-20, 11), toe=0, toe2=-50, elbow=-1, hold=250, move=1400),
-    pose((-16, 77), 24, DOWN, (4, 4), foot2=(-20, 11), toe=0, toe2=-50, elbow=-1, hold=300, move=900),
-)
+# Wide stance: all the way down over one leg, the other straight with its toes up.
+def cossack(x, y, z, lean, toe, toe2, flares, **kw):
+    return pose((x, y, z), 90, (x + 4, y + 32, z + 34), (54, 4, 0), hand2=(x - 4, y + 32, z + 34), foot2=(-54, 4, 0),
+                tilt=lean, elbow=1, elbow2=-1, flare=15, knee=1, knee2=-1, toe=toe, toe2=toe2, splay=0,
+                knee_flare=flares[0], knee_flare2=flares[1], nod=-lean * 0.5, **kw)
 
 
-def single_leg(hip, torso, hand, free, hand2=None, **kw):
-    return pose(hip, torso, hand, (0, 4), hand2=hand2, foot2=free, toe=0, elbow=-1, **kw)
+add("lunge.cossack",
+    cossack(-28, 29, -13, 25, 84, None, (0, 58), hold=350, move=1200),
+    cossack(0, 58, -10, 20, None, None, (35, 35), move=1200),
+    cossack(28, 29, -13, 25, None, 96, (58, 0), hold=350, move=1200),
+    view="front", yaw=24)
 
 
-MOTIONS["standing_hinge.supported_single"] = motion(
-    single_leg((0, 87), 90, DOWN, angles(262, 250), hand2=(49, 108), hold=300, move=1400),
-    single_leg((-19, 80), 22, DOWN, angles(202, 202), hand2=(49, 108), toe2=290, hold=400, move=1100),
-    props=[("wall", 51)],
-)
-MOTIONS["standing_hinge.single"] = motion(
-    single_leg((-1, 87), 90, DOWN, angles(262, 250), hold=300, move=1400),
-    single_leg((-9, 83), 10, DOWN, angles(190, 190), toe2=278, hold=400, move=1100),
-)
-# Arms out to the sides: drawn one below and one above the trunk.
-MOTIONS["standing_hinge.t_hold"] = motion(
-    single_leg((-5, 85), 45, angles(265, 265), angles(225, 225), hand2=angles(95, 95), toe2=312, hold=200, move=1600),
-    single_leg((-8, 83), 2, angles(262, 262), angles(182, 182), hand2=angles(98, 98), toe2=270, hold=2600, move=1600),
-)
-MOTIONS["standing_hinge.long_lever"] = motion(
-    single_leg((-1, 87), 90, angles(86, 86), angles(262, 252), hold=300, move=3000),
-    single_leg((-9, 83), 8, angles(8, 8), angles(188, 188), toe2=276, hold=300, move=3000),
-)
+# The body stays a straight line from knees to head; the knees go forward as the heels lift. The far hand holds a post.
+def sissy(knee_up, lean, hand, **kw):
+    """knee_up: the angle of the shin from the floor; lean: the angle from knee to head."""
+    ankle = (4, 14.3)
+    knee = (ankle[0] + 41 * math.cos(math.radians(knee_up)), ankle[1] + 41 * math.sin(math.radians(knee_up)))
+    hip = (knee[0] + 42 * math.cos(math.radians(lean)), knee[1] + 42 * math.sin(math.radians(lean)))
+    return pose((*hip, 34), lean, hand, (*ankle, 42), hand2=(20, 104, 4), foot2=(*ankle, 26), elbow=-1, flare=10,
+                toe=-60, **kw)
+
+
+add("lunge.sissy",
+    sissy(90, 90, angles(285, 320, 8), hold=350, move=800),
+    sissy(68, 108, angles(315, 345, 6), head=-6, move=800),
+    sissy(48, 124, angles(342, 358, 4), head=-18, hold=350, move=1100),
+    props=[("pole", 24)], yaw=18)
+
+
+# --------------------------------------------------------------------------------------------- calf
+# The ball of the foot stays put; only the heel moves.
+FLAT_HEEL, HIGH_HEEL = (-2, 4), (4.6, 15.2)
+
+
+def stand(ankle, hip_y, toe, **kw):
+    return pose((ankle[0], hip_y), 90, angles(268, 274, 7), ankle, toe=toe, elbow=-1, splay=4, **kw)
+
+
+add("calf.two_leg",
+    stand(FLAT_HEEL, 86.8, 0, hold=250, move=800),
+    stand(HIGH_HEEL, 98, -60, hold=600, move=1300),
+    yaw=-32)
+
+
+# Balls of the feet on the edge of the step, heels dropping below it. A post to hold for balance.
+def on_step(ankle, toe, **kw):
+    return pose((ankle[0], ankle[1] + 82.8), 90, angles(268, 274, 7), ankle, hand2=(34, 116, -12), toe=toe, elbow=-1,
+                splay=4, **kw)
+
+
+add("calf.elevated",
+    on_step((0.4, 15), 26, hold=450, move=900),
+    on_step((4.8, 31.8), -56, hold=500, move=1500),
+    props=[("bench", 7, 48, 0, 18), ("pole", 38)], yaw=-30)
+
+
+def one_calf(ankle, hip_y, toe, **kw):
+    return pose((ankle[0], hip_y), 90, (41, 122, 12), (*ankle, 4), hand2=angles(266, 278, 7), foot2=angles(266, 182),
+                toe=toe, elbow=-1, splay=4, **kw)
+
+
+add("calf.single",
+    one_calf(FLAT_HEEL, 86.8, 0, hold=250, move=900),
+    one_calf(HIGH_HEEL, 98, -60, hold=600, move=1400),
+    props=[("wall", 44)], yaw=-30)
+
+
+def one_on_step(ankle, toe, **kw):
+    y = ankle[1] + 82.8
+    return pose((ankle[0], y), 90, foot=(*ankle, 4), foot2=angles(264, 184), toe=toe, splay=4,
+                **on_hips(ankle[0], y), **kw)
+
+
+add("calf.single_elevated",
+    one_on_step((0.4, 15), 26, hold=450, move=900),
+    one_on_step((4.8, 31.8), -56, hold=600, move=1600),
+    props=[("bench", 7, 48, 0, 18)], yaw=-42)
+
+
+def hop(y, ankle_y, toe, **kw):
+    return pose((3.5, y), 90, foot=(3.5, ankle_y, 8), foot2=(3.5, ankle_y, -8), toe=toe, splay=4,
+                **on_hips(3.5, y), **kw)
+
+
+add("calf.pogo",
+    hop(92.5, 12.5, -52, move=110),
+    hop(97.5, 15.2, -62, move=140),
+    hop(108, 26, -70, move=140),
+    yaw=30)
+
 
 # --------------------------------------------------------------------------------------------- step
-STEP = ("bench", 20, 70, 0, 18)
+# Forward step-up: whole foot on the step, lean over it, drive up, bring the other foot, and go back the same way.
+def climb(hip, torso, near, far, arms, toe=0, toe2=0, **kw):
+    return pose(hip, torso, foot=(*near, 9), foot2=(*far, -9), toe=toe, toe2=toe2, head=(90 - torso) * 0.6,
+                **arms, **kw)
 
 
-def climb(hip, torso, near, far, hand, toe=0, toe2=0, **kw):
-    return pose(hip, torso, hand, near, foot2=far, toe=toe, toe2=toe2, elbow=-1, **kw)
-
-
-def step_up(hands, props, down=800):
-    low, lift, place, drive, top = hands
+def step_up(arms, props, yaw):
     return motion(
-        climb((0, 87), 90, (0, 4), (0, 4), low, hold=250, move=500),
-        climb((1, 86), 86, (15, 34), (0, 4), lift, toe=-10, move=500),
-        climb((10, 81), 74, (36, 22), (0, 4), place, move=700),
-        climb((28, 99), 82, (36, 22), (16, 32), drive, toe2=-30, move=down),
-        climb((34, 105), 90, (36, 22), (34, 22), top, hold=350, move=down),
-        props=props,
+        climb((0, 86.8), 90, (0, 4), (0, 4), arms[0], hold=300, move=450),
+        climb((0, 85), 86, (13, 34), (0, 4), arms[1], toe=-8, move=450),
+        climb((9, 82), 73, (29, 22), (0, 4), arms[2], hold=150, move=550),
+        climb((21, 97), 77, (29, 22), (8, 16), arms[3], toe2=-48, move=550),
+        climb((29, 104.8), 90, (29, 22), (29, 22), arms[4], hold=450, move=800),
+        props=props, yaw=yaw,
     )
 
 
-RAIL = [("parallel", 29, 108), ("bench", 73, 76, 0, 108)]
-MOTIONS["step.supported_up"] = step_up([(30, 108)] * 5, [STEP, *RAIL])
-MOTIONS["step.up"] = step_up([DOWN, angles(280, 300), angles(285, 320), angles(280, 300), DOWN], [STEP], down=900)
+RAIL = dict(hand=(51, 115, 7), hand2=angles(264, 278, 6), elbow=-1, flare=10)
+MOTIONS["step.supported_up"] = step_up([RAIL] * 5, [("bench", 18, 48, 0, 18), ("pole", 54)], 32)
 
 
-def step_down(hand_top, hand_low, props, torso):
-    return motion(
-        pose((24, 105), 90, hand_top, (24, 22), foot2=(42, 24), toe=0, toe2=8, elbow=-1, hold=300, move=2800),
-        pose((11, 83), torso, hand_low, (24, 22), foot2=(45, 8), toe=0, toe2=28, elbow=-1, hold=200, move=1100),
-        props=props,
-    )
+def swing(near, far):
+    return dict(hand=angles(near - 8, near + 8, 6), hand2=angles(far - 8, far + 8, 6), elbow=-1)
 
 
-MOTIONS["step.supported_down"] = step_down((50, 120), (50, 120), [("bench", -20, 36, 0, 18), ("pole", 52)], 76)
-MOTIONS["step.down"] = step_down(AHEAD, AHEAD, [("bench", -20, 36, 0, 18)], 70)
+MOTIONS["step.up"] = step_up([swing(270, 270), swing(252, 292), swing(248, 300), swing(262, 284), swing(270, 270)],
+                             [("bench", 18, 64, 0, 18)], 30)
+
+
+# Step-down: the near leg stays on the edge and bends; the far heel reaches down in front.
+def down(hip, torso, free, toe2, arms, **kw):
+    return pose(hip, torso, foot=(24, 22, 9), foot2=(*free, -9), toe=0, toe2=toe2, head=(90 - torso) * 0.6,
+                knee_flare=10, **arms, **kw)
+
+
+HOLD = dict(hand=(53, 123, 7), hand2=angles(264, 278, 6), elbow=-1, flare=10)
+add("step.supported_down",
+    down((24, 104.8), 90, (42, 24), 0, HOLD, hold=350, move=1600),
+    down((19, 95), 83, (45, 16), 16, HOLD, move=1500),
+    down((11, 83), 75, (44, 6.5), 28, HOLD, hold=250, move=1200),
+    props=[("bench", -18, 35, 0, 18), ("pole", 56)], yaw=30)
+
+REACH = dict(hand=angles(352, 2), elbow=-1)
+add("step.down",
+    down((24, 104.8), 90, (42, 24), 0, REACH, hold=350, move=1600),
+    down((18, 94), 80, (45, 16), 16, REACH, move=1500),
+    down((8, 82), 68, (44, 6.5), 28, REACH, hold=250, move=1200),
+    props=[("bench", -18, 35, 0, 18)], yaw=38)
 
 
 # Facing us, stepping up sideways with the near foot.
-def side_step(hip, near, far, **kw):
+def side_up(hip, near, far, lean=0, toe2=None, **kw):
     x, y = hip
-    return pose(hip, 90, (x + 21, y - 2), near, hand2=(x - 21, y - 2), foot2=far, elbow=1, elbow2=-1,
-                knee=1, knee2=-1, toe=-30, toe2=210, **kw)
+    return pose((x, y, -lean * 0.4), 90, (x + 13, y + 7, 0), (*near, 0), hand2=(x - 13, y + 7, 0), foot2=(*far, 0),
+                tilt=lean, nod=-lean * 0.6, elbow=1, elbow2=-1, flare=-10, knee=1, knee2=-1, toe2=toe2,
+                splay=14, knee_flare=55, **kw)
 
 
-MOTIONS["step.lateral_up"] = motion(
-    side_step((-6, 87), (2, 4), (-14, 4), hold=250, move=500),
-    side_step((-6, 86), (15, 32), (-14, 4), move=500),
-    side_step((6, 83), (32, 22), (-14, 4), move=700),
-    side_step((20, 99), (32, 22), (3, 30), move=700),
-    side_step((24, 105), (32, 22), (16, 22), hold=350, move=900),
-    props=[("bench", 11, 62, 0, 18)], view="front",
-)
+add("step.lateral_up",
+    side_up((-4, 86.8), (4, 4), (-12, 4), hold=300, move=450),
+    side_up((-6, 85), (17, 33), (-12, 4), lean=4, move=450),
+    side_up((5, 80), (31, 22), (-12, 4), lean=16, hold=150, move=600),
+    side_up((21, 97), (31, 22), (3, 18), lean=12, toe2=262, move=550),
+    side_up((24, 104.8), (31, 22), (17, 22), hold=450, move=800),
+    props=[("bench", 10, 60, 0, 18)], view="front", yaw=26)
 
 
-# The far foot stays on the edge of the step; the near heel goes down beside it.
-def side_down(hip, near, **kw):
+# The far foot stays at the edge of the step; the near heel goes down beside it. Hips level.
+def side_down(hip, near, lean, **kw):
     x, y = hip
-    return pose(hip, 90, (x + 30, y + 3), near, hand2=(x - 30, y + 3), foot2=(3, 22), elbow=1, elbow2=-1,
-                knee=1, knee2=-1, toe=-30, toe2=210, **kw)
+    return pose((x, y, -lean * 0.45), 90, (x + 14, y + 6, 0), near, hand2=(x - 14, y + 6, 0), foot2=(3, 22, 0),
+                tilt=lean, nod=-lean * 0.6, elbow=1, elbow2=-1, knee=1, knee2=-1, splay=14,
+                knee_flare=10, knee_flare2=72, **kw)
 
 
-MOTIONS["step.lateral_down"] = motion(
-    side_down((9, 105), (25, 24), hold=300, move=2800),
-    side_down((13, 86), (31, 5), hold=200, move=1100),
-    props=[("bench", -48, 14, 0, 18)], view="front",
-)
+add("step.lateral_down",
+    side_down((8, 104.8), (22, 23, 3), 0, hold=350, move=1600),
+    side_down((11, 95), (28, 15, 5), 10, move=1500),
+    side_down((12, 84), (29, 6.5, 8), 22, hold=250, move=1200),
+    props=[("bench", -46, 13, 0, 18)], view="front", yaw=30)
+
 
 # --------------------------------------------------------------------------------------------- inner thigh
-# Lying, knees bent, a cushion between them: the far knee closes onto it.
-MOTIONS["inner_thigh.squeeze"] = motion(
-    pose((0, 9), 180, FLAT, (38, 4), foot2=(48, 4), toe=0, toe2=0, hold=300, move=1100),
-    pose((0, 9), 180, FLAT, (38, 4), foot2=(39, 4), toe=0, toe2=0, hold=2600, move=1100),
-    props=[("bench", 18, 34, 36, 50)],
-)
-# On the side, head left. Orange: the straight bottom leg; grey: the top leg with its foot planted in front.
-MOTIONS["inner_thigh.side_lift"] = motion(
-    pose((0, 12), 180, (-8, 3), (82, 6), hand2=(-103, 5), foot2=(40, 4), toe=-10, toe2=0, head=-8, hold=250, move=900),
-    pose((0, 12), 180, (-8, 3), (80, 30), hand2=(-103, 5), foot2=(40, 4), toe=5, toe2=0, head=-8, hold=500, move=900),
-)
+# Lying with the knees bent, seen from the feet end: the knees press in on a cushion.
+def squeeze(out, **kw):
+    return pose((0, 10), 180, (6, 3, 25), (38, 4, 11), hand2=(6, 3, -25), foot2=(38, 4, -11), toe=0,
+                splay=0, knee_flare=out, elbow=1, **kw)
 
 
-# Side plank on the forearm with the top knee on the bench. The hand stays at (-77, 2); lowering the hips
-# tips the upper arm and keeps the knee on the seat.
-def copenhagen(hip_y, bottom_leg, **kw):
-    knee, elbow = (41.7, 41.0), (-50.0, 2.0)
-    hip = (knee[0] - math.sqrt(42 ** 2 - (knee[1] - hip_y) ** 2), hip_y)
-    dx, dy = hip[0] - elbow[0], hip[1] - elbow[1]
-    d = math.hypot(dx, dy)
-    along = (28 ** 2 - 50 ** 2 + d * d) / (2 * d)
-    off = math.sqrt(28 ** 2 - along ** 2)
-    neck = (elbow[0] + (dx * along - dy * off) / d, elbow[1] + (dy * along + dx * off) / d)
-    torso = math.degrees(math.atan2(neck[1] - hip[1], neck[0] - hip[0]))
-    thigh = math.degrees(math.atan2(knee[1] - hip[1], knee[0] - hip[0]))
-    leg = angles(thigh, 0)
-    resting = angles(torso + 182, torso + 182)
-    return pose(hip, torso, (-77, 2), leg, hand2=resting, foot2=bottom_leg, elbow=1, head=-8, toe=10, toe2=0, **kw)
+# The cushion is a flat pad between the knees, built from short thick lines side by side.
+CUSHION = [("band", x / 2, 35, x / 2, 49) for x in range(40, 65, 3)]
+add("inner_thigh.squeeze",
+    squeeze(16, hold=500, move=900),
+    squeeze(-3, hold=2600, move=900),
+    props=CUSHION, yaw=60)
 
 
-SEAT = ("bench", 34, 92, 0, 35)
-MOTIONS["inner_thigh.assisted"] = motion(
-    copenhagen(22, (76, 4), hold=200, move=1500),
-    copenhagen(36, (76, 4), hold=2600, move=1500),
-    props=[SEAT],
-)
-MOTIONS["inner_thigh.short"] = motion(
-    copenhagen(19, angles(346, 0), hold=200, move=1500),
-    copenhagen(37, angles(338, 354), hold=2600, move=1500),
-    props=[SEAT],
-)
-MOTIONS["inner_thigh.short_raise"] = motion(
-    copenhagen(37, angles(340, 354), hold=350, move=2000),
-    copenhagen(15, angles(350, 0), hold=250, move=2000),
-    props=[SEAT],
-)
-
-# --------------------------------------------------------------------------------------------- outer hip
+# Lying on the near side, facing us: the straight bottom leg lifts; the top foot stands in front.
+def side_lying(ankle, toe, **kw):
+    return pose((0, 17), 171, (-103, 4, 2), ankle, hand2=(-31, 4, 23), foot2=(33, 5, 27), twist=-90, hip_twist=-90,
+                elbow=1, flare=90, elbow2=1, flare2=40, knee=1, knee_flare=0, knee2=1, knee_flare2=55, toe=toe,
+                toe2=10, splay=0, head=11, **kw)
 
 
-# Facing us, one hand on the wall at the left; the outside (near) leg lifts.
-def side_raise_stand(near, toe, **kw):
-    return pose((0, 87), 90, (11, 92), near, hand2=(-50, 112), foot2=(-9, 4), elbow=1, elbow2=1,
-                knee=1, knee2=-1, toe=toe, toe2=210, **kw)
+add("inner_thigh.side_lift",
+    side_lying((82, 7, 0), 0, hold=300, move=900),
+    side_lying((80, 27, 0), 6, hold=700, move=1300),
+    yaw=20)
 
 
-MOTIONS["outer_hip.standing_raise"] = motion(
-    side_raise_stand((10, 4), -30, hold=250, move=900),
-    side_raise_stand((60, 23), -20, hold=350, move=1300),
-    props=[("wall", -53)], view="front",
-)
+# Side plank on the forearm with the top knee on a bench. The elbow stays at ELBOW.
+ELBOW, KNEE = (-52.0, 4.0), (42.0, 43.0)
 
 
-# On the side, knees bent, feet together: only the top (orange) knee opens.
-def clam(thigh, shin, **kw):
-    return pose((0, 12), 180, (-8, 3), angles(thigh, shin), hand2=(-103, 5), foot2=angles(355, 157), head=-8,
-                toe=150, toe2=150, **kw)
+def plank_at(hip_y):
+    """Hip x and torso angle that keep the elbow on the floor and the knee on the bench."""
+    x, t = 0.0, 172.0
+
+    def err(x, t):
+        r = math.radians(t)
+        front = (math.sin(r), -math.cos(r))
+        neck = (x + 50 * math.cos(r), hip_y + 50 * math.sin(r))
+        shoulder = (neck[0] - 15.5 * front[0], neck[1] - 15.5 * front[1])
+        socket = (x + 8 * front[0], hip_y + 8 * front[1])
+        return math.dist(shoulder, ELBOW) - 28, math.dist(socket, KNEE) - 41.6
+
+    for _ in range(60):
+        e, a, b = err(x, t), err(x + 0.01, t), err(x, t + 0.01)
+        j = [[(a[0] - e[0]) / 0.01, (b[0] - e[0]) / 0.01], [(a[1] - e[1]) / 0.01, (b[1] - e[1]) / 0.01]]
+        det = j[0][0] * j[1][1] - j[0][1] * j[1][0]
+        x -= max(-3, min(3, (e[0] * j[1][1] - j[0][1] * e[1]) / det))
+        t -= max(-3, min(3, (j[0][0] * e[1] - e[0] * j[1][0]) / det))
+    return x, t
 
 
-MOTIONS["outer_hip.clamshell"] = motion(
-    clam(355, 157, hold=300, move=900),
-    clam(36, 191, hold=450, move=1100),
-)
+def copenhagen(hip_y, bottom, toe, **kw):
+    x, torso = plank_at(hip_y)
+    top = math.degrees(math.atan2(KNEE[1] - (hip_y + 8), KNEE[0] - x))
+    return pose((x, hip_y), torso, (ELBOW[0], 2, 27), bottom, hand2=(x + 7, hip_y + 12, 4),
+                foot2=angles(top, 0), twist=-90, hip_twist=-90, elbow=1, flare=-90, elbow2=-1, flare2=10, knee=1,
+                knee_flare=20, toe=toe, toe2=350, splay=0, head=4, **kw)
 
 
-# Bottom (grey) knee bent, straight top leg lifting.
-def side_lying(leg, toe, **kw):
-    return pose((0, 14), 180, (-8, 3), angles(leg, leg), hand2=(-103, 5), foot2=angles(351, 142), head=-9,
-                toe=toe, toe2=120, **kw)
+BENCH = [("bench", 34, 92, 29, 37), ("bench", 37, 43, 0, 29), ("bench", 83, 89, 0, 29)]
+add("inner_thigh.assisted",
+    copenhagen(25, (52, 5, 24), 0, hold=350, move=1500),
+    copenhagen(40, (52, 5, 24), 0, hold=2600, move=1500),
+    props=BENCH, yaw=20)
+add("inner_thigh.short",
+    copenhagen(23, (50, 6, 6), 340, hold=300, move=1500),
+    copenhagen(40.5, (60, 17, 0), 340, hold=2600, move=1500),
+    props=BENCH, yaw=20)
+add("inner_thigh.short_raise",
+    copenhagen(40.5, (60, 17, 0), 340, hold=400, move=2000),
+    copenhagen(20, (48, 6, 4), 340, hold=300, move=2000),
+    props=BENCH, yaw=28)
 
-
-MOTIONS["outer_hip.side_raise"] = motion(
-    side_lying(0, -75, hold=250, move=900),
-    side_lying(38, -40, hold=400, move=1300),
-)
-
-
-# On the step on the far leg; the near hip drops and lifts.
-def hike(torso, near_y, **kw):
-    a = math.radians(torso - 90)
-    hip = (-9 + 8 * math.cos(a), 105 + 8 * math.sin(a))
-    x, y = hip
-    return pose(hip, torso, (x + 12, y + 6), (10, near_y), hand2=(-47, 122), foot2=(-9, 22), elbow=1, elbow2=1,
-                knee=1, knee2=-1, toe=-30, toe2=210, head=90 - torso, **kw)
-
-
-MOTIONS["outer_hip.hip_hike"] = motion(
-    hike(91, 25, hold=450, move=1200),
-    hike(80, 19, hold=300, move=1200),
-    props=[("bench", -46, 1, 0, 18), ("wall", -50)], view="front",
-)
-
-
-# Facing us beside a wall at the right: the near knee lifts and presses into it.
-def press(thigh, shin, **kw):
-    return pose((0, 87), 90, angles(285, 245), angles(thigh, shin), hand2=angles(255, 295), foot2=angles(270, 270),
-                toe=-30, toe2=210, **kw)
-
-
-MOTIONS["outer_hip.wall_press"] = motion(
-    press(292, 265, hold=200, move=1300),
-    press(355, 265, hold=2600, move=1300),
-    props=[("wall", 58)], view="front",
-)
-
-
-# Side plank on the forearm (hand at (-77, 2)) and the bottom knee; the top (orange) leg rises.
-def knee_plank(leg, **kw):
-    return pose((-1.7, 17), 165, (-77, 2), angles(leg, leg), hand2=angles(347, 347), foot2=angles(345, 125),
-                elbow=1, head=-10, toe=leg - 80, toe2=110, **kw)
-
-
-MOTIONS["outer_hip.knee_lift"] = motion(
-    knee_plank(358, hold=300, move=900),
-    knee_plank(33, hold=450, move=1200),
-)
-
-
-def full_plank(leg, **kw):
-    return pose((-1.0, 21), 169.6, (-77, 2), angles(leg, leg), hand2=angles(352, 352), foot2=angles(349.6, 349.6),
-                elbow=1, head=-10, toe=leg - 80, toe2=40, **kw)
-
-
-MOTIONS["outer_hip.full_lift"] = motion(
-    full_plank(353, hold=300, move=900),
-    full_plank(25, hold=450, move=1200),
-)
 
 # --------------------------------------------------------------------------------------------- lower leg
-MOTIONS["lower_leg.bent_knee"] = motion(
-    pose((-7, 79), 80, (47, 120), (-2, 4), toe=0, elbow=-1, hold=200, move=800),
-    pose((-0.5, 89.3), 80, (47, 120), (4.5, 14.3), toe=-60, elbow=-1, hold=500, move=1500),
-    props=[("wall", 49)],
-)
-MOTIONS["lower_leg.tiptoe_hold"] = motion(
-    pose((-2, 87), 90, (47, 124), (-2, 4), toe=0, elbow=-1, hold=200, move=1100),
-    pose((4.5, 97.5), 90, (47, 124), (4.5, 14.5), toe=-60, elbow=-1, hold=2600, move=1100),
-    props=[("wall", 49)],
-)
+# Hands on a wall, knees softly bent all the way.
+def bent(ankle, hip, toe, **kw):
+    return pose(hip, 82, (42, 116, 14), ankle, hand2=(42, 116, -14), toe=toe, elbow=-1, flare=25, splay=4,
+                head=4, **kw)
 
 
-def calf_wall(hip, near, far, toe, toe2, **kw):
-    return pose(hip, 90, (47, 122), near, foot2=far, toe=toe, toe2=toe2, elbow=-1, **kw)
+add("lower_leg.bent_knee",
+    bent(FLAT_HEEL, (-9, 79), 0, hold=300, move=900),
+    bent(HIGH_HEEL, (-2.4, 90.2), -60, hold=600, move=1400),
+    props=[("wall", 44)], yaw=-26)
 
 
-# Up on both, one foot away, slowly down on the other.
-MOTIONS["lower_leg.two_up_one_down"] = motion(
-    calf_wall((-2, 87), (-2, 4), (-2, 4), 0, 0, hold=300, move=800),
-    calf_wall((4.5, 97.3), (4.5, 14.3), (4.5, 14.3), -60, -60, hold=200, move=500),
-    calf_wall((4.5, 97.3), (4.5, 14.3), (-24, 36), -60, -100, hold=250, move=3400),
-    calf_wall((-2, 87), (-2, 4), (-30, 28), 0, -100, hold=200, move=600),
-    props=[("wall", 49)], loop="round",
-)
-MOTIONS["lower_leg.wall_sit_raise"] = motion(
-    pose((-2, 52), 90, angles(268, 275), (40, 4), toe=0, elbow=-1, hold=300, move=800),
-    pose((-2, 52), 90, angles(268, 275), (44.6, 13.5), toe=-52, elbow=-1, hold=500, move=1200),
-    props=[("wall", -13)],
-)
-MOTIONS["lower_leg.single_bent_knee"] = motion(
-    pose((-7, 79), 80, (47, 120), (-2, 4), foot2=angles(285, 185), toe=0, elbow=-1, hold=200, move=800),
-    pose((-0.5, 89.3), 80, (47, 120), (4.5, 14.3), foot2=angles(285, 185), toe=-60, elbow=-1, hold=500, move=1600),
-    props=[("wall", 49)],
-)
-
-# --------------------------------------------------------------------------------------------- glute kickback
+def tip(ankle, hip_y, toe, **kw):
+    return pose((ankle[0], hip_y), 90, (43, 128, 14), ankle, hand2=angles(268, 276, 7), toe=toe, elbow=-1, flare=35,
+                splay=4, **kw)
 
 
-# Face down, head right, forehead on the hands.
-def prone(thigh, shin, **kw):
-    return pose((0, 9), 0, angles(352, 168), angles(thigh, shin), foot2=angles(180, 180), head=-4, toe2=195, **kw)
+add("lower_leg.tiptoe_hold",
+    tip(FLAT_HEEL, 86.8, 0, hold=300, move=1000),
+    tip(HIGH_HEEL, 98, -60, hold=2600, move=300),
+    tip((4.5, 14.8), 97.6, -59, hold=900, move=1200),
+    props=[("wall", 45)], yaw=-38)
 
 
-MOTIONS["glute_kickback.prone_lift"] = motion(
-    prone(180, 92, hold=250, move=800),
-    prone(167, 80, hold=600, move=900),
-)
+# Up on both, lift the far foot, lower slowly on the near one, put the far foot back.
+def two_one(ankle, hip_y, toe, far, toe2, **kw):
+    return pose((ankle[0], hip_y), 90, (41, 122, 12), (*ankle, 6), hand2=(41, 122, -12), foot2=far, toe=toe,
+                toe2=toe2, elbow=-1, splay=4, **kw)
 
 
-# Hands and knees: the far knee stays under the hip.
-def quadruped(thigh, shin, toe, **kw):
-    return pose((0, 48), 10, (50, 2), angles(thigh, shin), foot2=angles(270, 180), elbow=-1, head=4, toe=toe,
-                toe2=190, **kw)
+add("lower_leg.two_up_one_down",
+    two_one(FLAT_HEEL, 86.8, 0, (-2, 4, -6), 0, hold=300, move=800),
+    two_one(HIGH_HEEL, 98, -60, (4.6, 15.2, -6), -60, hold=250, move=450),
+    two_one(HIGH_HEEL, 98, -60, (-20, 30, -8), -100, hold=350, move=3200),
+    two_one(FLAT_HEEL, 86.8, 0, (-24, 24, -8), -100, hold=250, move=500),
+    props=[("wall", 44)], yaw=-32, loop="round")
 
 
-MOTIONS["glute_kickback.kneeling"] = motion(
-    quadruped(270, 180, 190, hold=250, move=900),
-    quadruped(184, 96, None, hold=450, move=1100),
-)
-MOTIONS["glute_kickback.straight_leg"] = motion(
-    quadruped(208, 208, 222, hold=250, move=900),
-    quadruped(181, 181, 250, hold=450, move=1100),
-)
-MOTIONS["glute_kickback.plank_lift"] = motion(
-    pose(**PUSH_TOP, hold=300, move=900),
-    pose((-6.6, 39), 21.2, (44, 2), (-88.8, 27.5), foot2=TOES, elbow=-1, toe=-105, toe2=-60, hold=700, move=900),
-)
-MOTIONS["glute_kickback.raised_plank_lift"] = motion(
-    pose((-4.8, 51.6), 5, (47, 2), (-87, 44.4), elbow=-1, toe=-35, hold=300, move=900),
-    pose((-4.8, 51.6), 5, (47, 2), (-86.5, 64), foot2=(-87, 44.4), elbow=-1, toe=-100, toe2=-35, hold=700, move=900),
-    props=[("bench", -108, -70, 0, 35)],
-)
+def chair(ankle, toe, **kw):
+    return pose((-2, 62), 90, angles(268, 274, 9), (*ankle, 10), foot2=(*ankle, -10), toe=toe, elbow=-1, splay=6, **kw)
+
+
+add("lower_leg.wall_sit_raise",
+    chair((31, 4), 0, hold=300, move=900),
+    chair((37.6, 15.2), -60, hold=600, move=1300),
+    props=[("wall", -13)], yaw=44)
+
+
+def one_bent(ankle, hip, toe, **kw):
+    return pose(hip, 81, (42, 114, 14), (*ankle, 5), hand2=(42, 114, -14), foot2=angles(285, 190), toe=toe, elbow=-1,
+                flare=25, splay=4, head=4, **kw)
+
+
+add("lower_leg.single_bent_knee",
+    one_bent(FLAT_HEEL, (-11, 77), 0, hold=300, move=900),
+    one_bent(HIGH_HEEL, (-4.4, 88.2), -60, hold=600, move=1600),
+    props=[("wall", 44)], yaw=-40)
+
 
 # --------------------------------------------------------------------------------------------- bench squat
-CHAIR = ("bench", -60, -20, 0, 37)
-MOTIONS["bench_squat.sit_stand"] = motion(
-    pose((4, 87), 90, angles(280, 290), (6, 4), toe=0, elbow=-1, hold=300, move=1000),
-    pose((-24, 50), 54, AHEAD, (6, 4), toe=0, elbow=-1, move=500),
-    pose((-30, 46), 80, AHEAD, (6, 4), toe=0, elbow=-1, hold=350, move=500),
-    props=[CHAIR],
-)
+SEAT = ("bench", -62, -22, 0, 43)
 
 
-def staggered(hip, torso, arm, **kw):
-    return pose(hip, torso, arm, (-4, 4), foot2=(22, 4), toe=0, toe2=0, elbow=-1, **kw)
+def bench_path(near, fars, toes, arms, yaw=30, props=()):
+    """Stand, hips back, sit tall, lean in, lift off. fars and toes: the far leg in each of the five."""
+    spots = [  # hip, torso, head, hold, move
+        ((0, 86), 90, 0, 350, 800),       # standing
+        ((-18, 67), 62, 16, 0, 800),      # hips back and down
+        ((-29, 52), 80, 6, 450, 450),     # sitting
+        ((-29, 52), 56, 20, 0, 400),      # lean forward
+        ((-19, 61), 55, 20, 0, 800),      # seat leaves the bench
+    ]
+    out = [pose(hip, torso, foot=near, foot2=fars[i], toe=0, toe2=toes[i], head=head, hold=hold, move=move,
+                knee_flare=14, **arms[i]) for i, (hip, torso, head, hold, move) in enumerate(spots)]
+    return motion(*out, props=[SEAT, *props], loop="round", yaw=yaw)
 
 
-# Orange: the rear (working) leg.
-MOTIONS["bench_squat.staggered"] = motion(
-    staggered((3, 85), 90, angles(280, 290), hold=300, move=1100),
-    staggered((-23, 50), 52, AHEAD, move=500),
-    staggered((-29, 46), 76, AHEAD, hold=350, move=500),
-    props=[CHAIR],
-)
+def reach_arms(*at):
+    return [dict(hand=angles(a, a + 6, 2), elbow=-1) for a in at]
 
 
-def kickstand(hip, torso, arm, **kw):
-    return pose(hip, torso, arm, (4, 4), foot2=(16, 12), toe=0, toe2=-55, elbow=-1, **kw)
+FORWARD = (272, 352, 345, 355, 355)
+MOTIONS["bench_squat.sit_stand"] = bench_path((5, 4, 10), [(5, 4, -10)] * 5, [0] * 5, reach_arms(*FORWARD))
+MOTIONS["bench_squat.staggered"] = bench_path((-1, 4, 10), [(21, 4, -10)] * 5, [0] * 5, reach_arms(*FORWARD), yaw=38)
+MOTIONS["bench_squat.kickstand"] = bench_path((8, 4, 7), [(-2, 12, -16)] * 5, [-55] * 5, reach_arms(*FORWARD), yaw=46)
+
+GRIP = dict(hand=(31, 96, 9), hand2=(31, 96, -1), elbow=-1, flare=12)
+MOTIONS["bench_squat.supported"] = bench_path(
+    (5, 4, 6), [angles(296, 290, 3), angles(332, 328, 8), angles(342, 336, 9), angles(345, 340, 9), angles(340, 334, 9)],
+    [0, 30, 45, 50, 50], [GRIP] * 5, yaw=34, props=[("pole", 35)])
+MOTIONS["bench_squat.full"] = bench_path(
+    (5, 4, 6), [angles(298, 294, 3), angles(348, 348, 9), angles(2, 2, 9), angles(2, 2, 9), angles(2, 2, 9)],
+    [15, 70, 80, 80, 80], reach_arms(300, 355, 350, 358, 358), yaw=34)
 
 
-MOTIONS["bench_squat.kickstand"] = motion(
-    kickstand((3, 87), 90, angles(280, 290), hold=300, move=1100),
-    kickstand((-23, 50), 50, AHEAD, move=500),
-    kickstand((-29, 46), 76, AHEAD, hold=350, move=500),
-    props=[CHAIR],
-)
+# --------------------------------------------------------------------------------------------- balance
+# Feet in one line, the front heel against the back toes.
+def tandem(x, torso, near, **kw):
+    return pose((x, 85.5), torso, angles(266, 278, 9), near, foot2=(-9, 4, 0), toe=0, toe2=0, elbow=-1, splay=0, **kw)
 
 
-def one_leg(hip, torso, arm, thigh, shin, **kw):
-    return pose(hip, torso, arm, (4, 4), foot2=angles(thigh, shin), toe=0, elbow=-1, **kw)
+add("balance.tandem_stance",
+    tandem(-7, 90, (-6, 4, 14), hold=300, move=500),
+    tandem(-4, 89, (2, 15, 7), move=500),
+    tandem(-1, 90, (8, 4, 0), hold=2600, move=900),
+    tandem(-0.3, 89.2, (8, 4, 0), hold=200, move=900),
+    props=[("wall", 44)], yaw=36)
 
 
-MOTIONS["bench_squat.supported"] = motion(
-    one_leg((3, 87), 90, (37, 106), 288, 278, hold=300, move=1400),
-    one_leg((-24, 50), 58, (37, 106), 355, 338, move=700),
-    one_leg((-29, 46), 76, (37, 106), 8, 345, hold=350, move=700),
-    props=[CHAIR, ("pole", 40)],
-)
-MOTIONS["bench_squat.full"] = motion(
-    one_leg((3, 87), 90, angles(290, 300), 290, 290, toe2=15, hold=300, move=1400),
-    one_leg((-23, 50), 46, AHEAD, 2, 2, toe2=75, move=700),
-    one_leg((-29, 46), 72, AHEAD, 8, 8, toe2=80, hold=350, move=700),
-    props=[CHAIR],
-)
+def one_leg(y, torso, free, arms, toe=None, stand=4, **kw):
+    return pose((0, y), torso, foot=free, foot2=(0, stand, -5), toe=toe, toe2=0, splay=6, **arms, **kw)
 
 
-# --------------------------------------------------------------------------------------------- ham curl
-def lying(hip_y, near, far=None, toe=35, toe2=35, **kw):
-    """Shoulders stay at (-50, 9) on the floor; the hips are as high as hip_y."""
-    a = math.degrees(math.asin(max(0, hip_y - 9) / 50))
-    hip = (-50 + 50 * math.cos(math.radians(a)), hip_y)
-    return pose(hip, 180 + a, FLAT, near, foot2=far or near, toe=toe, toe2=toe2, head=-a, **kw)
+TOUCH = dict(hand=(45, 118, 14), hand2=angles(264, 278, 9), elbow=-1, flare=20)
+add("balance.wall_stance",
+    one_leg(86, 90, (0, 4, 8), TOUCH, toe=0, hold=300, move=900),
+    one_leg(85.5, 90, angles(266, 208), TOUCH, hold=2600, move=900),
+    one_leg(85.5, 89.3, angles(266, 209), TOUCH, hold=200, move=900),
+    props=[("wall", 47)], yaw=36)
 
 
-MOTIONS["ham_curl.heel_bridge"] = motion(
-    lying(9, (52, 5), hold=250, move=1300),
-    lying(27.5, (52, 5), hold=2600, move=1300),
-)
-MOTIONS["ham_curl.walkout"] = motion(
-    lying(29, (40, 5), hold=250, move=400),
-    lying(29, (49, 15), (40, 5), move=400),
-    lying(27, (57, 5), (40, 5), move=400),
-    lying(27, (57, 5), (57, 15), move=400),
-    lying(23, (57, 5), (73, 5), move=400),
-    lying(20, (73, 5), (73, 5), hold=350, move=400),
-)
-MOTIONS["ham_curl.negative"] = motion(
-    lying(31, (36, 6), hold=350, move=4000),
-    lying(9, (83, 6), toe=60, toe2=60, hold=250, move=1000),
-    lying(9, (36, 6), hold=200, move=700),
-    props=[("slider_feet",)], loop="round",
-)
-MOTIONS["ham_curl.alternating"] = motion(
-    lying(23, (73, 6), move=900),
-    lying(25, (38, 6), (73, 6), hold=150, move=900),
-    lying(23, (73, 6), move=900),
-    lying(25, (73, 6), (38, 6), hold=150, move=900),
-    props=[("slider_feet",)], loop="round",
-)
-MOTIONS["ham_curl.single_negative"] = motion(
-    lying(30, (38, 6), hold=250, move=600),
-    lying(30, (38, 6), (26, 50), toe2=110, hold=200, move=3200),
-    lying(11, (81, 6), (28, 46), toe=60, toe2=110, hold=250, move=900),
-    lying(9, (38, 6), hold=200, move=700),
-    props=[("bench", 28, 94, 0, 1.5)], loop="round",
-)
+def free_arms(near, far, out):
+    return dict(hand=angles(near - 6, near + 6, out), hand2=angles(far - 6, far + 6, out), elbow=-1)
+
+
+add("balance.single_stance",
+    one_leg(86, 90, (0, 4, 8), free_arms(270, 270, 9), toe=0, hold=300, move=900),
+    one_leg(85.5, 90, angles(318, 260), free_arms(275, 272, 20), hold=2600, move=1100),
+    one_leg(85.5, 88.8, angles(319, 262), free_arms(280, 267, 24), hold=200, move=1100),
+    props=[("wall", 58)], yaw=40)
+
+add("balance.soft_surface",
+    one_leg(92, 90, (0, 10, 8), free_arms(270, 270, 12), toe=0, stand=10, hold=300, move=900),
+    one_leg(90.5, 91, angles(284, 236), free_arms(292, 254, 42), stand=10, hold=900, move=800),
+    one_leg(90.5, 87.5, angles(281, 232), free_arms(268, 276, 50), stand=10, hold=900, move=800),
+    one_leg(90.5, 89.5, angles(283, 235), free_arms(284, 262, 45), stand=10, hold=700, move=800),
+    props=[("bench", -15, 22, 0, 6), ("wall", 58)], yaw=44)
+
+
+# Standing on the far leg, the near toe taps in front, to the side and behind.
+def clock(x, torso, foot, **kw):
+    return pose((x, 82), torso, foot=foot, foot2=(0, 4, -5), toe=-55, toe2=0, splay=6, **on_hips(x, 82), **kw)
+
+
+HOME = (2, 14, 9)
+add("balance.clock_reach",
+    clock(0, 90, HOME, hold=200, move=700),
+    clock(-1, 93, (42, 11.5, 9), hold=300, move=700),
+    clock(0, 90, HOME, move=700),
+    clock(0, 90, (2, 11.5, 48), hold=300, move=700),
+    clock(0, 90, HOME, move=700),
+    clock(1, 82, (-44, 11.5, 9), hold=300, move=700),
+    loop="round", props=[("wall", 58)], yaw=54)
+
+
+def turn(look, **kw):
+    return pose((0, 86), 90, (14, 93, 0), (13, 26, -8), hand2=(-14, 93, 0), foot2=(-4, 4, 0), look=look, elbow=1,
+                elbow2=-1, knee=1, knee_flare=55, knee2=-1, toe=-65, splay=12, **kw)
+
+
+add("balance.head_turn",
+    turn(0, hold=500, move=1100),
+    turn(68, hold=600, move=1100),
+    turn(0, hold=200, move=1100),
+    turn(-68, hold=600, move=1100),
+    loop="round", view="front", props=[("wall", 52)], yaw=9)
