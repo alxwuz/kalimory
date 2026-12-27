@@ -138,21 +138,22 @@ add("lunge.reverse",
     yaw=30)
 
 
-# Walking forward on the spot, as on a treadmill: the legs take turns in front.
-def walk(y, near, far, toe, toe2, **kw):
-    return pose((0, y), 88, foot=(*near, 9), foot2=(*far, -9), toe=toe, toe2=toe2, **on_hips(0, y), **kw)
+# Walking forward, one stride of 90 for each leg. The front foot stays where it lands until it is the back foot and its
+# heel has come up: the ball keeps its place, so the ankle then stands 7 further on.
+def walk(x, y, near, far, toe, toe2, **kw):
+    return pose((x, y), 88, foot=(*near, 9), foot2=(*far, -9), toe=toe, toe2=toe2, **on_hips(x, y), **kw)
 
 
 add("lunge.walking",
-    walk(47, (40, 4), (-43, 13), 0, -70, hold=200, move=600),
-    walk(74, (14, 4), (-34, 14), 0, -66, move=350),
-    walk(85, (-1, 4), (-6, 22), 0, -40, move=350),
-    walk(72, (-15, 5), (30, 8), -18, -4, move=550),
-    walk(47, (-43, 13), (40, 4), -70, 0, hold=200, move=600),
-    walk(74, (-34, 14), (14, 4), -66, 0, move=350),
-    walk(85, (-6, 22), (-1, 4), -40, 0, move=350),
-    walk(72, (30, 8), (-15, 5), -4, -18, move=550),
-    loop="round", yaw=34)
+    walk(0, 47, (40, 4), (-43, 13), 0, -70, hold=200, move=600),
+    walk(26, 72, (40, 4), (-12, 17), 0, -62, move=350),
+    walk(45, 84.5, (40, 4), (37, 24), 0, -30, move=350),
+    walk(66, 76, (42, 8), (96, 15), -28, 4, move=550),
+    walk(90, 47, (47, 13), (130, 4), -70, 0, hold=200, move=600),
+    walk(116, 72, (78, 17), (130, 4), -62, 0, move=350),
+    walk(135, 84.5, (127, 24), (130, 4), -30, 0, move=350),
+    walk(156, 76, (186, 15), (132, 8), 4, -28, move=550),
+    loop="round", travel=180, yaw=34)
 
 
 # Facing us, hands together in front of the chest; the far foot stays, the near foot steps out.

@@ -41,6 +41,25 @@ class ExerciseMotionTest {
         }
     }
 
+    @Test fun `what crosses the floor does not slide on it`() {
+        val crossing = motions.filterValues { it.travel != 0f }
+        assertTrue("$crossing", crossing.keys.containsAll(listOf("lunge.walking", "crawl.forward", "crawl.leopard")))
+        crossing.forEach { (id, m) ->
+            var before: Joints? = null
+            for (t in 0 until m.duration step 16) {
+                val now = m.at(t)
+                // On the ground, a hand goes back exactly as far as the camera goes on.
+                before?.let { last ->
+                    val on = m.along(t) - m.along(t - 16)
+                    for (i in 0..1) if (now.arms[i].end.y < 2.1f && last.arms[i].end.y < 2.1f) assertEquals("$id at $t", last.arms[i].end.x - on, now.arms[i].end.x, 0.05f)
+                }
+                before = now
+            }
+            // The last moment runs into the first.
+            assertTrue("$id: the loop jumps", m.at(m.duration - 1).corners.zip(m.at(0).corners) { a, b -> gap(a, b) }.max() < 1f)
+        }
+    }
+
     @Test fun `limbs keep their length all the way through`() = motions.forEach { (id, m) ->
         moments(m).forEach { j ->
             val bones = j.arms.flatMap { listOf(28f to gap(it.root, it.joint), 27f to gap(it.joint, it.end)) } + j.legs.flatMap { listOf(42f to gap(it.root, it.joint), 41f to gap(it.joint, it.end)) }

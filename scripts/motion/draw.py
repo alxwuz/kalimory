@@ -433,6 +433,14 @@ def picture(m, moment, moments, hot, size=(300, 260), colors=LIGHT, title=""):
         w, high = w * pen.scale, max(w * .2, 9) * pen.scale
         pts = [(x + w * math.cos(a), y + high * math.sin(a)) for a in [math.pi * 2 * k / 40 for k in range(40)]]
         pen.d.polygon(pts, fill=colors["floor"])
+        if m["travel"]:
+            # Lines across the way, fixed to the ground, so the ground is seen to pass by.
+            gap = abs(m["travel"]) / max(1, round(abs(m["travel"]) / 26))
+            def line(d):
+                for k in range(-12, 13):
+                    at_ = k * gap + j["along"]
+                    d.line([pen.at((at_, -4, -60)), pen.at((at_, -4, 60))], fill=255, width=int(1.6 * pen.scale))
+            pen.clipped(lambda d: d.polygon(pts, fill=255), mixc(colors["floor"], colors["shadow"], .8), line)
         def down(p): return (p[0], -4, p[2])
         lift = lambda p: max(.35, 1 - p[1] / 150)
         ground = [(down(j["hip"]), 11 * lift(j["hip"])), (down(j["neck"]), 12 * lift(j["neck"])), (down(j["head"]), 9 * lift(j["head"]))]

@@ -30,6 +30,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.round
 import kotlin.math.sign
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -89,16 +90,16 @@ private const val SMALLEST_CLOSE = 46f
  * [hot] says how hard each muscle works: 1 for those doing the work, less for those that help. A [still] picture is
  * small: it is framed on its own and leaves out the ground and the soft light.
  */
-internal fun DrawScope.drawFigure(motion: ExerciseMotion, joints: Joints, hot: Map<Muscle, Float>, colors: FigureColors, still: Boolean) {
+internal fun DrawScope.drawFigure(motion: ExerciseMotion, joints: Joints, hot: Map<Muscle, Float>, colors: FigureColors, still: Boolean, along: Float = 0f) {
     val (left, bottom, right, top) = if (still) motion.stillBounds else motion.bounds
     val fit = if (still) 1f else .94f
     val scale = min(min(size.width * fit / (right - left), size.height * fit / (top - bottom)), size.height / (if (motion.close) SMALLEST_CLOSE else if (still) SMALLEST_STILL else SMALLEST_VIEW))
-    FigurePainter(this, motion, joints, hot, colors, still, scale, Offset((left + right) / 2, (bottom + top) / 2)).paint(left, right)
+    FigurePainter(this, motion, joints, hot, colors, still, along, scale, Offset((left + right) / 2, (bottom + top) / 2)).paint(left, right)
 }
 
 private class FigurePainter(
     private val scope: DrawScope, private val motion: ExerciseMotion, private val j: Joints, private val hot: Map<Muscle, Float>,
-    private val c: FigureColors, private val still: Boolean, private val scale: Float, private val middle: Offset,
+    private val c: FigureColors, private val still: Boolean, private val along: Float, private val scale: Float, private val middle: Offset,
 ) {
     private val camera: Camera = motion.camera
     /** What to paint, with how near it is. */
@@ -488,7 +489,9 @@ private class FigurePainter(
         val wide = (right - left) / 2 + 4
         val middle = Offset(scope.size.width / 2, at(motion.poses.first().hip.copy(y = FLOOR)).y)
         val half = Size(wide * scale, max(wide * .2f, 9f) * scale)
-        scope.drawOval(c.floor, Offset(middle.x - half.width, middle.y - half.height), half * 2f)
+        val corner = Offset(middle.x - half.width, middle.y - half.height)
+        scope.drawOval(c.floor, corner, half * 2f)
+        if (motion.travel != 0f) lines(Path().apply { addOval(Rect(corner, half * 2f)) })
         val shadow = Path()
         // The higher a part is, the smaller its shadow.
         fun cast(vararg parts: Pair<Vec, Float>) = parts.toList().zipWithNext { (p, r), (q, s) ->
@@ -504,6 +507,14 @@ private class FigurePainter(
         j.arms.forEach { cast(it.root to 5f, it.joint to 4f, it.end to 4f) }
         j.legs.forEach { cast(it.root to 8f, it.joint to 6f, it.end to 5f) }
         scope.drawPath(shadow, c.shadow)
+    }
+
+    /** Lines across the way, fixed to the ground, so the ground is seen to pass by. A whole number of them fits one repetition. */
+    private fun lines(mat: Path) {
+        val gap = abs(motion.travel) / max(1f, round(abs(motion.travel) / 26))
+        scope.clipPath(mat) {
+            for (k in -12..12) (k * gap - along).let { drawLine(lerp(c.floor, c.shadow, .8f), at(Vec(it, FLOOR, -60f)), at(Vec(it, FLOOR, 60f)), 1.6f * scale) }
+        }
     }
 
     private fun rod(a: Vec, b: Vec, radius: Float = 2f, color: Color = c.gear, depth: Float = near((a + b) * .5f), joined: Boolean = false) {

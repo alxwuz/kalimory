@@ -10,6 +10,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -81,7 +82,10 @@ data class Pose(
     val free: List<Boolean>,
     /** For exercises of the hands: the ways the fingers and the thumb point, near hand first, and how far the fingers close. */
     val palms: List<Vec>? = null, val thumbs: List<Vec>? = null, val grip: Float = 0f,
-)
+) {
+    /** The same pose, further along the floor. */
+    fun moved(x: Float): Pose = Vec(x, 0f, 0f).let { by -> if (x == 0f) this else copy(hip = hip + by, hands = hands.map { it + by }, feet = feet.map { it + by }) }
+}
 
 /** An arm or a leg; [bend] is the side its middle joint points to. */
 data class Limb(val root: Vec, val joint: Vec, val end: Vec, val bend: Vec)
@@ -108,7 +112,7 @@ class Camera(yaw: Float) {
     private companion object { const val PITCH = 11f }
 }
 
-class ExerciseMotion(val facing: Boolean, val round: Boolean, val floor: Boolean, val mirror: Boolean, val close: Boolean, yaw: Float, val props: List<Prop>, val poses: List<Pose>) {
+class ExerciseMotion(val facing: Boolean, val round: Boolean, val floor: Boolean, val mirror: Boolean, val close: Boolean, val travel: Float, yaw: Float, val props: List<Prop>, val poses: List<Pose>) {
     /** From one pose to the next. [start] and [end] are 1 when the body keeps moving there and 0 when it comes to rest. */
     private class Move(val from: Pose, val to: Pose, val move: Int, val start: Float, val end: Float) { val hold get() = from.hold }
 
@@ -118,10 +122,10 @@ class ExerciseMotion(val facing: Boolean, val round: Boolean, val floor: Boolean
     private val path: List<Move> = run {
         // Passing through a pose without a hold keeps moving; a hold or a turning point brings the body to rest.
         fun speed(i: Int) = if (poses[i].hold > 0 || !round && (i == 0 || i == poses.lastIndex)) 0f else 1f
-        fun move(from: Int, to: Int, millis: Int) = Move(poses[from], poses[to], millis, speed(from), speed(to))
+        fun move(from: Int, to: Int, millis: Int, further: Float = 0f) = Move(poses[from], poses[to].moved(further), millis, speed(from), speed(to))
         when {
             poses.size < 2 -> emptyList()
-            round -> poses.indices.map { i -> move(i, (i + 1) % poses.size, poses[i].move) }
+            round -> poses.indices.map { i -> move(i, (i + 1) % poses.size, poses[i].move, if (i == poses.lastIndex) travel else 0f) }
             else -> (0 until poses.lastIndex).map { i -> move(i, i + 1, poses[i].move) } + (poses.lastIndex downTo 1).map { i -> move(i, i - 1, poses[i - 1].move) }
         }
     }
@@ -129,9 +133,13 @@ class ExerciseMotion(val facing: Boolean, val round: Boolean, val floor: Boolean
     /** One whole repetition, in milliseconds; 0 for a single pose. */
     val duration: Long = path.sumOf { (it.hold + it.move).toLong() }
 
+    /** How far the camera has gone along at a moment of the repetition: poses stand on the ground they cross. */
+    fun along(millis: Long): Float = if (travel == 0f || duration <= 0) 0f else travel * (millis % duration) / duration
+
     /** The most telling still: the pose furthest from where the movement starts. */
     val still: Joints by lazy {
-        val all = poses.map(::solve)
+        val starts = path.runningFold(0L) { t, leg -> t + leg.hold + leg.move }
+        val all = poses.mapIndexed { i, pose -> solve(if (travel == 0f) pose else pose.moved(-along(starts[i]))) }
         val start = all.first().corners
         all.maxBy { pose -> pose.corners.zip(start) { a, b -> (a - b).length }.sum() }
     }
@@ -139,6 +147,7 @@ class ExerciseMotion(val facing: Boolean, val round: Boolean, val floor: Boolean
     /** The same moment, or the start of the hold it falls in: while the body is still there is nothing to redraw. */
     fun settled(millis: Long): Long {
         if (duration <= 0) return 0
+        if (travel != 0f) return millis % duration
         var start = 0L
         val moment = millis % duration
         for (leg in path) {
@@ -151,11 +160,12 @@ class ExerciseMotion(val facing: Boolean, val round: Boolean, val floor: Boolean
 
     fun at(millis: Long): Joints {
         if (duration <= 0) return still
+        val back = -along(millis)
         var left = millis % duration
         for (leg in path) {
-            if (left < leg.hold) return solve(leg.from)
+            if (left < leg.hold) return solve(leg.from.moved(back))
             left -= leg.hold
-            if (left < leg.move) return solve(mix(leg.from, leg.to, ease(left.toFloat() / leg.move, leg.start, leg.end)))
+            if (left < leg.move) return solve(mix(leg.from, leg.to, ease(left.toFloat() / leg.move, leg.start, leg.end)).moved(back))
             left -= leg.move
         }
         return solve(poses.first())
@@ -190,6 +200,7 @@ class ExerciseMotion(val facing: Boolean, val round: Boolean, val floor: Boolean
         )
         fun travel(x: Vec, y: Vec, from: Vec, to: Vec, root: Vec, side: Int, half: Float): Vec {
             if (hypot(x.x - y.x, x.y - y.y) < PLANTED) return point(x, y)
+            if (travel != 0f) return step(x, y, t)
             val first = deg(atan2(x.y - from.y, x.x - from.x))
             var swing = turn(first, deg(atan2(y.y - to.y, y.x - to.x)))
             if (abs(swing) > HALF_TURN) {
@@ -306,6 +317,20 @@ class ExerciseMotion(val facing: Boolean, val round: Boolean, val floor: Boolean
         /** The near side is the first of each pair. */
         private fun sideOf(i: Int) = if (i == 0) 1f else -1f
 
+        /** Lower than this a hand or foot is on the floor, or coming up from it or down to it. */
+        private const val GROUND = 14f
+
+        /** A hand or foot on its way across the floor: it comes up before it moves on, and is over its place before it comes down. */
+        private fun step(x: Vec, y: Vec, t: Float): Vec {
+            val quarter = (t * PI / 2).toFloat()
+            val (over, up) = when {
+                x.y < GROUND && y.y > x.y + 1 -> t.pow(1.8f) to sin(quarter)
+                y.y < GROUND && x.y > y.y + 1 -> 1 - (1 - t).pow(1.8f) to 1 - cos(quarter)
+                else -> t to t
+            }
+            return Vec(x.x + (y.x - x.x) * over, x.y + (y.y - x.y) * up, x.z + (y.z - x.z) * over)
+        }
+
         /** From one angle to another, the short way round. */
         private fun turn(from: Float, to: Float) = (to - from + 540).mod(360f) - 180
 
@@ -357,7 +382,7 @@ object ExerciseMotions {
     /** One motion as stored: each pose is a flat row of [POSE_SIZE] numbers, in the order [pose] reads them. */
     @Serializable
     private class Stored(
-        val facing: Boolean = false, val round: Boolean = false, val floor: Boolean = true, val mirror: Boolean = false, val close: Boolean = false,
+        val facing: Boolean = false, val round: Boolean = false, val floor: Boolean = true, val mirror: Boolean = false, val close: Boolean = false, val travel: Float = 0f,
         val yaw: Float, val props: List<StoredProp> = emptyList(), val poses: List<List<Float>>,
         /** Per pose: both palms and both thumbs as directions, then the grip. */
         val hands: List<List<Float>>? = null,
@@ -379,7 +404,7 @@ object ExerciseMotions {
     fun parse(json: String): Map<String, ExerciseMotion> = Json.decodeFromString<Map<String, Stored>>(json).mapValues { (_, m) ->
         val poses = m.poses.map(::pose)
         val withHands = m.hands?.let { hands -> poses.zip(hands, ::handsOf) } ?: poses
-        ExerciseMotion(m.facing, m.round, m.floor, m.mirror, m.close, m.yaw, m.props.map { Prop(it.kind, it.at) }, withHands)
+        ExerciseMotion(m.facing, m.round, m.floor, m.mirror, m.close, m.travel, m.yaw, m.props.map { Prop(it.kind, it.at) }, withHands)
     }
 
     private fun handsOf(pose: Pose, row: List<Float>): Pose {

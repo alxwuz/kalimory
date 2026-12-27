@@ -659,20 +659,24 @@ add("explosive.clap_pull",
 # ------------------------------------------------------------------ crawl
 
 
-def _baby(hand, hand2, thigh, thigh2, lift=0, lift2=0, **kw):
-    """Hands and knees: thigh angles from the hip; lift raises that shin and knee."""
-    return pose((-21, 48), 9, (*hand, 16), angles(thigh, 180 - lift), hand2=(*hand2, -16),
-                foot2=angles(thigh2, 180 - lift2), toe=183 - lift, toe2=183 - lift2, elbow=-1, flare=10,
-                head=-6, **kw)
+# These cross the floor: a hand or foot keeps its x for as long as it is down, while the body moves on evenly.
+# Each pose is a quarter of the way: one diagonal pair stands while the other swings a whole stride.
 
 
-# Planted limbs slide back at an even pace while the other diagonal swings forward.
+def _baby(x, y, hand, hand2, knee, knee2, **kw):
+    """Hands and knees with the hip at x: hands and knees by where they are on the floor; an ankle lies a shin behind its knee."""
+    shin = lambda k: (k[0] - 41, k[1])
+    return pose((x - 21, y), 9 if y > 47 else 11, (*hand, 16), (*shin(knee), 8), hand2=(*hand2, -16), foot2=(*shin(knee2), -8),
+                toe=180, toe2=180, elbow=-1, flare=10, head=-6, move=420, **kw)
+
+
 add("crawl.hands_knees",
-    _baby((43, 2), (17, 2), 255, 287, move=420),
-    _baby((30, 2), (32, 14), 271, 270, lift=24, move=420),
-    _baby((17, 2), (43, 2), 287, 255, move=420),
-    _baby((32, 14), (30, 2), 270, 271, lift2=24, move=420),
-    loop="round", yaw=44)
+    _baby(0, 46, (43, 2), (17, 2), (-34, 6), (-8, 6)),
+    # The pelvis tips up on the side whose knee is on its way, which takes that knee off the floor.
+    _baby(13, 50.6, (43, 2), (45, 14), (-6, 17), (-8, 6), hip_tilt=20),
+    _baby(26, 46, (43, 2), (69, 2), (18, 6), (-8, 6)),
+    _baby(39, 50.6, (71, 14), (69, 2), (18, 6), (20, 17), hip_tilt=-20),
+    loop="round", travel=52, yaw=44)
 
 # Bear: knees under the hips, a little off the floor, on the balls of the feet.
 _BEAR_HIP = (-21, 55)
@@ -704,18 +708,26 @@ add("crawl.bear_lift",
     _bear(hand2=(34, 15), foot=(-62, 23), hold=700, move=600),
     loop="round", yaw=46)
 
-_walk = [
-    _bear(hand=(42, 2), hand2=(18, 2), foot=(-72, 10), foot2=(-50, 10), move=420),
-    _bear(hand=(30, 2), hand2=(31, 16), foot=(-60, 25), foot2=(-61, 10), move=420),
-    _bear(hand=(18, 2), hand2=(42, 2), foot=(-50, 10), foot2=(-72, 10), move=420),
-    _bear(hand=(31, 16), hand2=(30, 2), foot=(-61, 10), foot2=(-60, 25), move=420),
-]
-add("crawl.forward", *_walk, loop="round", yaw=42)
+
+
+def _prowl(x, hand, hand2, foot, foot2, **kw):
+    return _bear(hand=hand, hand2=hand2, foot=foot, foot2=foot2, hip=(_BEAR_HIP[0] + x, _BEAR_HIP[1]), **kw)
+
+
+add("crawl.forward",
+    _prowl(0, (42, 2), (18, 2), (-73, 10), (-49, 10), move=420),
+    _prowl(12, (42, 2), (43, 16), (-48, 25), (-49, 10), move=420),
+    _prowl(24, (42, 2), (66, 2), (-25, 10), (-49, 10), move=420),
+    _prowl(36, (67, 16), (66, 2), (-25, 10), (0, 25), move=420),
+    loop="round", travel=48, yaw=42)
 
 # The same steps run backwards, with a glance back under the body now and then.
-_back = [dict(_walk[i], head=h, move=m) for i, h, m in
-         ((0, -10, 500), (3, -34, 500), (2, -52, 500), (1, -34, 500))]
-add("crawl.backward", *_back, loop="round", yaw=16)
+add("crawl.backward",
+    _prowl(0, (42, 2), (18, 2), (-73, 10), (-49, 10), head=-10, move=500),
+    _prowl(-12, (19, 16), (18, 2), (-73, 10), (-72, 25), head=-34, move=500),
+    _prowl(-24, (-6, 2), (18, 2), (-73, 10), (-97, 10), head=-52, move=500),
+    _prowl(-36, (-6, 2), (-5, 16), (-96, 25), (-97, 10), head=-34, move=500),
+    loop="round", travel=-48, yaw=16)
 
 
 def _side(z, n=0, f=0, nf=0, ff=0, up=(), **kw):
@@ -726,31 +738,31 @@ def _side(z, n=0, f=0, nf=0, ff=0, up=(), **kw):
                  hip=(*_BEAR_HIP, z), move=420, **kw)
 
 
+# One step to the side and one back: a hand or foot is either down where it was or on its way.
 add("crawl.lateral",
     _side(-14, -14, -14, -14, -14),
-    _side(-8, 3, -14, -14, 3, up=("n", "ff")),
-    _side(0, 17, -14, -14, 17),
-    _side(8, 17, 3, 3, 17, up=("f", "nf")),
+    _side(-7, 0, -14, -14, 0, up=("n", "ff")),
+    _side(0, 14, -14, -14, 14),
+    _side(7, 14, 0, 0, 14, up=("f", "nf")),
     _side(14, 14, 14, 14, 14),
-    _side(8, 14, -3, -3, 14, up=("f", "nf")),
-    _side(0, 14, -17, -17, 14),
-    _side(-8, -3, -17, -17, -3, up=("n", "ff")),
+    _side(7, 14, 0, 0, 14, up=("f", "nf")),
+    _side(0, 14, -14, -14, 14),
+    _side(-7, 0, -14, -14, 0, up=("n", "ff")),
     loop="round", yaw=66)
 
 
-def _leo(hand, hand2, foot, foot2, **kw):
+def _leo(x, hand, hand2, foot, foot2):
     """Low and long: elbows bent by the ribs, knees bent out to the side just off the floor."""
-    return pose((-20, 30), 3, (*hand, 19), (foot[0], foot[1], foot[2]), hand2=(*hand2, -19),
-                foot2=(foot2[0], foot2[1], -foot2[2]), elbow=-1, flare=22, knee_flare=72, toe=-62, toe2=-62, head=10,
-                move=480, **kw)
+    return pose((x - 20, 30), 3, (*hand, 19), (*foot, 26), hand2=(*hand2, -19), foot2=(*foot2, -26), elbow=-1, flare=22,
+                knee_flare=72, toe=-62, toe2=-62, head=10, move=480)
 
 
 add("crawl.leopard",
-    _leo((50, 2), (22, 2), (-76, 10, 22), (-46, 10, 30)),
-    _leo((36, 2), (37, 13), (-61, 22, 30), (-61, 10, 24)),
-    _leo((22, 2), (50, 2), (-46, 10, 30), (-76, 10, 22)),
-    _leo((37, 13), (36, 2), (-61, 10, 24), (-61, 22, 30)),
-    loop="round", yaw=44)
+    _leo(0, (50, 2), (22, 2), (-75, 10), (-47, 10)),
+    _leo(14, (50, 2), (51, 13), (-46, 22), (-47, 10)),
+    _leo(28, (50, 2), (78, 2), (-19, 10), (-47, 10)),
+    _leo(42, (79, 13), (78, 2), (-19, 10), (10, 22)),
+    loop="round", travel=56, yaw=44)
 
 # ------------------------------------------------------------------ timed cardio
 

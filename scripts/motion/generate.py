@@ -44,6 +44,7 @@ for i in ids:
     if props: e["props"] = props
     e["poses"] = [row(p) for p in m["poses"]]
     if m["close"]: e["close"] = True
+    if m["travel"]: e["travel"] = short(m["travel"])
     if m["poses"][0]["fingers"]: e["hands"] = [[short(v) for way in p["fingers"] for v in way] + [short(p["grip"])] for p in m["poses"]]
     out[i] = e
 text = "{\n" + ",\n".join(f"{json.dumps(k)}:{json.dumps(v, separators=(',', ':'))}" for k, v in out.items()) + "\n}\n"

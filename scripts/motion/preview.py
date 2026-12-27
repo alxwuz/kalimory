@@ -18,7 +18,7 @@ def main():
         if i not in want and i.split(".")[0] not in want: continue
         for l in rig.problems(i,m): print(l)
         d=rig.duration(m); mom=[rig.at(m,d*k/24) for k in range(24)] if d else [rig.solve(m["poses"][0],m)]
-        js=[rig.at(m,d*k/n) for k in range(n)] if n and d else [rig.solve(p,m) for p in m["poses"]]
+        js=[rig.at(m,d*k/n) for k in range(n)] if n and d else [rig.solve(p,m) for p in rig.key_poses(m)]
         for k,j in enumerate(js): cells.append(draw.picture(m,j,mom,MUSCLES.get(i,{}),size,title=f"{i} {k+1}/{len(js)}"))
     cols=max(1,1620//size[0]); sh=Image.new("RGB",(size[0]*cols,size[1]*((len(cells)+cols-1)//cols)),"white")
     for k,c in enumerate(cells): sh.paste(c,(size[0]*(k%cols),size[1]*(k//cols)))

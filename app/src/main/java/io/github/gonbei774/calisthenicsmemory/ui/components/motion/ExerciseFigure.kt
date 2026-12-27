@@ -77,7 +77,7 @@ fun ExerciseAnimation(step: CatalogueStep, modifier: Modifier = Modifier, ratio:
             .background(colors.ground).clearAndSetSemantics {},
     ) {
         // Reading the time only while drawing keeps the rest of the screen from recomposing every frame.
-        Canvas(Modifier.fillMaxSize()) { drawFigure(motion, if (playing) motion.at(time) else motion.still, effort, colors, still = false) }
+        Canvas(Modifier.fillMaxSize()) { drawFigure(motion, if (playing) motion.at(time) else motion.still, effort, colors, still = false, along = if (playing) motion.along(time) else 0f) }
     }
 }
 

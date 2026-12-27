@@ -107,12 +107,16 @@ def pose(hip, torso, hand, foot, *, hand2=None, foot2=None, elbow=1, elbow2=None
                 sides=[s for _, s in hands + feet], flares=flares, toes=[toe, toe if toe2 is None and same_foot else toe2])
 
 
-def motion(*poses, props=(), view="side", loop="back", floor=True, yaw=None, mirror=False, close=False):
+def motion(*poses, props=(), view="side", loop="back", floor=True, yaw=None, mirror=False, close=False,
+           travel=0):
     """An animation. loop: "back" plays the poses forward then back again; "round" goes from the last to the first.
 
     yaw      where we look from: 0 = square on, positive = more from the front of a figure in a side view (we see its
              chest), negative = more from behind (its back). Default 28 in a side view, 20 facing us. Up to 60 when the
              movement needs it (a straddle, a wide grip); keep it small when the side line is the point.
+    travel   how far one repetition carries the body along x, for loop="round". Give the poses as they stand on the
+             ground they cross, so a planted hand or foot keeps its coordinates; the first pose comes again that much
+             further on. The camera goes along and marks on the floor pass by.
     close    frame the hands and forearms instead of the whole figure
     mirror   the figure looks left in a side view, or away from us (we see its back) when view="front"
     """
@@ -151,7 +155,8 @@ def motion(*poses, props=(), view="side", loop="back", floor=True, yaw=None, mir
             p["fingers"] = [tuple(map(float, v)) for v in (palm, thumb, palm2 or other(palm), thumb2 or other(thumb))]
     else:
         for p in out: p["fingers"] = None
-    m = dict(close=close, view=view, loop=loop, floor=floor, props=[list(p) for p in props], poses=out, mirror=mirror,
+    assert not travel or loop == "round"
+    m = dict(travel=travel, close=close, view=view, loop=loop, floor=floor, props=[list(p) for p in props], poses=out, mirror=mirror,
              yaw=(20 if facing else 28) if yaw is None else yaw)
     # A limb placed by angles in one pose and by its end in another travels between the places it really reaches.
     for k in range(4):
@@ -230,7 +235,7 @@ def solve(p, m):
         point = norm(add(point, tuple(v * s for v in hip_side) if facing else outward, math.tan(math.radians(p["splay"]))))
         out["arms"].append((shoulder, elbow, hand, arm_bend))
         out["legs"].append((socket, knee, ankle, leg_bend, point))
-    out["fingers"], out["grip"] = None, p["grip"]
+    out["fingers"], out["grip"], out["along"] = None, p["grip"], p.get("along", 0)
     if p["fingers"]:
         out["fingers"] = [(norm(p["fingers"][2 * i]), square(p["fingers"][2 * i + 1], norm(p["fingers"][2 * i]))) for i in (0, 1)]
     return out
@@ -275,6 +280,17 @@ def trunk(j, t):
     return c, w0 + (w1 - w0) * k, d0 + (d1 - d0) * k, s, f
 
 
+GROUND = 14
+
+
+def step(x, y, t):
+    """A hand or foot on its way across the floor: it comes up before it moves on, and is over its place before it comes down."""
+    over, up = t, t
+    if x[1] < GROUND and y[1] > x[1] + 1: over, up = t ** 1.8, math.sin(t * math.pi / 2)
+    elif y[1] < GROUND and x[1] > y[1] + 1: over, up = 1 - (1 - t) ** 1.8, 1 - math.cos(t * math.pi / 2)
+    return (x[0] + (y[0] - x[0]) * over, x[1] + (y[1] - x[1]) * up, x[2] + (y[2] - x[2]) * over)
+
+
 def mix(a, b, t, m):
     """Between two poses, t from 0 to 1.
 
@@ -297,6 +313,7 @@ def mix(a, b, t, m):
     def travel(x, y, from_, to, root, side, half):
         if math.hypot(x[0] - y[0], x[1] - y[1]) < 1.5:
             return pt(x, y)
+        if m.get("travel"): return step(x, y, t)
         first = math.degrees(math.atan2(x[1] - from_[1], x[0] - from_[0]))
         last = math.degrees(math.atan2(y[1] - to[1], y[0] - to[0]))
         turn = (last - first + 180) % 360 - 180
@@ -325,7 +342,7 @@ def path(m):
     ps = m["poses"]; n = len(ps)
     if n < 2: return []
     if m["loop"] == "round":
-        moves = [(ps[i], ps[(i + 1) % n], ps[i]["move"]) for i in range(n)]
+        moves = [(ps[i], ps[i + 1] if i + 1 < n else moved(ps[0], m["travel"]), ps[i]["move"]) for i in range(n)]
         turns = set()
     else:
         moves = [(ps[i], ps[i + 1], ps[i]["move"]) for i in range(n - 1)] + [(ps[i], ps[i - 1], ps[i - 1]["move"]) for i in range(n - 1, 0, -1)]
@@ -333,6 +350,21 @@ def path(m):
     # Passing through a pose without a hold keeps moving; a hold or the end of the movement brings the body to rest.
     def speed(p): return 0.0 if p["hold"] > 0 or id(p) in turns else 1.0
     return [(a, b, a["hold"], move, speed(a), speed(b)) for a, b, move in moves]
+
+
+def moved(p, x):
+    """The same pose, further along the floor."""
+    if not x: return p
+    on = lambda v: (v[0] + x, v[1], v[2])
+    return dict(p, hip=on(p["hip"]), hands=[on(v) for v in p["hands"]], feet=[on(v) for v in p["feet"]])
+
+
+def key_poses(m):
+    """The poses as the camera sees them, which travels along."""
+    out, t, d = [], 0, duration(m) or 1
+    for p in m["poses"]:
+        out.append(dict(moved(p, -m["travel"] * t / d), along=-m["travel"] * t / d)); t += p["hold"] + p["move"]
+    return out
 
 
 def ease(t, start, end):
@@ -344,11 +376,13 @@ def at(m, millis):
     """The joints at a moment of the repetition."""
     moves = path(m)
     if not moves: return solve(m["poses"][0], m)
-    left = millis % sum(h + v for _, _, h, v, *_ in moves)
+    whole = sum(h + v for _, _, h, v, *_ in moves)
+    left = millis % whole
+    along = -m["travel"] * left / whole
     for a, b, hold, move, s, e in moves:
-        if left < hold: return solve(a, m)
+        if left < hold: return solve(dict(moved(a, along), along=along), m)
         left -= hold
-        if left < move: return solve(mix(a, b, ease(left / move, s, e), m), m)
+        if left < move: return solve(dict(moved(mix(a, b, ease(left / move, s, e), m), along), along=along), m)
         left -= move
     return solve(m["poses"][0], m)
 
