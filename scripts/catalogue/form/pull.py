@@ -14,7 +14,7 @@ FORM = {
          "Keep your shoulders lightly active, not fully slack by your ears",
          "Tighten your stomach and keep your legs still",
          "Breathe slowly, start with about 10 seconds, then step back onto the box"],
-        ["Jumping up to the bar and swinging", "Hanging completely loose if your shoulders are very mobile or hurt",
+        ["Jumping up to the bar and swinging", "Hanging fully loose, mainly if your shoulders hurt or are very bendy",
          "Holding your breath"]),
     "pull.scapular": f(
         "A small pull using only your shoulder blades. It teaches the first part of every pull-up.",
@@ -97,7 +97,7 @@ FORM = {
     "pull.assisted_one_arm": f(
         "A pull-up mostly on one arm, with the other hand on a towel below the bar to help.",
         ["Hang a towel over the bar and hold the bar with your working hand",
-         "Hold the towel with your other hand, as low as you can manage",
+         "Hold the towel with your other hand, low enough that this arm is nearly straight at the top",
          "Pull your working shoulder down before you bend that elbow",
          "Drive the elbow to your side until your chin is over the bar, helping as little as you can",
          "Lower slowly to a straight arm, then change sides"],
@@ -387,7 +387,7 @@ FORM = {
         "Raise your tucked body from a hang until your back is level, keeping your arms straight.",
         ["Hang from the bar, hands shoulder width, palms facing away",
          "Pull your shoulders down and draw your knees to your chest",
-         "Press the straight-armed bar down towards your hips and lean back",
+         "Keep your arms straight, press the bar down towards your hips and lean back",
          "Stop when your back is level with the floor",
          "Lower slowly to a still hang and breathe before the next rep"],
         ["Bending your elbows", "Kicking or swinging to get level", "Letting your shoulders go slack"]),

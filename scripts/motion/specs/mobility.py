@@ -75,7 +75,7 @@ def sit(torso=90, hand=(24, 22, 17), hand2=None, e0=(8, 36, 27), e1=None, view="
 def _squat(hip, torso, hands, hold, move, knee_z=18, head=0):
     """Feet a little wider than the hips, toes out, knees out over them, hands together as a counterweight."""
     x, y = hands
-    p = pose(hip, torso, (x, y, 2.5), (0, 4, 13), hand2=(x, y, -2.5), foot2=(0, 4, -13), toe=0, splay=20, head=head,
+    p = pose(hip, torso, (x, y, 2.5), (0, 4, 13), hand2=(x, y, -2.5), foot2=(0, 4, -13), toe=0, toe2=0, splay=20, head=head,
              hold=hold, move=move)
     k = min(max((86 - hip[1]) / 60, 0), 1)
     return fit(p, k0=(8 + 15 * k, 44 - 8 * k, knee_z), k1=(8 + 15 * k, 44 - 8 * k, -knee_z),
@@ -122,7 +122,7 @@ add("flex_lower.pike_fold",
 
 def _compression(lift, torso, hold, move):
     """Hands flat outside the knees with the arms straight; only the heels leave the floor."""
-    p = pose((0, 9), torso, (40, 2, 17), angles(lift, lift), hand2=(40, 2, -17), foot2=angles(lift, lift), toe=62,
+    p = pose((0, 9), torso, (40, 2, 17), angles(lift, lift), hand2=(40, 2, -17), foot2=angles(lift, lift), toe=62, toe2=62,
              elbow=-1, flare=10, hold=hold, move=move, head=-4)
     return p
 
@@ -136,7 +136,7 @@ add("flex_lower.compression",
 def _straddle(torso, hands, hold, move, head=0, nod=0, curve=0):
     """Legs straight and wide, knees and toes up."""
     x, y, z = hands
-    return pose((0, 9), torso, (x, y, z), (43, 5, 78), hand2=(x, y, -z), foot2=(43, 5, -78), toe=92, elbow=1,
+    return pose((0, 9), torso, (x, y, z), (43, 5, 78), hand2=(x, y, -z), foot2=(43, 5, -78), toe=92, toe2=92, elbow=1,
                 flare=55, head=head, nod=nod, curve=curve, hold=hold, move=move, splay=4)
 
 
@@ -209,13 +209,13 @@ def _pass(a, out, hold=0, move=380, torso=90):
 add("flex_upper.dislocate",
     _pass(287, 24, hold=350, move=450), _pass(350, 25), _pass(45, 27), _pass(90, 29), _pass(135, 31),
     _pass(190, 31), _pass(242, 27, hold=350, move=450),
-    props=[("band_hands",)], yaw=44)
+    props=[("band_hands",)], yaw=30)
 
 
 def _angel(elbow_y, elbow_z, hand_y, hand_z, hold, move):
     """Back to the wall, backs of the arms on it: a goalpost that slides up."""
     p = pose((0, 85.3), 90, (-6, hand_y, hand_z), (10, 4, 10), hand2=(-6, hand_y, -hand_z), foot2=(10, 4, -10),
-             toe=0, hold=hold, move=move)
+             toe=0, toe2=0, hold=hold, move=move)
     return fit(p, e0=(-5, elbow_y, elbow_z), e1=(-5, elbow_y, -elbow_z))
 
 
@@ -305,8 +305,8 @@ def _blade(curve, head, hold, move):
 
 
 add("mobility_prep_upper.scapular_pushup",
-    _blade(-7.5, 6, 450, 900),
-    _blade(8, 1, 450, 900),
+    _blade(-3, -5, 450, 900),
+    _blade(3, 17, 450, 900),
     yaw=18)
 
 

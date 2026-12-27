@@ -26,7 +26,7 @@ def short(x):
 
 def row(p):
     """The order ExerciseMotions.pose reads."""
-    flat = [*p["hip"], *(p[k] for k in ("torso", "tilt", "twist", "hip_twist", "head", "nod", "look", "curve", "splay", "shrug", "hold", "move")),
+    flat = [*p["hip"], *(p[k] for k in ("torso", "tilt", "twist", "hip_twist", "head", "nod", "look", "curve", "splay", "shrug", "hip_tilt", "hold", "move")),
             *p["hands"][0], *p["hands"][1], *p["feet"][0], *p["feet"][1], *p["elbows"], *p["knees"],
             *(999 if t is None else t for t in p["toes"]), sum(1 << k for k, f in enumerate(p["free"]) if f)]
     return [short(v) for v in flat]

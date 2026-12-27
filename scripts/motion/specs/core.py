@@ -214,17 +214,17 @@ def _both(hip, thigh, shin, z=4):
     return (*a, z), (*a, -z)
 
 
-_T = _support(0, 2, 87, 66, 11)
+_T = _support(0, 2, 87, 52, 11)
 _tuck_n, _tuck_f = _both(_T, 58, 293)
 add("l_sit.tuck",
     _lsit((-10, 10), 72, (0, 2), (24, 5, 4), (24, 5, -4), 0, curve=6, hold=400, move=900),
-    _lsit(_T, 66, (0, 2), _tuck_n, _tuck_f, -15, curve=9, head=6, nod=-8, hold=2600, move=900),
+    _lsit(_T, 52, (0, 2), _tuck_n, _tuck_f, -15, curve=9, head=6, nod=-8, hold=2600, move=900),
     yaw=24)
 
 _out = (*at(_T, 2, 82.8), 7)
 add("l_sit.one_leg",
-    _lsit(_T, 66, (0, 2), _tuck_n, _tuck_f, -15, curve=9, head=6, hold=500, move=900),
-    _lsit(_T, 66, (0, 2), _out, _tuck_f, 14, -15, curve=9, head=6, nod=-8, hold=2600, move=1000),
+    _lsit(_T, 52, (0, 2), _tuck_n, _tuck_f, -15, curve=9, head=6, hold=500, move=900),
+    _lsit(_T, 52, (0, 2), _out, _tuck_f, 14, -15, curve=9, head=6, nod=-8, hold=2600, move=1000),
     yaw=30)
 
 _P = (-5, 45.6)
@@ -260,8 +260,8 @@ add("l_sit.manna",
     _vee(108, 110, 52, 6, head=-12, hold=400, move=600),
     _vee(104, 130, 84, 6, head=-18, move=600),
     _vee(99, 150, 112, 5, head=-24, move=600),
-    _vee(93, 174, 142, 3, head=-32, move=600),
-    _vee(88, 198, 173, 2, head=-40, hold=2600, move=1200),
+    _vee(93, 186, 138, 3, head=-32, move=600),
+    _vee(88, 206, 168, 2, head=-40, hold=2600, move=1200),
     yaw=20)
 
 # ---------------------------------------------------------------- front lever
@@ -862,13 +862,18 @@ def _knee_in(tuck, **kw):
     def between(a, b):
         return tuple(x + (y - x) * tuck for x, y in zip(a, b))
 
-    return _side(0, top_foot=between(straight, ankle_t), **kw), between(knee_s, knee_t)
+    # Halfway the knee comes forward toward us at hip height, so it never drops to the floor.
+    bulge = 4 * tuck * (1 - tuck)
+    knee = tuple(k + lift * bulge for k, lift in zip(between(knee_s, knee_t), (6, 12, 22)))
+    return _side(0, top_foot=between(straight, ankle_t), **kw), knee
 
 
 _ps = [_knee_in(0, hold=350, move=600), _knee_in(.5, move=600), _knee_in(1, hold=400, move=700), _knee_in(.5, move=700)]
 _m = add("twist_control.knee_tuck", *[p for p, _ in _ps], view="front", yaw=18, loop="round")
 _propped(_m)
 aim(_m, {3: [k for _, k in _ps]})
+# The straight leg keeps the knee turn of the bent one, so it starts bending forward.
+_m["poses"][0]["knees"][1] = _m["poses"][1]["knees"][1]
 
 _low_box = [("bench", -18, 10, 0, 24)]
 _UP = (-4, 30)
@@ -899,7 +904,7 @@ def _press_motion(step, hip, feet, knees, poses, toes=(None, None)):
     post = -82
     ps = [_press(hip, out, feet, toe=toes[0], toe2=toes[1], hold=h, move=mv) for out, h, mv in poses]
     y = hip[1] + 37
-    m = add(step, *ps, view="front", yaw=-38, props=[("pole", post), ("band_hand", post, y)])
+    m = add(step, *ps, view="front", yaw=-50, props=[("pole", post), ("band_hand", post, y)])
     neck_y = hip[1] + 50
     elbows = [None if out else ((17, neck_y - 26, -1), (-17, neck_y - 26, -1)) for out, _, _ in poses]
     aim(m, {0: [e and e[0] for e in elbows], 1: [e and e[1] for e in elbows]})

@@ -174,6 +174,8 @@ private class FigurePainter(
 
     // Body
 
+    private fun depthOf(l: Limb) = (near(l.root) + near(l.joint) * 2 + near(l.end)) / 4
+
     private fun arm(i: Int) {
         val l = j.arms[i]
         val far = near(l.root) < near(j.arms[1 - i].root) - 8
@@ -197,7 +199,7 @@ private class FigurePainter(
             shade(lower, skin)
             if (Muscle.FOREARMS in hot) scope.clipPath(limb) { drawPath(rounded(alongBone(l.joint, l.end, GRIP)), tone(Muscle.FOREARMS, heat, skin)) }
         }
-        val depth = (near(l.root) + near(l.joint) * 2 + near(l.end)) / 4
+        val depth = depthOf(l)
         if (palms != null) parts += max(depth, near(l.end)) + .5f to { fingers(i, palms[i], j.thumbs?.get(i) ?: j.up, skin) }
         parts += depth to {
             listOf(hand, upper, lower).forEach { fill(it, c.line, LINE) }
@@ -250,7 +252,7 @@ private class FigurePainter(
         val h = l.end
         val way = (l.end - l.joint).unit
         return when {
-            motion.floor && h.y < 6.5f && way.y < -.4f -> {
+            (motion.floor && h.y < 6.5f || onTop(h)) && way.y < -.4f -> {
                 val fingers = when {
                     j.up.y < -.7f -> -j.chestFront
                     j.up.y > .7f -> j.chestFront
@@ -264,6 +266,8 @@ private class FigurePainter(
             else -> listOf(Dot(at(h), 3f), Dot(at(h + way * 3.5f), 3.5f), Dot(at(h + way * 7f), 2.4f))
         }
     }
+
+    private fun onTop(h: Vec) = motion.props.any { (kind, v) -> kind == PropKind.BENCH && h.x > v[0] - 3 && h.x < v[1] + 3 && h.y - v[3] in -2f..5f }
 
     private fun holds(h: Vec) = motion.props.any { (kind, v) ->
         when (kind) {
@@ -319,7 +323,9 @@ private class FigurePainter(
             fill(shoe, c.shoe)
             shade(shoe, c.shoe, .18f)
         }
-        parts += (near(l.root) + near(l.joint) * 2 + near(l.end)) / 4 to {
+        // Between parallel bars the legs are behind the near one.
+        val between = abs(l.end.z) < 14 && motion.props.any { it.kind == PropKind.PARALLEL }
+        parts += (if (between) min(depthOf(l), depthOf(j.arms[0]) - .2f) else depthOf(l)) to {
             listOf(shoe, shin, thigh).forEach { fill(it, c.line, LINE) }
             if (near(l.end) >= near(l.root)) {
                 drawThigh()
@@ -500,10 +506,11 @@ private class FigurePainter(
         scope.drawPath(shadow, c.shadow)
     }
 
-    private fun rod(a: Vec, b: Vec, radius: Float = 2f, color: Color = c.gear, depth: Float = near((a + b) * .5f)) {
-        val dots = listOf(Dot(at(a), radius), Dot(at(b), radius))
+    private fun rod(a: Vec, b: Vec, radius: Float = 2f, color: Color = c.gear, depth: Float = near((a + b) * .5f), joined: Boolean = false) {
+        // The second part of a bar is painted a little way into the first, so no seam shows.
+        val dots = listOf(Dot(at(if (joined) a + (a - b).unit * 3f else a), radius), Dot(at(b), radius))
         parts += depth to {
-            fill(dots, c.line, .5f)
+            fill(listOf(Dot(at(a), radius), dots[1]), c.line, .5f)
             fill(dots, color)
             if (!still) fill(dots.map { Dot(Offset(it.at.x, it.at.y - radius * .3f * scale), radius * .35f) }, lerp(color, Color.White, .35f))
         }
@@ -549,15 +556,21 @@ private class FigurePainter(
         val ankles = j.legs.map { it.end }
         fun band(a: Vec, b: Vec) = rod(a, b, 1.2f, c.band)
         fun pad(p: Vec) = Vec(p.x, min(p.y - 3, 0f) - 2, p.z).let { rod(it - Vec(8f, 0f, 0f), it + Vec(8f, 0f, 0f), 2.2f, c.band, near(it) - 5) }
+        // The near half of a bar passes in front of the body, but behind the arm that holds it.
+        val held = if (holds(hands[0])) depthOf(j.arms[0]) - .1f else null
         motion.props.forEach { (kind, v) ->
             when (kind) {
                 PropKind.BAR, PropKind.LOW_BAR -> {
-                    rod(Vec(v[0], v[1], -42f), Vec(v[0], v[1], 42f))
+                    rod(Vec(v[0], v[1], -42f), Vec(v[0], v[1], 0f))
+                    val half = near(Vec(v[0], v[1], 21f))
+                    rod(Vec(v[0], v[1], 0f), Vec(v[0], v[1], 42f), depth = if (held != null) min(held, half) else half, joined = true)
                     if (kind == PropKind.LOW_BAR) for (z in listOf(-42f, 42f)) rod(Vec(v[0], FLOOR, z), Vec(v[0], v[1], z), 1.8f)
                 }
                 PropKind.BAR_WIDE -> rod(Vec(v[0], v[2], 0f), Vec(v[1], v[2], 0f))
                 PropKind.PARALLEL -> for (z in listOf(15f, -15f)) {
-                    rod(Vec(v[0] - 42, v[1], z), Vec(v[0] + 42, v[1], z))
+                    val a = Vec(v[0] - 42, v[1], z)
+                    val b = Vec(v[0] + 42, v[1], z)
+                    rod(a, b, depth = held?.takeIf { z > 0 } ?: near((a + b) * .5f))
                     if (motion.floor) for (x in listOf(-36f, 36f)) rod(Vec(v[0] + x, FLOOR, z), Vec(v[0] + x, v[1], z), 1.6f)
                 }
                 PropKind.BENCH -> box(v[0], v[1], v[2], v[3], if (motion.facing) ExerciseMotion.BENCH_FACING else ExerciseMotion.BENCH_SIDE)

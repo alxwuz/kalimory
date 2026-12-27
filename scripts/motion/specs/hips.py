@@ -318,7 +318,7 @@ add("ham_curl.single_negative",
 # ============================================================ outer hip
 # Facing us, one hand on the wall on the left; the outside leg lifts with the toes forward.
 def stand_raise(near, **kw):
-    return pose((0, 87), 90, (12, 93, 3), near, hand2=(-48, 110, 0), foot2=(-9, 4), elbow=1, elbow2=-1,
+    return pose((0, 87), 90, (12, 93, 3), near, hand2=(-48, 110, 0), foot2=(-9, 4), elbow=1, elbow2=1,
                 knee=1, knee2=-1, splay=2, **kw)
 
 
@@ -381,18 +381,19 @@ add("outer_hip.full_lift",
 
 
 # Standing on the left foot on a step, the other foot hanging beside it.
-def hike(torso, **kw):
-    a = math.radians(torso - 90)
-    hip = (-8 + 8 * math.cos(a), 104.6 + 8 * math.sin(a))
-    socket = (hip[0] + 8 * math.cos(a), hip[1] + 8 * math.sin(a))
-    free = (socket[0] + 2, socket[1] - 82.9)
-    return pose(hip, torso, (hip[0] + 13, hip[1] + 6, 3), free, hand2=(-47, 124, 0), foot2=(-9, 22),
-                elbow=1, elbow2=-1, knee=1, knee2=-1, head=90 - torso, splay=2, **kw)
+def hike(tip, **kw):
+    """tip: how far the free side of the pelvis is above level; the trunk stays upright."""
+    cos, sin = math.cos(math.radians(tip)), math.sin(math.radians(tip))
+    hip = (-8 + 8 * cos, 104.6 + 8 * sin)
+    # The standing hip stays over its foot; the free leg hangs straight from the other side of the pelvis.
+    free = (-8 + 16 * cos + 2, 104.6 + 16 * sin - 82.9)
+    return pose(hip, 90, (hip[0] + 13 * cos, hip[1] + 6 + 13 * sin, 3), free, hand2=(-47, 128, 0), foot2=(-9, 22),
+                elbow=1, elbow2=1, knee=1, knee2=-1, splay=2, hip_tilt=tip, **kw)
 
 
 add("outer_hip.hip_hike",
-    hike(92, hold=500, move=1400),
-    hike(79, hold=300, move=1000),
+    hike(0, hold=500, move=1400),
+    hike(-20, hold=300, move=1000),
     props=[("bench", -46, 0, 0, 18), ("wall", -51)], view="front", loop="round", yaw=14)
 
 
@@ -431,7 +432,7 @@ add("hip_mobility.supported_sit",
     sit(-14, nod=10, hold=300, move=1600),
     sit(-9, nod=5, hold=2600, move=900),
     sit(-8.5, nod=5, hold=500, move=1600),
-    view="front", loop="round", yaw=32)
+    view="front", loop="round", yaw=-34)
 
 
 def lean(tilt, torso, hand_z, **kw):
@@ -507,7 +508,7 @@ add("ankle_mobility.knee_to_wall",
 
 
 def heels_up(hip, torso, hand, **kw):
-    return pose(hip, torso, hand, (0, 13, 13), toe=-37, elbow=-1, knee_flare=28, splay=20, **kw)
+    return pose(hip, torso, hand, (0, 9, 13), toe=-18, elbow=-1, knee_flare=28, splay=20, **kw)
 
 
 add("ankle_mobility.heel_raised_squat",
@@ -583,8 +584,7 @@ add("stretch_lower.figure_four",
 # Soles together, knees falling out to the sides.
 def butterfly(tilt, knee_y, **kw):
     z = math.sin(math.radians(tilt))
-    p = pose((0, 12, 0), 90, (3, 10, 25), (4, 5, 27), hand2=(-3, 10, 25), foot2=(-4, 5, 27), toe=235,
-             toe2=305, tilt=tilt, splay=-30, **kw)
+    p = pose((0, 12, 0), 90, (3, 10, 25), (4.5, 5, 27), hand2=(-3, 10, 25), foot2=(-4.5, 5, 27), tilt=tilt, splay=0, **kw)
     return aim("front", p, hand=(30, 30, 10 + 20 * z), hand2=(-30, 30, 10 + 20 * z), foot=(44, knee_y, 16),
                foot2=(-44, knee_y, 16))
 

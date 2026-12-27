@@ -66,7 +66,7 @@ FORM = {
          "Breathe out and lift your knees until your thighs pass level",
          "Curl your hips up at the top so your knees come towards your chest",
          "Breathe in and lower slowly to a still hang before the next rep"],
-        ["Swinging to get your knees up", "Only bending at the hips without curling your pelvis (hip bone area)",
+        ["Swinging to get your knees up", "Only lifting your legs, without tucking your bottom under",
          "Hanging loose with your shoulders by your ears"]),
     "leg_raise.hanging_leg": f(
         "Like the hanging knee raise but with straight legs, which makes the load on your stomach and grip much greater.",

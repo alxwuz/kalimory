@@ -51,7 +51,7 @@ def angles(first, second, out=0):
 
 def pose(hip, torso, hand, foot, *, hand2=None, foot2=None, elbow=1, elbow2=None, knee=1, knee2=None,
          toe=None, toe2=None, head=0, curve=0, hold=0, move=900, flare=None, flare2=None, knee_flare=None, knee_flare2=None,
-         tilt=0, twist=0, hip_twist=0, nod=0, look=0, splay=8, palm=None, thumb=None, palm2=None, thumb2=None, grip=0, shrug=0):
+         tilt=0, twist=0, hip_twist=0, nod=0, look=0, splay=8, palm=None, thumb=None, palm2=None, thumb2=None, grip=0, shrug=0, hip_tilt=0):
     """One key pose. The first four and most of the rest are flat, as seen in the picture.
 
     hip      (x, y) of the hip (the middle of both), or (x, y, z)
@@ -72,6 +72,7 @@ def pose(hip, torso, hand, foot, *, hand2=None, foot2=None, elbow=1, elbow2=None
              look turns the face to the near side (+) or the far side (-)
     curve    how far the middle of the spine bows, to the left of the way from hip to shoulders when positive
     tilt     degrees the torso leans out of the picture, toward us when positive
+    hip_tilt degrees the pelvis tips sideways while the back stays upright: the near hip (the right one facing us) up when positive
     shrug    how far the shoulders ride up toward the ears (+) or are pulled down (-): about 5 either way
     twist    degrees the shoulders turn against the picture: the near shoulder (the right one facing us) comes forward
              when positive; hip_twist the same for the hips
@@ -102,7 +103,7 @@ def pose(hip, torso, hand, foot, *, hand2=None, foot2=None, elbow=1, elbow2=None
     feet = [place(foot, knee, hip, THIGH, SHIN), place(foot2, knee2, hip, THIGH, SHIN)]
     flares = [flare, flare if flare2 is None else flare2, knee_flare, knee_flare if knee_flare2 is None else knee_flare2]
     return dict(fingers=(palm, thumb, palm2, thumb2), grip=grip, hip=hip, torso=torso, head=head, curve=curve, hold=hold, move=move, tilt=tilt, twist=twist, hip_twist=hip_twist,
-                nod=nod, look=look, splay=splay, shrug=shrug, hands=[h for h, _ in hands], feet=[f for f, _ in feet], free=raw,
+                nod=nod, look=look, splay=splay, shrug=shrug, hip_tilt=hip_tilt, hands=[h for h, _ in hands], feet=[f for f, _ in feet], free=raw,
                 sides=[s for _, s in hands + feet], flares=flares, toes=[toe, toe if toe2 is None and same_foot else toe2])
 
 
@@ -210,7 +211,7 @@ def solve(p, m):
                chest_side=chest_side, chest_front=chest_front, hip_side=hip_side, hip_front=hip_front, arms=[], legs=[])
     for i in (0, 1):
         s = 1 if i == 0 else -1
-        shoulder, socket = add(add(neck, chest_side, SHOULDER * s), up, p["shrug"]), add(hip, hip_side, HIP * s)
+        shoulder, socket = add(add(neck, chest_side, SHOULDER * s), up, p["shrug"]), add(hip, turn(hip_side, up, p["hip_tilt"]), HIP * s)
         outward = Z if facing else (0, 0, s)
         def limb(root, middle, target, free, first, second, bend):
             t = add(root, add(target, middle, -1)) if free else target
@@ -222,6 +223,8 @@ def solve(p, m):
         if toe is None:
             # Square to the shin, the way the knee points; facing us, forward.
             point = square(hip_front if facing else leg_bend, shin)
+            # Facing us a foot on the floor lies flat, whichever way the shin leans.
+            if facing and m.get("floor") and ankle[1] < 5.5 and math.hypot(hip_front[0], hip_front[2]) > .3: point = norm((hip_front[0], 0, hip_front[2]))
         else:
             point = flat(toe)
         point = norm(add(point, tuple(v * s for v in hip_side) if facing else outward, math.tan(math.radians(p["splay"]))))
@@ -284,7 +287,7 @@ def mix(a, b, t, m):
     def ang2(x, y, u): return x + ((y - x + 180) % 360 - 180) * u
     def ang(x, y): return ang2(x, y, t)
     near = a if t < 0.5 else b
-    out = {k: num(a[k], b[k]) for k in ("head", "curve", "tilt", "twist", "hip_twist", "nod", "look", "splay", "grip", "shrug")}
+    out = {k: num(a[k], b[k]) for k in ("head", "curve", "tilt", "twist", "hip_twist", "nod", "look", "splay", "grip", "shrug", "hip_tilt")}
     out["fingers"] = a["fingers"] and [pt(x, y) for x, y in zip(a["fingers"], b["fingers"])]
     out.update(hip=pt(a["hip"], b["hip"]), torso=ang(a["torso"], b["torso"]), free=near["free"],
                elbows=[num(x, y) for x, y in zip(a["elbows"], b["elbows"])], knees=[num(x, y) for x, y in zip(a["knees"], b["knees"])],

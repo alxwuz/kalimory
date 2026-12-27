@@ -69,6 +69,8 @@ data class Pose(
     val head: Float, val nod: Float, val look: Float, val curve: Float, val splay: Float,
     /** How far the shoulders ride up toward the ears, or are pulled down. */
     val shrug: Float,
+    /** How far the pelvis tips sideways, the near hip up. */
+    val hipTilt: Float,
     val hold: Int, val move: Int,
     val hands: List<Vec>, val feet: List<Vec>,
     /** Which way each joint bends, in degrees around its limb. */
@@ -181,7 +183,7 @@ class ExerciseMotion(val facing: Boolean, val round: Boolean, val floor: Boolean
             hip = point(a.hip, b.hip), torso = a.torso + turn(a.torso, b.torso) * t, tilt = num(a.tilt, b.tilt),
             twist = num(a.twist, b.twist), hipTwist = num(a.hipTwist, b.hipTwist),
             head = num(a.head, b.head), nod = num(a.nod, b.nod), look = num(a.look, b.look), curve = num(a.curve, b.curve), splay = num(a.splay, b.splay),
-            shrug = num(a.shrug, b.shrug), grip = num(a.grip, b.grip),
+            shrug = num(a.shrug, b.shrug), hipTilt = num(a.hipTilt, b.hipTilt), grip = num(a.grip, b.grip),
             palms = a.palms?.zip(b.palms.orEmpty(), ::point), thumbs = a.thumbs?.zip(b.thumbs.orEmpty(), ::point),
             elbows = List(2) { num(a.elbows[it], b.elbows[it]) }, knees = List(2) { num(a.knees[it], b.knees[it]) },
             toes = List(2) { i -> a.toes[i]?.let { x -> b.toes[i]?.let { y -> x + turn(x, y) * t } } },
@@ -231,7 +233,7 @@ class ExerciseMotion(val facing: Boolean, val round: Boolean, val floor: Boolean
         fun limb(i: Int, middle: Vec, root: Vec, target: Vec, free: Boolean, first: Float, second: Float, bend: Float) =
             reach(root, if (free) target + root - middle else target, first, second, bend, if (facing) TOWARD_US else TOWARD_US * sideOf(i), up)
 
-        val legs = List(2) { i -> limb(i, p.hip, p.hip + hipSide * (HIP_HALF * sideOf(i)), p.feet[i], p.free[2 + i], THIGH, SHIN, p.knees[i]) }
+        val legs = List(2) { i -> limb(i, p.hip, p.hip + hipSide.turned(up, p.hipTilt) * (HIP_HALF * sideOf(i)), p.feet[i], p.free[2 + i], THIGH, SHIN, p.knees[i]) }
         return Joints(
             hip = p.hip, neck = neck, bow = flat(p.torso + 90) * p.curve, head = neck + crown * NECK_AND_HEAD, up = up, crown = crown,
             face = chestFront.turned(chestSide, p.look).square(crown), faceSide = chestSide.turned(-chestFront, p.look),
@@ -240,7 +242,10 @@ class ExerciseMotion(val facing: Boolean, val round: Boolean, val floor: Boolean
             legs = legs, palms = p.palms?.map { it.unit }, thumbs = p.palms?.let { palms -> p.thumbs?.zip(palms) { thumb, palm -> thumb.square(palm.unit) } }, grip = p.grip,
             toes = List(2) { i ->
                 // Square to the shin, the way the knee points; facing us, forward.
-                val point = p.toes[i]?.let(::flat) ?: (if (facing) hipFront else legs[i].bend).square((legs[i].end - legs[i].joint).unit)
+                // Facing us a foot on the floor lies flat, whichever way the shin leans.
+                val level = facing && floor && legs[i].end.y < 5.5f && hypot(hipFront.x, hipFront.z) > .3f
+                val point = p.toes[i]?.let(::flat) ?: if (level) hipFront.copy(y = 0f).unit
+                else (if (facing) hipFront else legs[i].bend).square((legs[i].end - legs[i].joint).unit)
                 (point + (if (facing) hipSide else TOWARD_US) * (sideOf(i) * sin(rad(p.splay)) / cos(rad(p.splay)))).unit
             },
         )
@@ -361,7 +366,7 @@ object ExerciseMotions {
     @Serializable
     private class StoredProp(val kind: PropKind, val at: List<Float> = emptyList())
 
-    private const val POSE_SIZE = 34
+    private const val POSE_SIZE = 35
     @Volatile private var loaded: Map<String, ExerciseMotion>? = null
 
     /** Read once and kept. The view model reads it early, off the main thread, so a screen rarely waits for it. */
@@ -389,7 +394,7 @@ object ExerciseMotions {
         fun place() = Vec(one(), one(), one())
         fun <T> two(read: () -> T) = List(2) { read() }
         return Pose(
-            hip = place(), torso = one(), tilt = one(), twist = one(), hipTwist = one(), head = one(), nod = one(), look = one(), curve = one(), splay = one(), shrug = one(),
+            hip = place(), torso = one(), tilt = one(), twist = one(), hipTwist = one(), head = one(), nod = one(), look = one(), curve = one(), splay = one(), shrug = one(), hipTilt = one(),
             hold = one().toInt(), move = one().toInt(), hands = two(::place), feet = two(::place), elbows = two(::one), knees = two(::one),
             toes = two(::one).map { toe -> toe.takeIf { it != NO_TOE } },
             free = one().toInt().let { limbs -> List(4) { limbs shr it and 1 == 1 } },

@@ -22,7 +22,7 @@ def feet(x, y=4, wide=13):
 # --------------------------------------------------------------------------------------------- squat
 # Both hands on a door frame, feet a little wider than the hips, knees following the toes.
 def assisted(hip, torso, **kw):
-    return pose(hip, torso, (39, 101, 4), hand2=(39, 101, -4), elbow=-1, flare=10, **feet(0), toe=0, splay=14, knee_flare=18, **kw)
+    return pose(hip, torso, (39, 101, 4), hand2=(39, 101, -4), elbow=-1, flare=10, **feet(0), toe=0, toe2=0, splay=14, knee_flare=18, **kw)
 
 
 add("squat.assisted",
@@ -33,7 +33,7 @@ add("squat.assisted",
 
 # Slide down the wall until the thighs are level, then hold.
 def sit(hip_y, **kw):
-    return pose((-2, hip_y), 90, angles(268, 274, 6), foot=(40, 4, 11), foot2=(40, 4, -11), toe=0, elbow=-1, splay=8, **kw)
+    return pose((-2, hip_y), 90, angles(268, 274, 6), foot=(40, 4, 11), foot2=(40, 4, -11), toe=0, toe2=0, elbow=-1, splay=8, **kw)
 
 
 add("squat.wall_sit",
@@ -43,9 +43,9 @@ add("squat.wall_sit",
     props=[("wall", -13)], yaw=34)
 
 add("squat.full",
-    pose((0, 86.5), 90, angles(268, 274, 6), elbow=-1, **feet(0), toe=0, splay=14, knee_flare=18, hold=350, move=750),
-    pose((-13, 66), 71, angles(315, 326, 3), elbow=-1, **feet(0), toe=0, splay=14, knee_flare=20, head=10, move=750),
-    pose((-29, 38), 55, angles(354, 2), elbow=-1, **feet(0), toe=0, splay=14, knee_flare=22, head=22, hold=300, move=1100),
+    pose((0, 86.5), 90, angles(268, 274, 6), elbow=-1, **feet(0), toe=0, toe2=0, splay=14, knee_flare=18, hold=350, move=750),
+    pose((-13, 66), 71, angles(315, 326, 3), elbow=-1, **feet(0), toe=0, toe2=0, splay=14, knee_flare=20, head=10, move=750),
+    pose((-29, 38), 55, angles(354, 2), elbow=-1, **feet(0), toe=0, toe2=0, splay=14, knee_flare=22, head=22, hold=300, move=1100),
     yaw=36)
 
 
@@ -191,13 +191,13 @@ def sissy(knee_up, lean, hand, **kw):
     knee = (ankle[0] + 41 * math.cos(math.radians(knee_up)), ankle[1] + 41 * math.sin(math.radians(knee_up)))
     hip = (knee[0] + 42 * math.cos(math.radians(lean)), knee[1] + 42 * math.sin(math.radians(lean)))
     return pose((*hip, 34), lean, hand, (*ankle, 42), hand2=(20, 104, 4), foot2=(*ankle, 26), elbow=-1, flare=10,
-                toe=-60, **kw)
+                toe=-60, toe2=-60, **kw)
 
 
 add("lunge.sissy",
-    sissy(90, 90, angles(285, 320, 8), hold=350, move=800),
-    sissy(68, 108, angles(315, 345, 6), head=-6, move=800),
-    sissy(48, 124, angles(342, 358, 4), head=-18, hold=350, move=1100),
+    sissy(90, 90, angles(268, 274, 8), hold=350, move=800),
+    sissy(68, 108, angles(268, 274, 8), head=-6, move=800),
+    sissy(48, 124, angles(268, 274, 8), head=-18, hold=350, move=1100),
     props=[("pole", 24)], yaw=18)
 
 
@@ -252,7 +252,7 @@ add("calf.single_elevated",
 
 
 def hop(y, ankle_y, toe, **kw):
-    return pose((3.5, y), 90, foot=(3.5, ankle_y, 8), foot2=(3.5, ankle_y, -8), toe=toe, splay=4,
+    return pose((3.5, y), 90, foot=(3.5, ankle_y, 8), foot2=(3.5, ankle_y, -8), toe=toe, toe2=toe, splay=4,
                 **on_hips(3.5, y), **kw)
 
 
@@ -349,14 +349,14 @@ add("step.lateral_down",
 # --------------------------------------------------------------------------------------------- inner thigh
 # Lying with the knees bent, seen from the feet end: the knees press in on a cushion.
 def squeeze(out, **kw):
-    return pose((0, 10), 180, (6, 3, 25), (38, 4, 11), hand2=(6, 3, -25), foot2=(38, 4, -11), toe=0,
+    return pose((0, 10), 180, (6, 3, 25), (38, 4, 11), hand2=(6, 3, -25), foot2=(38, 4, -11), toe=0, toe2=0,
                 splay=0, knee_flare=out, elbow=1, **kw)
 
 
 # The cushion is a flat pad between the knees, built from short thick lines side by side.
 CUSHION = [("band", x / 2, 35, x / 2, 49) for x in range(40, 65, 3)]
 add("inner_thigh.squeeze",
-    squeeze(16, hold=500, move=900),
+    squeeze(2, hold=500, move=900),
     squeeze(-3, hold=2600, move=900),
     props=CUSHION, yaw=60)
 
@@ -462,7 +462,7 @@ add("lower_leg.two_up_one_down",
 
 
 def chair(ankle, toe, **kw):
-    return pose((-2, 62), 90, angles(268, 274, 9), (*ankle, 10), foot2=(*ankle, -10), toe=toe, elbow=-1, splay=6, **kw)
+    return pose((-2, 62), 90, angles(268, 274, 9), (*ankle, 10), foot2=(*ankle, -10), toe=toe, toe2=toe, elbow=-1, splay=6, **kw)
 
 
 add("lower_leg.wall_sit_raise",
@@ -575,7 +575,7 @@ add("balance.clock_reach",
     clock(0, 90, (2, 11.5, 48), hold=300, move=700),
     clock(0, 90, HOME, move=700),
     clock(1, 82, (-44, 11.5, 9), hold=300, move=700),
-    loop="round", props=[("wall", 58)], yaw=54)
+    loop="round", props=[("wall", 58)], yaw=28)
 
 
 def turn(look, **kw):

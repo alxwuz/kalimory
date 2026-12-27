@@ -42,8 +42,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Kalimory's own numbering, starting fresh with its own application ID.
-        versionCode = 17
-        versionName = "1.6.0.3"
+        versionCode = 18
+        versionName = "1.6.0.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // With the orchestrator below, each instrumented test starts from cleared app data.

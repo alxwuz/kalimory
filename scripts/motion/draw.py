@@ -65,6 +65,12 @@ def bent(a, b, c): return dot(norm(add(b, a, -1)), norm(add(c, b, -1))) < .8
 HOLD = {"bar", "low_bar", "bar_wide", "parallel", "rings", "pole", "band_hand", "band_hands"}
 
 
+def on_top(m, h): return any(k == "bench" and v[0] - 3 < h[0] < v[1] + 3 and -2 < h[1] - v[3] < 5 for k, *v in m["props"])
+
+
+def arm_depth(pen, a): return (pen.depth(a[0]) + pen.depth(a[1]) * 2 + pen.depth(a[2])) / 4
+
+
 def near_gear(m, h):
     """Whether a hand holds on to something, so it is drawn as a fist."""
     for k, *v in m["props"]:
@@ -100,7 +106,7 @@ def figure(pen, m, j, hot):
         skin, heat = (c["far"], c["farhot"]) if far else (c["body"], c["hot"])
         grip = norm(add(h, e, -1))
         up_, fo = scr(run(s, e, *ARM_U)), scr(run(e, h, *ARM_F))
-        on_floor = m["floor"] and h[1] < 6.5 and grip[1] < -.4
+        on_floor = (m["floor"] and h[1] < 6.5 or on_top(m, h)) and grip[1] < -.4
         if on_floor:
             f = j["chest_front"] if abs(j["up"][1]) > .7 else j["up"]
             # On the back the fingers point to the feet.
@@ -190,7 +196,10 @@ def figure(pen, m, j, hot):
             first()
             if bent(s, k, a): pen.fill((sh if last is shin else th)[1:], c["line"], LINE * .6)
             last()
-        parts.append(((pen.depth(s) * 1 + pen.depth(k) * 2 + pen.depth(a)) / 4, go))
+        d = (pen.depth(s) + pen.depth(k) * 2 + pen.depth(a)) / 4
+        # Between parallel bars the legs are behind the near one.
+        if any(x[0] == "parallel" for x in m["props"]) and abs(a[2]) < 14: d = min(d, arm_depth(pen, j["arms"][0]) - .2)
+        parts.append((d, go))
 
     def neck_line():
         n, h, up_ = j["neck"], j["head"], j["crown"]
@@ -317,10 +326,13 @@ def figure(pen, m, j, hot):
 
 def gear(pen, m, j):
     c, parts = pen.c, []
-    def rod(a, b, r=1.9, color=None, depth=None):
+    def rod(a, b, r=1.9, color=None, depth=None, joined=False):
         s = [(pen.at(a), r), (pen.at(b), r)]
         def go():
-            pen.fill(s, c["line"], .5); pen.fill(s, color or c["gear"])
+            pen.fill(s, c["line"], .5)
+            # The rest of a bar in two parts: painted a little way into the first, so no seam shows.
+            if joined: s[0] = (pen.at(add(a, norm(add(a, b, -1)), 3)), r)
+            pen.fill(s, color or c["gear"])
             pen.fill([((x, y - r * .3 * pen.scale), r * .35) for (x, y), _ in s], mixc(color or c["gear"], (255, 255, 255), .35))
         parts.append((pen.depth(tuple((x + y) / 2 for x, y in zip(a, b))) if depth is None else depth, go))
     def box(x0, x1, y0, y1, z):
@@ -335,14 +347,18 @@ def gear(pen, m, j):
     hands = [a[2] for a in j["arms"]]; ankles = [l[2] for l in j["legs"]]
     facing = m["view"] == "front"
     for k, *v in m["props"]:
-        if k == "bar": rod((v[0], v[1], -42), (v[0], v[1], 42), 2.0, depth=pen.depth((v[0], v[1], 0)))
-        elif k == "low_bar":
-            rod((v[0], v[1], -42), (v[0], v[1], 42), 2.0, depth=pen.depth((v[0], v[1], 0)))
-            for z in (-42, 42): rod((v[0], -4, z), (v[0], v[1], z), 1.8)
+        # The near half of a bar passes in front of the body, but behind the arm that holds it.
+        held = arm_depth(pen, j["arms"][0]) - .1
+        if k in ("bar", "low_bar"):
+            rod((v[0], v[1], -42), (v[0], v[1], 0), 2.0)
+            rod((v[0], v[1], 0), (v[0], v[1], 42), 2.0, depth=min(held, pen.depth((v[0], v[1], 21))) if near_gear(m, hands[0]) else None, joined=True)
+            if k == "low_bar":
+                for z in (-42, 42): rod((v[0], -4, z), (v[0], v[1], z), 1.8)
         elif k == "bar_wide": rod((v[0], v[2], 0), (v[1], v[2], 0), 2.0)
         elif k == "parallel":
             for z in (15, -15):
-                rod((v[0] - 42, v[1], z), (v[0] + 42, v[1], z), 2.0)
+                front = held if z > 0 and near_gear(m, hands[0]) else None
+                rod((v[0] - 42, v[1], z), (v[0] + 42, v[1], z), 2.0, depth=front)
                 if m["floor"]:
                     for x in (-36, 36): rod((v[0] + x, -4, z), (v[0] + x, v[1], z), 1.6)
         elif k == "bench": box(v[0], v[1], v[2], v[3], 26 if not facing else 16)

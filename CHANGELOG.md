@@ -10,6 +10,8 @@ from which Kalimory was forked; their version numbers are the original app's, no
 
 ## [Unreleased]
 
+## [1.6.0.4] - 2026-12-27
+
 ### Added
 
 - A list of common mistakes for every exercise, on its page and in the catalogue.
@@ -1062,7 +1064,8 @@ This release includes contributions from @unsealed211, @SomeTr, and @balaraz.
 - Multi-language support (Japanese, English)
 - Completely offline, privacy-focused design
 
-[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.3...HEAD
+[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.4...HEAD
+[1.6.0.4]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.4
 [1.6.0.3]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.3
 [1.6.0.2]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.2
 [1.6.0.1]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.1

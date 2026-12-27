@@ -69,7 +69,7 @@
     <string name="cat_vpush_wall_hold_avoid">Arching your lower back and letting your ribs stick out\nBending your elbows or sinking into your shoulders\nHolding until you are too tired to walk down</string>
     <string name="cat_vpush_wall_negative">Wall handstand push-up negative</string>
     <string name="cat_vpush_wall_negative_desc">Lower slowly from a wall handstand to your head. It builds the strength for a full handstand push-up.</string>
-    <string name="cat_vpush_wall_negative_cues">Put a folded mat by the wall and walk up into a handstand with your chest to the wall\nSet your hands shoulder width apart and tighten your whole body\nBend your elbows and take 3 to 5 seconds to lower, leaning so your head lands in front of your hands\nTouch the mat softly with the top of your head, keeping the weight in your hands\nCome down with control, then set up again from the floor\nStop the set before you can no longer slow the drop, to protect your neck</string>
+    <string name="cat_vpush_wall_negative_cues">Put a folded mat by the wall and walk up into a handstand with your chest to the wall\nSet your hands shoulder width apart and tighten your whole body\nBend your elbows and take 3 to 5 seconds to lower, leaning so your head lands in front of your hands\nTouch the mat softly with the top of your head, keeping the weight in your hands\nBend your knees and slide your feet down the wall to kneel, then set up again\nStop the set before you can no longer slow the drop, to protect your neck</string>
     <string name="cat_vpush_wall_negative_avoid">Dropping the last part onto your head\nLowering your head straight between your hands\nArching your back as you lower</string>
     <string name="cat_vpush_wall_hspu">Wall handstand push-up</string>
     <string name="cat_vpush_wall_hspu_desc">A full push-up in a handstand with your heels on the wall. Down to your head and back to straight arms.</string>
@@ -112,7 +112,7 @@
     <string name="cat_pull_dead_hang">Dead hang</string>
     <string name="cat_pull_dead_hang_desc">A still hang from a bar on straight arms. It builds grip and gets your shoulders ready for pulling.</string>
     <string name="cat_pull_dead_hang_cues">Stand on a box and hold the bar, palms facing away, hands a little wider than your shoulders\nWrap your thumbs round the bar and step off the box gently\nKeep your shoulders lightly active, not fully slack by your ears\nTighten your stomach and keep your legs still\nBreathe slowly, start with about 10 seconds, then step back onto the box</string>
-    <string name="cat_pull_dead_hang_avoid">Jumping up to the bar and swinging\nHanging completely loose if your shoulders are very mobile or hurt\nHolding your breath</string>
+    <string name="cat_pull_dead_hang_avoid">Jumping up to the bar and swinging\nHanging fully loose, mainly if your shoulders hurt or are very bendy\nHolding your breath</string>
     <string name="cat_pull_scapular">Scapular pull-up</string>
     <string name="cat_pull_scapular_desc">A small pull using only your shoulder blades. It teaches the first part of every pull-up.</string>
     <string name="cat_pull_scapular_cues">Hang from the bar, palms facing away, arms straight\nLet your shoulders rise towards your ears\nPull your shoulders down away from your ears, without bending your elbows\nLift your chest a little and pause when you can rise no higher\nBreathe in as you sink slowly back to the start</string>
@@ -151,7 +151,7 @@
     <string name="cat_pull_archer_avoid">Bending both arms the same\nTwisting or swinging your hips\nRushing the way down</string>
     <string name="cat_pull_assisted_one_arm">Assisted one-arm pull-up</string>
     <string name="cat_pull_assisted_one_arm_desc">A pull-up mostly on one arm, with the other hand on a towel below the bar to help.</string>
-    <string name="cat_pull_assisted_one_arm_cues">Hang a towel over the bar and hold the bar with your working hand\nHold the towel with your other hand, as low as you can manage\nPull your working shoulder down before you bend that elbow\nDrive the elbow to your side until your chin is over the bar, helping as little as you can\nLower slowly to a straight arm, then change sides</string>
+    <string name="cat_pull_assisted_one_arm_cues">Hang a towel over the bar and hold the bar with your working hand\nHold the towel with your other hand, low enough that this arm is nearly straight at the top\nPull your working shoulder down before you bend that elbow\nDrive the elbow to your side until your chin is over the bar, helping as little as you can\nLower slowly to a straight arm, then change sides</string>
     <string name="cat_pull_assisted_one_arm_avoid">Pulling mainly with the towel hand\nDropping fast into the bottom\nTraining through elbow or shoulder pain</string>
     <string name="cat_pull_one_arm_negative">One-arm pull-up negative</string>
     <string name="cat_pull_one_arm_negative_desc">Lower yourself on one arm from the top. Very heavy on elbows and shoulders, so build up slowly.</string>
@@ -273,7 +273,7 @@
     <string name="cat_leg_raise_hanging_knee">Hanging knee raise</string>
     <string name="cat_leg_raise_hanging_knee_desc">Raising your knees while hanging trains your stomach to lift your hips with nothing to lean on, and builds your grip.</string>
     <string name="cat_leg_raise_hanging_knee_cues">Grip the bar overhand, hands about shoulder width apart, and hang still with straight arms\nDraw your shoulders down a little away from your ears and tighten your stomach\nBreathe out and lift your knees until your thighs pass level\nCurl your hips up at the top so your knees come towards your chest\nBreathe in and lower slowly to a still hang before the next rep</string>
-    <string name="cat_leg_raise_hanging_knee_avoid">Swinging to get your knees up\nOnly bending at the hips without curling your pelvis (hip bone area)\nHanging loose with your shoulders by your ears</string>
+    <string name="cat_leg_raise_hanging_knee_avoid">Swinging to get your knees up\nOnly lifting your legs, without tucking your bottom under\nHanging loose with your shoulders by your ears</string>
     <string name="cat_leg_raise_hanging_leg">Hanging leg raise</string>
     <string name="cat_leg_raise_hanging_leg_desc">Like the hanging knee raise but with straight legs, which makes the load on your stomach and grip much greater.</string>
     <string name="cat_leg_raise_hanging_leg_cues">Hang still from the bar with straight arms and your legs together\nPull your shoulders down a little and tighten your stomach and thighs\nBreathe out and raise your straight legs forwards\nReach at least hip height, tipping your hips up slightly at the top\nBreathe in and lower slowly until your legs hang straight down again</string>
@@ -422,7 +422,7 @@
     <string name="cat_planche_tuck_avoid">Bending your elbows and resting your knees on them\nJumping up instead of leaning\nLetting your shoulders sink towards your ears</string>
     <string name="cat_planche_adv_tuck">Advanced tuck planche</string>
     <string name="cat_planche_adv_tuck_desc">A tuck planche with a flat back and open hips, so your weight is further out and much harder to hold.</string>
-    <string name="cat_planche_adv_tuck_cues">Start in a tuck planche, elbows locked and fingers turned out a little\nLean your shoulders further forward\nMove your knees back until your thighs point down and your hips make a right angle\nFlatten your back so your hips are level with your shoulders, shoulders still pushing the floor away\nHold with small steady breaths, then lower your feet</string>
+    <string name="cat_planche_adv_tuck_cues">Start in a tuck planche, elbows locked and fingers turned out a little\nLean your shoulders further forward\nMove your knees back until your thighs point down towards the floor\nFlatten your back so your hips are level with your shoulders, shoulders still pushing the floor away\nHold with small steady breaths, then lower your feet</string>
     <string name="cat_planche_adv_tuck_avoid">Keeping your back round\nLetting your hips drop below your shoulders\nBending your elbows</string>
     <string name="cat_planche_straddle">Straddle planche</string>
     <string name="cat_planche_straddle_desc">Balance with your body level and your straight legs spread wide. The wide legs make it easier than the full.</string>
@@ -1420,7 +1420,7 @@
     <string name="cat_chain_lever_pull">Front lever pulls</string>
     <string name="cat_lever_pull_tuck_raise">Tuck front lever raise</string>
     <string name="cat_lever_pull_tuck_raise_desc">Raise your tucked body from a hang until your back is level, keeping your arms straight.</string>
-    <string name="cat_lever_pull_tuck_raise_cues">Hang from the bar, hands shoulder width, palms facing away\nPull your shoulders down and draw your knees to your chest\nPress the straight-armed bar down towards your hips and lean back\nStop when your back is level with the floor\nLower slowly to a still hang and breathe before the next rep</string>
+    <string name="cat_lever_pull_tuck_raise_cues">Hang from the bar, hands shoulder width, palms facing away\nPull your shoulders down and draw your knees to your chest\nKeep your arms straight, press the bar down towards your hips and lean back\nStop when your back is level with the floor\nLower slowly to a still hang and breathe before the next rep</string>
     <string name="cat_lever_pull_tuck_raise_avoid">Bending your elbows\nKicking or swinging to get level\nLetting your shoulders go slack</string>
     <string name="cat_lever_pull_tuck_pull">Tuck front lever pull-up</string>
     <string name="cat_lever_pull_tuck_pull_desc">A row done while holding a level tuck under the bar. Heavy work for your whole back.</string>
@@ -1440,7 +1440,7 @@
     <string name="cat_planche_push_tuck_cues">Get into a steady tuck planche on straight arms, fingers turned out a little\nLean your shoulders further forward before you bend\nBreathe in and bend your elbows close to your sides, lowering shoulders and hips together\nStop when your elbows reach about a right angle, feet still off the floor\nBreathe out and press until your elbows are locked, keeping the lean</string>
     <string name="cat_planche_push_tuck_avoid">Letting your hips drop below your shoulders\nTouching your feet down between reps\nRocking back over your hands to get up</string>
     <string name="cat_planche_push_adv_tuck">Advanced tuck planche push-up</string>
-    <string name="cat_planche_push_adv_tuck_desc">A planche push-up with a flat back and your hips at a right angle. Much longer and heavier than the tuck.</string>
+    <string name="cat_planche_push_adv_tuck_desc">A planche push-up with a flat back and more open hips. Much longer and heavier than the tuck.</string>
     <string name="cat_planche_push_adv_tuck_cues">Set an advanced tuck planche, back flat and thighs pointing down\nKeep your shoulders well ahead of your hands\nBreathe in and lower your whole body together, elbows close to your sides\nStop with your elbows near a right angle and your hips level with your shoulders\nBreathe out and press to straight arms without curling up</string>
     <string name="cat_planche_push_adv_tuck_avoid">Rounding your back to make it easier\nLifting your hips as your shoulders go down\nFlaring your elbows out</string>
     <string name="cat_planche_push_straddle">Straddle planche push-up</string>

@@ -136,7 +136,7 @@ _wall = dict(hand=(70, 147), elbow=-1, flare=6)
 
 def _wallp(ankle_x, far_x, deg, lift=0, lift2=0, **kw):
     hip = polar((ankle_x / 2 + far_x / 2, 4), deg, 82.7)
-    return pose(hip, deg, foot=(ankle_x, 4 + lift), foot2=(far_x, 4 + lift2), toe=0, **_wall, **kw)
+    return pose(hip, deg, foot=(ankle_x, 4 + lift), foot2=(far_x, 4 + lift2), toe=0, toe2=0, **_wall, **kw)
 
 
 _shoulder = (42, 131)
@@ -147,7 +147,7 @@ def _wall_at(ankle_x, far_x, lift=0, lift2=0, **kw):
     deg = math.degrees(math.atan2(_shoulder[1] - mid[1], _shoulder[0] - mid[0]))
     far = math.dist(mid, _shoulder)
     hip = polar(mid, deg, min(82.7, far - 50))
-    return pose(hip, deg, foot=(ankle_x, 4 + lift), foot2=(far_x, 4 + lift2), toe=0, **_wall, **kw)
+    return pose(hip, deg, foot=(ankle_x, 4 + lift), foot2=(far_x, 4 + lift2), toe=0, toe2=0, **_wall, **kw)
 
 
 add("plank_ramp.wall",
@@ -685,6 +685,7 @@ def _bear(hand=(30, 2), hand2=(30, 2), foot=(-61, 10), foot2=(-61, 10), hip=_BEA
     foot2 = foot2 if len(foot2) == 3 else (*foot2, -9)
     kw.setdefault("elbow", -1)
     kw.setdefault("toe", -62)
+    kw.setdefault("toe2", kw["toe"])
     kw.setdefault("flare", 10)
     return pose(hip, torso, hand, foot, hand2=hand2, foot2=foot2, **kw)
 
@@ -726,21 +727,21 @@ def _side(z, n=0, f=0, nf=0, ff=0, up=(), **kw):
 
 
 add("crawl.lateral",
-    _side(-9, -9, -9, -9, -9),
-    _side(-5, 2, -9, -9, 2, up=("n", "ff")),
-    _side(0, 11, -9, -9, 11),
-    _side(5, 11, 2, 2, 11, up=("f", "nf")),
-    _side(9, 9, 9, 9, 9),
-    _side(5, 9, -2, -2, 9, up=("f", "nf")),
-    _side(0, 9, -11, -11, 9),
-    _side(-5, -2, -11, -11, -2, up=("n", "ff")),
-    loop="round", yaw=60)
+    _side(-14, -14, -14, -14, -14),
+    _side(-8, 3, -14, -14, 3, up=("n", "ff")),
+    _side(0, 17, -14, -14, 17),
+    _side(8, 17, 3, 3, 17, up=("f", "nf")),
+    _side(14, 14, 14, 14, 14),
+    _side(8, 14, -3, -3, 14, up=("f", "nf")),
+    _side(0, 14, -17, -17, 14),
+    _side(-8, -3, -17, -17, -3, up=("n", "ff")),
+    loop="round", yaw=66)
 
 
 def _leo(hand, hand2, foot, foot2, **kw):
     """Low and long: elbows bent by the ribs, knees bent out to the side just off the floor."""
     return pose((-20, 30), 3, (*hand, 19), (foot[0], foot[1], foot[2]), hand2=(*hand2, -19),
-                foot2=(foot2[0], foot2[1], -foot2[2]), elbow=-1, flare=22, knee_flare=72, toe=-62, head=10,
+                foot2=(foot2[0], foot2[1], -foot2[2]), elbow=-1, flare=22, knee_flare=72, toe=-62, toe2=-62, head=10,
                 move=480, **kw)
 
 
@@ -803,7 +804,7 @@ def _climb(near, far, rise=0, turn=45, **kw):
     h = (hip[0], hip[1] + rise)
     deg = math.degrees(math.asin((s[1] - h[1]) / 50))
     # Knees turned a little out, so neither scrapes the floor while the feet swap with a light hop.
-    return pose(h, deg, (s[0] + 1, 2), near, hand2=(s[0] + 1, 2), foot2=far, elbow=-1, toe=-60, move=240,
+    return pose(h, deg, (s[0] + 1, 2), near, hand2=(s[0] + 1, 2), foot2=far, elbow=-1, toe=-60, toe2=-60, move=240,
                 knee_flare=turn, **kw)
 
 
