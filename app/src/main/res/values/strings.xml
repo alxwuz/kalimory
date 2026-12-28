@@ -92,7 +92,6 @@
     <string name="unit_seconds">sec</string>
     <string name="unit_seconds_short">s</string>
     <!-- Best workout -->
-    <string name="no_exercises_available">No exercises available</string>
     <!-- Settings Screen -->
     <string name="data_management">Your data</string>
     <string name="data_last_backup">Last backup</string>
