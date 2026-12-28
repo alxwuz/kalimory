@@ -18,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -55,7 +54,7 @@ internal fun ExercisePickList(
     offers: CatalogueOffers? = null,
 ) {
     val openChains = rememberOpenChains()
-    val nothing = remember(offers, searchQuery, searchResults) { searchResults.isEmpty() && offers?.search(searchQuery).isNullOrEmpty() }
+    val found = rememberFound(offers, searchQuery)
     Column(modifier) {
         CalmSearchField(
             query = searchQuery,
@@ -66,7 +65,7 @@ internal fun ExercisePickList(
         Spacer(Modifier.height(Spacing.m))
         LazyColumn(state = listState, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
             if (searchQuery.isNotBlank()) {
-                if (nothing) {
+                if (searchResults.isEmpty() && found.isNullOrEmpty()) {
                     item {
                         Text(
                             stringResource(R.string.no_results),
@@ -96,7 +95,7 @@ internal fun ExercisePickList(
                     ExercisePickGroup(group, position = gi, total = hierarchicalData.size, expanded = key !in collapsedGroups, onToggle = { onToggleGroup(key) }, onPick = onPick, lastDone = lastDone, noGroupLabel = noGroupLabel)
                 }
             }
-            offers?.let { more -> catalogueOffers(more, searchQuery, openChains) { exercise, shape, showGroup -> ExercisePickRow(exercise, onClick = { onPick(exercise) }, showGroup = showGroup, shape = shape) } }
+            offers?.let { more -> catalogueOffers(more, found, openChains) { exercise, shape, showGroup -> ExercisePickRow(exercise, onClick = { onPick(exercise) }, showGroup = showGroup, shape = shape) } }
         }
     }
 }

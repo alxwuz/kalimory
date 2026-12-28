@@ -79,7 +79,7 @@ fontWeight	ui/screens/view/ChallengeView.kt	1
 fontWeight	ui/screens/view/RecordListView.kt	4
 fontWeight	ui/screens/view/ViewFilterSheet.kt	1
 localComposable	ui/components/common/Chart.kt	1
-localComposable	ui/components/common/ExercisePicker.kt	1
+localComposable	ui/components/common/CatalogueOffers.kt	1
 localComposable	ui/components/program/ProgramConfirmComponents.kt	2
 localComposable	ui/components/program/ProgramExecutingComponents.kt	2
 localComposable	ui/components/program/ProgramNavigationEditors.kt	1

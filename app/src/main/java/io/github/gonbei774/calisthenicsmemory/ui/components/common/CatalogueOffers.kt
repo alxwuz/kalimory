@@ -54,13 +54,19 @@ internal class CatalogueOffers(private val entries: List<CatalogueSearch.Entry>)
     fun search(query: String): List<Exercise> = CatalogueSearch.search(entries, query).map { byStep.getValue(it.step.id) }
 }
 
+/** What [query] finds among the offers, worked out once per query; null when nothing is typed. */
 @Composable
-internal fun rememberCatalogueOffers(own: List<Exercise>): CatalogueOffers {
+internal fun rememberFound(offers: CatalogueOffers?, query: String): List<Exercise>? =
+    remember(offers, query) { if (query.isBlank()) null else offers?.search(query).orEmpty() }
+
+/** [own] are the person's exercises. [also] are names and types to leave out besides, such as those of deleted exercises on the screen behind. */
+@Composable
+internal fun rememberCatalogueOffers(own: List<Exercise>, also: Set<Pair<String, String>> = emptySet()): CatalogueOffers {
     val entries = searchEntries()
-    return remember(entries, own) {
+    return remember(entries, own, also) {
         val steps = own.mapNotNull { it.catalogId }.toSet()
         // One of their own by the same name is the same exercise: adding the step would only link it.
-        val names = own.map { it.name.lowercase() to it.type }.toSet()
+        val names = (own.map { it.name to it.type } + also).map { (name, type) -> name.lowercase() to type }.toSet()
         CatalogueOffers(entries.filter { it.step.id !in steps && it.step.offered(it.name, it.chainName).let { e -> e.name.lowercase() to e.type } !in names })
     }
 }
@@ -93,10 +99,9 @@ internal fun rememberOpenChains(): OpenChains {
 
 internal class OpenChains(val ids: List<String>, val toggle: (String) -> Unit)
 
-/** What the catalogue adds to a picker's list: its chains, or what a search found in it. [row] draws one exercise. */
-internal fun LazyListScope.catalogueOffers(offers: CatalogueOffers, query: String, open: OpenChains, row: @Composable (exercise: Exercise, shape: Shape, showGroup: Boolean) -> Unit) {
-    if (query.isNotBlank()) {
-        val found = offers.search(query)
+/** What the catalogue adds to a picker's list: its chains, or what a search [found] in it (null when nothing is typed). [row] draws one exercise. */
+internal fun LazyListScope.catalogueOffers(offers: CatalogueOffers, found: List<Exercise>?, open: OpenChains, row: @Composable (exercise: Exercise, shape: Shape, showGroup: Boolean) -> Unit) {
+    if (found != null) {
         if (found.isNotEmpty()) item(key = "offers-heading") { OffersHeading() }
         itemsIndexed(found, key = { _, e -> e.id }) { i, exercise -> row(exercise, segmentShape(i, found.size), true) }
         return

@@ -66,15 +66,18 @@ fun ExercisePicker(
     // When set, exactly this many must be chosen (a superset is a pair): no more can be ticked, and Add waits.
     exactly: Int? = null,
     confirmLabel: String = stringResource(R.string.add),
+    // Names and types not to offer from the catalogue, such as those of deleted exercises on the screen behind.
+    notOffered: Set<Pair<String, String>> = emptySet(),
 ) {
     val groups by viewModel.hierarchicalExercises.collectAsState()
     val collapsed by viewModel.collapsedPickerGroups.collectAsState()
     var selected by remember { mutableStateOf(listOf<Long>()) }
     var query by remember { mutableStateOf("") }
     val results = remember(exercises, query) { SearchUtils.searchExercises(exercises, query) }
-    val offers = rememberCatalogueOffers(exercises)
+    val offers = rememberCatalogueOffers(exercises, notOffered)
     val openChains = rememberOpenChains()
-    val nothing = remember(offers, query, results) { results.isEmpty() && offers.search(query).isEmpty() }
+    val found = rememberFound(offers, query)
+    val nothing = results.isEmpty() && found.isNullOrEmpty()
     val scope = rememberCoroutineScope()
     var adding by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
@@ -141,7 +144,7 @@ fun ExercisePicker(
                             }
                         }
                     }
-                    catalogueOffers(offers, query, openChains) { exercise, shape, showGroup -> ExerciseCheckRow(exercise, isSelected = exercise.id in selected, onToggle = ::toggle, showGroup = showGroup, shape = shape) }
+                    catalogueOffers(offers, found, openChains) { exercise, shape, showGroup -> ExerciseCheckRow(exercise, isSelected = exercise.id in selected, onToggle = ::toggle, showGroup = showGroup, shape = shape) }
                 }
                 KalButton(if (selected.isEmpty() || exactly == 1) confirmLabel else confirmLabel + " (" + selected.size + ")", ::add, modifier = Modifier.fillMaxWidth().padding(Spacing.l), enabled = !adding && if (exactly != null) selected.size == exactly else selected.isNotEmpty())
             }

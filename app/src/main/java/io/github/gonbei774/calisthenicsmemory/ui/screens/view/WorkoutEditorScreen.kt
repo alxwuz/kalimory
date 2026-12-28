@@ -190,6 +190,8 @@ fun WorkoutEditorScreen(ref: WorkoutRef, viewModel: TrainingViewModel, onClose: 
                 viewModel = viewModel,
                 exercises = exercises,
                 alreadyAdded = state?.exercises?.map { it.exerciseId }.orEmpty().toSet(),
+                // A deleted exercise still in this workout: adding it anew would take over its sets under the open editor.
+                notOffered = remember(state?.exercises) { state?.exercises.orEmpty().map { it.name to if (it.dynamic) "Dynamic" else "Isometric" }.toSet() },
                 title = stringResource(R.string.select_exercise),
                 onDismiss = { pickExercise = false },
                 onAdd = { picked ->

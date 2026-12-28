@@ -52,6 +52,7 @@ import io.github.gonbei774.calisthenicsmemory.R
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.CatalogueOffers
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.catalogueOffers
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberCatalogueOffers
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberFound
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberOpenChains
 import kotlinx.coroutines.launch
 import io.github.gonbei774.calisthenicsmemory.data.Exercise
@@ -198,7 +199,7 @@ private fun ExercisesList(
     val collapsedGroups by viewModel.collapsedPickerGroups.collectAsState()
     var query by remember { mutableStateOf("") }
     val results = remember(available, query) { SearchUtils.searchExercises(available, query) }
-    val nothing = remember(offers, query, results) { results.isEmpty() && offers.search(query).isEmpty() }
+    val found = rememberFound(offers, query)
     val openChains = rememberOpenChains()
     val listState = rememberLazyListState()
     LaunchedEffect(query, results) {
@@ -219,7 +220,7 @@ private fun ExercisesList(
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
             if (query.isNotBlank()) {
-                if (nothing) {
+                if (results.isEmpty() && found.isNullOrEmpty()) {
                     item { Text(stringResource(R.string.no_results), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(Spacing.l)) }
                 } else {
                     itemsIndexed(results, key = { _, e -> e.id }) { i, exercise ->
@@ -266,7 +267,7 @@ private fun ExercisesList(
                     }
                 }
             }
-            catalogueOffers(offers, query, openChains) { exercise, shape, showGroup ->
+            catalogueOffers(offers, found, openChains) { exercise, shape, showGroup ->
                 ExerciseCheckRow(exercise, shape = shape, isSelected = exercise.id in selectedIds, onToggle = onToggle, showGroup = showGroup)
             }
         }

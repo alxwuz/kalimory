@@ -69,6 +69,14 @@ class CatalogueOffersTest {
         assertTrue("push.full" !in all && "squat.dragon" !in all)
     }
 
+    @Test fun `a deleted exercise on the screen behind is not offered`() {
+        lateinit var offers: CatalogueOffers
+        compose.setContent { offers = rememberCatalogueOffers(emptyList(), also = setOf("Dragon squat" to "Dynamic")) }
+        compose.waitForIdle()
+        assertEquals(total - 1, offers.all.size)
+        assertTrue(offers.all.none { it.catalogId == "squat.dragon" })
+    }
+
     @Test fun `a chain opens to its exercises and a tap picks one`() {
         var picked: Exercise? = null
         compose.setContent {

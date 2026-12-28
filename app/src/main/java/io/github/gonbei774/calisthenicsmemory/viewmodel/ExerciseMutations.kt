@@ -1,5 +1,6 @@
 package io.github.gonbei774.calisthenicsmemory.viewmodel
 
+import androidx.room.withTransaction
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.CancellationException
@@ -50,12 +51,14 @@ internal class ExerciseMutations(
 
     /**
      * The person's own exercises for what they picked, in the same order: a step offered from the catalogue is added
-     * to their library first. Null when that failed, with the error shown.
+     * to their library first, all of them or none. Null when that failed, with the error shown.
      */
     suspend fun owned(picked: List<Exercise>, textOf: (CatalogueStep) -> CatalogueStepText): List<Exercise>? = try {
-        val own = picked.map { exercise ->
-            val step = exercise.takeIf { it.isOffered }?.catalogId?.let(Catalogue::step) ?: return@map exercise
-            checkNotNull(exerciseDao.getExerciseById(CatalogueLibrary.add(database, step, textOf(step)).exerciseId))
+        val own = database.withTransaction {
+            picked.map { exercise ->
+                val step = exercise.takeIf { it.isOffered }?.catalogId?.let(Catalogue::step) ?: return@map exercise
+                checkNotNull(exerciseDao.getExerciseById(CatalogueLibrary.add(database, step, textOf(step)).exerciseId))
+            }
         }
         // The screen behind the picker looks its exercises up in the list, so that has to know them.
         withTimeoutOrNull(LIST_WAIT_MS) { exercises.first { list -> list.map { it.id }.containsAll(own.map { it.id }) } }
