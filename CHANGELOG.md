@@ -10,6 +10,12 @@ from which Kalimory was forked; their version numbers are the original app's, no
 
 ## [Unreleased]
 
+## [1.6.0.10] - 2026-12-28
+
+### Fixed
+
+- On a slow phone the first screen could stop responding for a moment while every exercise animation was read. Each one is now read when it is first shown.
+
 ## [1.6.0.9] - 2026-12-28
 
 ### Added
@@ -1104,7 +1110,8 @@ This release includes contributions from @unsealed211, @SomeTr, and @balaraz.
 - Multi-language support (Japanese, English)
 - Completely offline, privacy-focused design
 
-[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.9...HEAD
+[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.10...HEAD
+[1.6.0.10]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.10
 [1.6.0.9]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.9
 [1.6.0.8]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.8
 [1.6.0.7]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.7

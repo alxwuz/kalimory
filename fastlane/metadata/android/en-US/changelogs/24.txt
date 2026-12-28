@@ -1,0 +1,1 @@
+Fixed: on a slow phone the first screen could stop responding for a moment.

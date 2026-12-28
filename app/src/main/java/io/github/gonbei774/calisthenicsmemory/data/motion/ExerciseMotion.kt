@@ -4,6 +4,7 @@ import android.content.Context
 import io.github.gonbei774.calisthenicsmemory.R
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -410,19 +411,32 @@ object ExerciseMotions {
     private class StoredProp(val kind: PropKind, val at: List<Float> = emptyList())
 
     private const val POSE_SIZE = 35
-    @Volatile private var loaded: Map<String, ExerciseMotion>? = null
+    @Volatile private var lines: Map<String, String>? = null
+    private val read = ConcurrentHashMap<String, ExerciseMotion>()
 
-    /** Read once and kept. The view model reads it early, off the main thread, so a screen rarely waits for it. */
-    fun all(context: Context): Map<String, ExerciseMotion> = loaded ?: synchronized(this) {
-        loaded ?: parse(context.resources.openRawResource(R.raw.exercise_motions).bufferedReader().use { it.readText() }).also { loaded = it }
+    /**
+     * The file holds one step a line (scripts/motion/generate.py), so a step is worked out alone, when it is first
+     * drawn. Reading all of them at once kept the first screen waiting on a slow phone.
+     */
+    fun of(context: Context, stepId: String): ExerciseMotion? = read[stepId] ?: linesOf(context)[stepId]?.let { line ->
+        motion(Json.decodeFromString<Stored>(line)).also { read[stepId] = it }
     }
 
-    fun of(context: Context, stepId: String): ExerciseMotion? = all(context)[stepId]
+    // Two threads may both split the file the first time; neither waits for the other.
+    private fun linesOf(context: Context): Map<String, String> = lines ?: split(context.resources.openRawResource(R.raw.exercise_motions).bufferedReader().use { it.readText() }).also { lines = it }
 
-    fun parse(json: String): Map<String, ExerciseMotion> = Json.decodeFromString<Map<String, Stored>>(json).mapValues { (_, m) ->
+    /** The stored motion of each step in [json], not yet read. */
+    internal fun split(json: String): Map<String, String> = json.lineSequence().filter { it.startsWith('"') }.associate { line ->
+        val end = line.indexOf('"', 1)
+        line.substring(1, end) to line.substring(end + 2).removeSuffix(",")
+    }
+
+    fun parse(json: String): Map<String, ExerciseMotion> = split(json).mapValues { (_, line) -> motion(Json.decodeFromString<Stored>(line)) }
+
+    private fun motion(m: Stored): ExerciseMotion {
         val poses = m.poses.map(::pose)
         val withHands = m.hands?.let { hands -> poses.zip(hands, ::handsOf) } ?: poses
-        ExerciseMotion(m.facing, m.round, m.floor, m.mirror, m.close, m.travel, m.steps, m.still, m.yaw, m.props.map { Prop(it.kind, it.at) }, withHands)
+        return ExerciseMotion(m.facing, m.round, m.floor, m.mirror, m.close, m.travel, m.steps, m.still, m.yaw, m.props.map { Prop(it.kind, it.at) }, withHands)
     }
 
     private fun handsOf(pose: Pose, row: List<Float>): Pose {
