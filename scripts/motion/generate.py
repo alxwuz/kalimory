@@ -44,6 +44,8 @@ for i in ids:
     if props: e["props"] = props
     e["poses"] = [row(p) for p in m["poses"]]
     if m["close"]: e["close"] = True
+    if m["still"] is not None: e["still"] = m["still"]
+    if m["steps"] and not m["travel"]: e["steps"] = True
     if m["travel"]: e["travel"] = short(m["travel"])
     if m["poses"][0]["fingers"]: e["hands"] = [[short(v) for way in p["fingers"] for v in way] + [short(p["grip"])] for p in m["poses"]]
     out[i] = e

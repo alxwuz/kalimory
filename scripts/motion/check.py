@@ -55,5 +55,5 @@ if __name__ == "__main__":
     # An exercise that crosses the floor never slides; --slides lists it for every other one too, where some of it is meant.
     everywhere = "--slides" in sys.argv
     if everywhere: sys.argv.remove("--slides")
-    out = [x for n, m in load().items() if n.split(".")[0] in sys.argv[1:] or n in sys.argv[1:] or not sys.argv[1:] for x in check(n, m) + (slides(n, m) if m["travel"] or n.startswith("crawl.") or everywhere else [])]
+    out = [x for n, m in load().items() if n.split(".")[0] in sys.argv[1:] or n in sys.argv[1:] or not sys.argv[1:] for x in check(n, m) + (slides(n, m) if m["steps"] or n.startswith("crawl.") or everywhere else [])]
     print("\n".join(out) or "clean"); print(len({x.split(":")[0] for x in out}), "with problems")

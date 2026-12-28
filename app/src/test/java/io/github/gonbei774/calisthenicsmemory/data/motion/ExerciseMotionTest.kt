@@ -60,6 +60,13 @@ class ExerciseMotionTest {
         }
     }
 
+    @Test fun `hands step up to a wall and never slide`() = listOf("handstand.wall_walk", "vpush.wall_hold", "vpush.wall_negative").forEach { id ->
+        val m = motions.getValue(id)
+        (0 until m.duration step 16).map(m::at).zipWithNext { last, now ->
+            for (i in 0..1) if (now.arms[i].end.y < 2.5f && last.arms[i].end.y < 2.5f) assertEquals(id, last.arms[i].end.x, now.arms[i].end.x, 0.3f)
+        }
+    }
+
     @Test fun `limbs keep their length all the way through`() = motions.forEach { (id, m) ->
         moments(m).forEach { j ->
             val bones = j.arms.flatMap { listOf(28f to gap(it.root, it.joint), 27f to gap(it.joint, it.end)) } + j.legs.flatMap { listOf(42f to gap(it.root, it.joint), 41f to gap(it.joint, it.end)) }

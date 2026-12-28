@@ -108,7 +108,7 @@ def pose(hip, torso, hand, foot, *, hand2=None, foot2=None, elbow=1, elbow2=None
 
 
 def motion(*poses, props=(), view="side", loop="back", floor=True, yaw=None, mirror=False, close=False,
-           travel=0):
+           travel=0, steps=False, still=None):
     """An animation. loop: "back" plays the poses forward then back again; "round" goes from the last to the first.
 
     yaw      where we look from: 0 = square on, positive = more from the front of a figure in a side view (we see its
@@ -117,6 +117,9 @@ def motion(*poses, props=(), view="side", loop="back", floor=True, yaw=None, mir
     travel   how far one repetition carries the body along x, for loop="round". Give the poses as they stand on the
              ground they cross, so a planted hand or foot keeps its coordinates; the first pose comes again that much
              further on. The camera goes along and marks on the floor pass by.
+    steps    hands and feet that move are walking, on the floor or up a wall: they lift off, move on and are set down.
+             Always so with travel. Give a pose with the limb in the air between two places.
+    still    which pose stands for the exercise in lists, counted from 0; left out, the one furthest from the first
     close    frame the hands and forearms instead of the whole figure
     mirror   the figure looks left in a side view, or away from us (we see its back) when view="front"
     """
@@ -156,7 +159,7 @@ def motion(*poses, props=(), view="side", loop="back", floor=True, yaw=None, mir
     else:
         for p in out: p["fingers"] = None
     assert not travel or loop == "round"
-    m = dict(travel=travel, close=close, view=view, loop=loop, floor=floor, props=[list(p) for p in props], poses=out, mirror=mirror,
+    m = dict(still=still, travel=travel, steps=steps or travel != 0, close=close, view=view, loop=loop, floor=floor, props=[list(p) for p in props], poses=out, mirror=mirror,
              yaw=(20 if facing else 28) if yaw is None else yaw)
     # A limb placed by angles in one pose and by its end in another travels between the places it really reaches.
     for k in range(4):
@@ -283,9 +286,15 @@ def trunk(j, t):
 GROUND = 14
 
 
-def step(x, y, t):
-    """A hand or foot on its way across the floor: it comes up before it moves on, and is over its place before it comes down."""
+def step(x, y, t, wall=None):
+    """A hand or foot on its way across the floor: it comes up before it moves on, and is over its place before it comes down.
+    Up a wall it leaves the wall first in the same way."""
     over, up = t, t
+    if wall is not None and min(x[1], y[1]) >= GROUND:
+        off, on = abs(x[0] - wall) < GROUND and abs(y[0] - wall) > abs(x[0] - wall) + 1, abs(y[0] - wall) < GROUND and abs(x[0] - wall) > abs(y[0] - wall) + 1
+        if off: over, up = math.sin(t * math.pi / 2), t ** 1.8
+        elif on: over, up = 1 - math.cos(t * math.pi / 2), 1 - (1 - t) ** 1.8
+        return (x[0] + (y[0] - x[0]) * over, x[1] + (y[1] - x[1]) * up, x[2] + (y[2] - x[2]) * t)
     if x[1] < GROUND and y[1] > x[1] + 1: over, up = t ** 1.8, math.sin(t * math.pi / 2)
     elif y[1] < GROUND and x[1] > y[1] + 1: over, up = 1 - (1 - t) ** 1.8, 1 - math.cos(t * math.pi / 2)
     return (x[0] + (y[0] - x[0]) * over, x[1] + (y[1] - x[1]) * up, x[2] + (y[2] - x[2]) * over)
@@ -313,7 +322,7 @@ def mix(a, b, t, m):
     def travel(x, y, from_, to, root, side, half):
         if math.hypot(x[0] - y[0], x[1] - y[1]) < 1.5:
             return pt(x, y)
-        if m.get("travel"): return step(x, y, t)
+        if m.get("steps"): return step(x, y, t, next((p[1] for p in m["props"] if p[0] == "wall"), None))
         first = math.degrees(math.atan2(x[1] - from_[1], x[0] - from_[0]))
         last = math.degrees(math.atan2(y[1] - to[1], y[0] - to[0]))
         turn = (last - first + 180) % 360 - 180
@@ -393,8 +402,8 @@ def duration(m): return sum(h + v for _, _, h, v, *_ in path(m))
 def problems(name, m):
     """What is wrong with a motion, in words; empty when nothing is."""
     bad = []
-    if not 1 <= len(m["poses"]) <= 8:
-        bad.append("needs 1 to 8 poses")
+    if not 1 <= len(m["poses"]) <= (32 if m["steps"] else 8):
+        bad.append("has too many poses, or none")
     for i, p in enumerate(m["poses"]):
         if p["move"] < 80:
             bad.append(f"pose {i}: no time to travel to the next")

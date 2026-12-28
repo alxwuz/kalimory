@@ -1,6 +1,7 @@
 """Animations: the push group."""
 import math
 
+import rig
 from rig import angles, motion, pose, polar
 
 LEG = 83.0
@@ -153,26 +154,93 @@ def up(hip, angle, length=85.2):
     return polar(hip, angle, length)
 
 
-def walk(near_foot, far_foot, near_hand, far_hand, **kw):
-    """One moment of a wall walk: hands and feet step one after the other, the body straight.
-    The body is as straight as it can be while every hand and foot is in reach; the others bend."""
-    tries = [(f, meet((h, 2), 54.9, f, 132.6, -1)) for h in (near_hand, far_hand) for f in (near_foot, far_foot)]
+# A walk up the wall, one hand with the opposite foot at a time: where they stand after each step, as the x of the near
+# and far hand and the height of the near and far ankle.
+WALL = -19
+CLIMB = [(118, 118, 9, 9), (118, 118, 9, 48), (118, 118, 84, 48), (94, 118, 84, 116), (94, 76, 143, 116), (56, 76, 143, 161),
+         (56, 36, 172, 161), (16, 36, 172, 180), (16, 0, 184, 180), (0, 0, 184, 188.6), (0, 0, 188.6, 188.6)]
 
-    def stretch(t):
-        return max(max(math.dist(t[1], (h, 2)) - 54.5 for h in (near_hand, far_hand)),
-                   max(math.dist(t[1], f) - 132.8 for f in (near_foot, far_foot)))
 
-    low, neck = min(tries, key=stretch)
-    torso = heading(low, neck)
-    hip = polar(neck, torso + 180, 50)
-    kw.setdefault("toe", 205)
-    return pose(hip, torso, (near_hand, 2, 17), (near_foot[0], near_foot[1], 6), hand2=(far_hand, 2, -17),
-                foot2=(far_foot[0], far_foot[1], -6), elbow=-1, head=10, flare=6, **kw)
+def ankle_at(y):
+    """Toes against the wall; low down the foot is on the floor."""
+    return (-6, y) if y < 14 else (-10 if y < 185 else -9, y)
+
+
+def toe_at(y):
+    """The higher the feet, the more the toes point up the wall instead of into it."""
+    return -100 if y < 14 else 205 if y < 140 else 205 - (y - 140) * 1.9
+
+
+def body_from(neck, feet, like=None):
+    """Hip and torso under these shoulders: every foot in reach, the leg to the higher one as straight as it can be and the
+    hips rather up than down; or as near as can be to the torso angle `like`."""
+    top = max(feet, key=lambda f: f[1])
+    line = heading(top, neck)
+    best = None
+    for k in range(-280, 281):
+        torso = line + k * 0.25
+        hip = polar(neck, torso + 180, rig.TORSO)
+        if max(math.dist(hip, f) for f in feet) > LEG - 0.05:
+            continue
+        cost = abs((torso - like + 180) % 360 - 180) if like is not None else LEG - math.dist(hip, top) + (0.5 if k > 0 else 0)
+        if best is None or cost < best[0]:
+            best = cost, hip, torso
+    assert best, f"out of reach: {neck} {feet}"
+    return best[1:]
+
+
+def above(hands, foot):
+    """The shoulders over the standing hands on straight arms, let toward the wall as far as the foot needs."""
+    middle, half = sum(hands) / len(hands), (max(hands) - min(hands)) / 2
+    height = math.sqrt(54.85 ** 2 - half ** 2)
+    neck = (middle, 2 + height)
+    while math.dist(neck, foot) > rig.TORSO + LEG - 0.1:
+        middle -= 0.25
+        neck = (middle, 2 + math.sqrt(54.85 ** 2 - (max(abs(h - middle) for h in hands)) ** 2))
+    return neck
+
+
+def on_wall(body, hands, feet, toes, **kw):
+    """hands and feet as (x, y), near then far."""
+    hip, torso = body
+    return pose(hip, torso, (*hands[0], 17), (*feet[0], 6), hand2=(*hands[1], -17), foot2=(*feet[1], -6), toe=toes[0],
+                toe2=toes[1], elbow=-1, head=10, flare=6, **kw)
+
+
+def climb(steps, move, first=None, last=None):
+    """The poses of a walk through these places of CLIMB: standing on all that is down, and half way through each step."""
+    places = [CLIMB[k] for k in steps]
+    feet_of = lambda p: [ankle_at(y) for y in p[2:]]
+    bodies = [body_from(above(p[:2], feet_of(p)[p[3] > p[2]]), feet_of(p)) for p in places]
+    out = []
+    for k, (p, body) in enumerate(zip(places, bodies)):
+        kw = dict(first if k == 0 and first else last if k == len(places) - 1 and last else {})
+        kw.setdefault("move", move)
+        out.append(on_wall(body, [(x, 2) for x in p[:2]], [ankle_at(y) for y in p[2:]], [toe_at(y) for y in p[2:]], **kw))
+        if k == len(places) - 1:
+            break
+        q, then = places[k + 1], bodies[k + 1]
+        hands = [(x, 2) if x == u else ((x + u) / 2, 14) for x, u in zip(p[:2], q[:2])]
+        feet = [ankle_at(y) if y == v else (3, (y + v) / 2 + 3) for y, v in zip(p[2:], q[2:])]
+        toes = [toe_at(y) if y == v else 215 if y + v < 280 else (toe_at(y) + toe_at(v)) / 2 for y, v in zip(p[2:], q[2:])]
+        # Half way the shoulders are over the hand that stands, and the hips between where they were and will be.
+        down = [x for x, u in zip(p[:2], q[:2]) if x == u]
+        hip = ((body[0][0] + then[0][0]) / 2, (body[0][1] + then[0][1]) / 2)
+        neck = above(down, max(feet, key=lambda f: f[1]))
+        stand = [ankle_at(y) for y, v in zip(p[2:], q[2:]) if y == v]
+        half = body_from(neck, stand, heading(hip, neck))
+        out.append(on_wall(half, hands, feet, toes, move=move))
+    return out
 
 
 def wall_stand(**kw):
     """Chest to the wall, one line, looking at the floor between the hands."""
     return hs((-1.5, 107), -89, (-9, 189.8), toe=110, **kw)
+
+
+def kneel(hip, torso, near, far, **kw):
+    """On the knees with the feet at the foot of the wall; each hand by where it is."""
+    return pose(hip, torso, (*near, 17), (-12, 6, 7), hand2=(*far, -17), elbow=-1, head=4, flare=12, toe=181, **kw)
 
 
 def chest_low(**kw):
@@ -209,21 +277,27 @@ VPUSH = {
         props=[("bench", -30, 12, 0, 40)], yaw=34,
     ),
     "vpush.wall_hold": motion(
-        hs((47.4, 95.3), -50, (-9, 156), x=78, toe=195, head=8, hold=300, move=2200),
-        wall_stand(hold=1500, move=1100),
+        *climb(range(5, 11), 330, first=dict(hold=200), last=dict(hold=1500, move=1100)),
         hs((-1.8, 107.2), -89.4, (-9, 190), toe=110, hold=1100, move=1100),
-        props=[("wall", -19)],
+        props=[("wall", WALL)], steps=True,
     ),
-    # Four seconds down to the head, feet slide down the wall to a kneel, then walk up again. Never press up.
+    # Four seconds down to the head, feet slide down the wall to a kneel, then the hands step out and it walks up again.
+    # Never press up.
     "vpush.wall_negative": motion(
         wall_stand(hold=600, move=4000),
-        chest_low(hold=500, move=900),
+        chest_low(hold=400, move=800),
         pose((6, 56), -42, (0, 2, 17), angles(298, 155), elbow=-1, head=30, flare=38, toe=130, move=900),
-        pose((3, 32), 6, (97, 2, 17), angles(316, 181), elbow=-1, head=-12, flare=10, toe=195, hold=500, move=900),
-        walk((-6, 9), (-6, 9), 118, 118, toe=-100, hold=200, move=900),
-        walk((-11, 70), (-11, 70), 92, 92, move=900),
-        walk((-11, 154), (-11, 154), 36, 36, move=900),
-        loop="round", props=[("wall", -19)],
+        kneel((-8, 24), 10, (0, 2), (0, 2), hold=100, move=260),
+        kneel((-7, 25), 14, (32, 14), (0, 2), move=260),
+        kneel((-8, 25), 13, (62, 2), (0, 2), move=260),
+        kneel((-5, 27), 24, (62, 2), (32, 14), move=260),
+        kneel((-4, 28), 24, (62, 2), (62, 2), hold=400, move=500),
+        kneel((26, 47), 9, (62, 2), (62, 2), move=300),
+        on_wall(((37, 42), 4), [(90, 14), (62, 2)], [(-6, 9)] * 2, [-80] * 2, move=280),
+        on_wall(((43, 40), 3), [(118, 2), (62, 2)], [(-6, 9)] * 2, [-90] * 2, move=280),
+        on_wall(((57, 38), 12), [(118, 2), (91, 14)], [(-6, 9)] * 2, [-95] * 2, move=280),
+        *climb(range(11), 240)[:-1],
+        loop="round", props=[("wall", WALL)], steps=True, still=1,
     ),
     "vpush.wall_hspu": motion(
         heels_stand(hold=400, move=1600),
@@ -342,15 +416,8 @@ HANDSTAND = {
     ),
     # Hands and feet take turns in small steps.
     "handstand.wall_walk": motion(
-        walk((-6, 9), (-6, 9), 118, 118, toe=-100, hold=400, move=600),
-        walk((-11, 32), (-6, 13), 112, 112, move=600),
-        walk((-11, 50), (-11, 66), 102, 102, move=600),
-        walk((-11, 92), (-11, 76), 78, 78, move=600),
-        walk((-11, 108), (-11, 128), 60, 60, move=600),
-        walk((-11, 154), (-11, 132), 38, 38, move=600),
-        walk((-11, 156), (-11, 160), 22, 22, move=600),
-        walk((-10, 188), (-10, 188), 4, 4, toe=115, hold=600, move=700),
-        props=[("wall", -20)],
+        *climb(range(11), 330, first=dict(hold=400), last=dict(hold=700)),
+        props=[("wall", WALL)], steps=True,
     ),
     # Lunge, shoulders over the hands, the back leg swings and the front leg follows.
     "handstand.kick_up": motion(

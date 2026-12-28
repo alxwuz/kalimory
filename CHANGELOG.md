@@ -10,6 +10,12 @@ from which Kalimory was forked; their version numbers are the original app's, no
 
 ## [Unreleased]
 
+## [1.6.0.6] - 2026-12-28
+
+### Fixed
+
+- In the wall handstand, the wall walk and the wall handstand push-up negative, hands and feet take real steps on straight arms instead of gliding.
+
 ## [1.6.0.5] - 2026-12-27
 
 ### Fixed
@@ -1070,7 +1076,8 @@ This release includes contributions from @unsealed211, @SomeTr, and @balaraz.
 - Multi-language support (Japanese, English)
 - Completely offline, privacy-focused design
 
-[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.5...HEAD
+[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.6...HEAD
+[1.6.0.6]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.6
 [1.6.0.5]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.5
 [1.6.0.4]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.4
 [1.6.0.3]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.3
