@@ -16,6 +16,8 @@ import io.github.gonbei774.calisthenicsmemory.util.kgStringToG
 import io.github.gonbei774.calisthenicsmemory.util.kgText
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalTonalButton
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.ExercisePickList
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberCatalogueOffers
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberOwnedPick
 import androidx.compose.runtime.getValue
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.SwitchValueRow
 import io.github.gonbei774.calisthenicsmemory.data.v2.linkedLeft
@@ -74,37 +76,26 @@ fun ExerciseSelectionStep(
 
     // Scroll to top when search results change
     LaunchedEffect(searchQuery, searchResults) {
-        if (searchQuery.isNotBlank() && searchResults.isNotEmpty()) {
+        if (searchQuery.isNotBlank()) {
             listState.scrollToItem(0)
         }
     }
 
-    if (hierarchicalData.isEmpty()) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.no_exercises_yet_workout),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge
-            )
-        }
-    } else {
-        ExercisePickList(
-            hierarchicalData = hierarchicalData,
-            searchResults = searchResults,
-            searchQuery = searchQuery,
-            onQueryChange = { searchQuery = it },
-            collapsedGroups = collapsedGroups,
-            onToggleGroup = { viewModel.togglePickerGroup(it) },
-            onPick = onExerciseSelected,
-            listState = listState,
-            noGroupLabel = stringResource(R.string.no_group_workout),
-            lastDone = lastDone.exercises,
-            modifier = Modifier.fillMaxSize().padding(Spacing.l),
-        )
-    }
+    val pick = rememberOwnedPick(viewModel, onExerciseSelected)
+    ExercisePickList(
+        hierarchicalData = hierarchicalData,
+        searchResults = searchResults,
+        searchQuery = searchQuery,
+        onQueryChange = { searchQuery = it },
+        collapsedGroups = collapsedGroups,
+        onToggleGroup = { viewModel.togglePickerGroup(it) },
+        onPick = pick,
+        listState = listState,
+        noGroupLabel = stringResource(R.string.no_group_workout),
+        lastDone = lastDone.exercises,
+        offers = rememberCatalogueOffers(exercises),
+        modifier = Modifier.fillMaxSize().padding(Spacing.l),
+    )
 }
 
 // ===== Setup screen of a single workout: round steppers =====

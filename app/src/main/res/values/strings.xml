@@ -1326,6 +1326,8 @@
     <string name="chart_title_weight">Heaviest load per day</string>
     <string name="chart_latest">Latest: %1$s, %2$s</string>
     <string name="picker_recent">Recent</string>
+    <string name="picker_catalogue">All other exercises</string>
+    <string name="picker_catalogue_note">Choosing one adds it to your exercises.</string>
     <string name="challenge_best_of_target">Best %1$s of %2$s</string>
     <string name="new_exercise">New exercise</string>
     <string name="settings_group_look">Look</string>

@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -36,10 +37,10 @@ import java.time.LocalDate
  * Choosing one exercise, wherever it is done (start a workout, log a past one): a search field, then
  * either the matching exercises in one flat list or the groups, each opening to its exercises. Every
  * row is the shared [ExercisePickRow], so the two pickers look alike. [lastDone] adds when each was last
- * done; [noGroupLabel] names the group of exercises with none.
+ * done; [noGroupLabel] names the group of exercises with none. [offers] adds the rest of the catalogue below.
  */
 @Composable
-fun ExercisePickList(
+internal fun ExercisePickList(
     hierarchicalData: List<TrainingViewModel.GroupWithExercises>,
     searchResults: List<Exercise>,
     searchQuery: String,
@@ -51,7 +52,10 @@ fun ExercisePickList(
     noGroupLabel: String,
     modifier: Modifier = Modifier,
     lastDone: Map<Long, LocalDate> = emptyMap(),
+    offers: CatalogueOffers? = null,
 ) {
+    val openChains = rememberOpenChains()
+    val nothing = remember(offers, searchQuery, searchResults) { searchResults.isEmpty() && offers?.search(searchQuery).isNullOrEmpty() }
     Column(modifier) {
         CalmSearchField(
             query = searchQuery,
@@ -62,7 +66,7 @@ fun ExercisePickList(
         Spacer(Modifier.height(Spacing.m))
         LazyColumn(state = listState, modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
             if (searchQuery.isNotBlank()) {
-                if (searchResults.isEmpty()) {
+                if (nothing) {
                     item {
                         Text(
                             stringResource(R.string.no_results),
@@ -92,6 +96,7 @@ fun ExercisePickList(
                     ExercisePickGroup(group, position = gi, total = hierarchicalData.size, expanded = key !in collapsedGroups, onToggle = { onToggleGroup(key) }, onPick = onPick, lastDone = lastDone, noGroupLabel = noGroupLabel)
                 }
             }
+            offers?.let { more -> catalogueOffers(more, searchQuery, openChains) { exercise, shape, showGroup -> ExercisePickRow(exercise, onClick = { onPick(exercise) }, showGroup = showGroup, shape = shape) } }
         }
     }
 }

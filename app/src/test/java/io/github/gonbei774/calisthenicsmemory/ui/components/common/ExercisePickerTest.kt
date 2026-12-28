@@ -13,6 +13,9 @@ import io.github.gonbei774.calisthenicsmemory.ui.screens.MainScreenFixture
 import io.github.gonbei774.calisthenicsmemory.ui.theme.CalisthenicsMemoryTheme
 import io.github.gonbei774.calisthenicsmemory.viewmodel.TrainingViewModel
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -42,6 +45,7 @@ class ExercisePickerTest {
         }
     }
 
+    // One's own exercises come first, before the catalogue's.
     private fun search(text: String) = compose.onNode(hasSetTextAction()).performTextReplacement(text)
 
     @Test fun `Add is off until something is ticked and then says how many`() {
@@ -49,7 +53,7 @@ class ExercisePickerTest {
         compose.onNodeWithText("Add exercise").assertExists()
         compose.onNodeWithText("Add").assertExists()
         search("p")
-        compose.onNodeWithText("Push-up").performClick()
+        compose.onAllNodesWithText("Push-up")[0].performClick()
         compose.onNodeWithText("Plank").performClick()
         compose.onNodeWithText("Add (2)").assertExists()
     }
@@ -60,7 +64,7 @@ class ExercisePickerTest {
         search("plank")
         compose.onNodeWithText("Plank").performClick()
         search("push")
-        compose.onNodeWithText("Push-up").performClick()
+        compose.onAllNodesWithText("Push-up")[0].performClick()
         compose.onNodeWithText("Add (2)").performClick()
         assertEquals(listOf("Plank", "Push-up"), added.map { it.name })
     }
@@ -76,9 +80,35 @@ class ExercisePickerTest {
         var chosen: List<Exercise> = emptyList()
         open(exactly = 1, confirmLabel = "Swap") { chosen = it }
         search("p")
-        compose.onNodeWithText("Push-up").performClick()
+        compose.onAllNodesWithText("Push-up")[0].performClick()
         compose.onNodeWithText("Plank").performClick()
         compose.onNodeWithText("Swap").performClick()
         assertEquals(listOf("Plank"), chosen.map { it.name })
+    }
+
+    @Test fun `every exercise of the catalogue can be ticked and becomes one's own on Add`() {
+        var added: List<Exercise> = emptyList()
+        open { added = it }
+        search("dragon squat")
+        compose.onNodeWithText("All other exercises").assertExists()
+        compose.onNodeWithText("Dragon squat").performClick()
+        search("plank")
+        compose.onAllNodesWithText("Plank").assertCountEquals(1)
+        compose.onNodeWithText("Plank").performClick()
+        compose.onNodeWithText("Add (2)").performClick()
+        compose.waitUntil(10_000) { added.isNotEmpty() }
+        assertEquals(listOf("Dragon squat", "Plank"), added.map { it.name })
+        assertEquals("squat.dragon", added.first().catalogId)
+        // Stored, so it has an id of its own.
+        assertTrue("${added.first().id}", added.first().id > 0)
+    }
+
+    @Test fun `muscles and gear find exercises too, and nonsense finds none`() {
+        open {}
+        search("rings")
+        compose.onNodeWithText("All other exercises").assertExists()
+        search("qqqq")
+        compose.onNodeWithText("No results found").assertExists()
+        compose.onNodeWithText("All other exercises").assertDoesNotExist()
     }
 }

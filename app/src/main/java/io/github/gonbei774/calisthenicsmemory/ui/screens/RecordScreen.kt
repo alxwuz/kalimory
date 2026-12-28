@@ -35,6 +35,8 @@ import io.github.gonbei774.calisthenicsmemory.data.v2.leftAssistanceG
 import io.github.gonbei774.calisthenicsmemory.data.v2.leftDistanceCm
 import io.github.gonbei774.calisthenicsmemory.data.v2.leftWeightG
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.ExercisePickList
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberCatalogueOffers
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberOwnedPick
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.SetFields
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.SetRow
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalButton
@@ -75,7 +77,6 @@ private data class RecordEntry(
 fun RecordScreen(
     viewModel: TrainingViewModel,
     onNavigateBack: () -> Unit,
-    onOpenLibrary: () -> Unit = onNavigateBack,
     initialExerciseId: Long? = null,
     fromToDo: Boolean = false
 ) {
@@ -124,7 +125,7 @@ fun RecordScreen(
         // With something already typed in, back returns to it.
         val back: () -> Unit = { if (entries.isEmpty()) onNavigateBack() else picking = false }
         BackHandler(onBack = back)
-        ExerciseSelectionScreen(exercises, back, onOpenLibrary) { scope.launch { add(it) } }
+        ExerciseSelectionScreen(exercises, back) { scope.launch { add(it) } }
         return
     }
 
@@ -321,7 +322,6 @@ internal fun manualSets(exercise: Exercise, sets: List<EditorSet>): List<ManualS
 private fun ExerciseSelectionScreen(
     exercises: List<Exercise>,
     onNavigateBack: () -> Unit,
-    onOpenLibrary: () -> Unit,
     onExerciseSelected: (Exercise) -> Unit,
 ) {
     val viewModel: TrainingViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
@@ -339,52 +339,44 @@ private fun ExerciseSelectionScreen(
 
     // Scroll to top when search results change
     LaunchedEffect(searchQuery, searchResults) {
-        if (searchQuery.isNotBlank() && searchResults.isNotEmpty()) {
+        if (searchQuery.isNotBlank()) {
             listState.scrollToItem(0)
         }
     }
 
+    val pick = rememberOwnedPick(viewModel, onExerciseSelected)
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(topBarScroll.nestedScrollConnection),
         topBar = { KalLargeTopBar(title = stringResource(R.string.training_record), onBack = onNavigateBack, scrollBehavior = topBarScroll) }
     ) { paddingValues ->
-        if (exercises.isEmpty()) {
-            KalEmptyState(
-                title = stringResource(R.string.no_exercises_yet_workout),
-                body = stringResource(R.string.empty_exercise_body),
-                modifier = Modifier.padding(paddingValues),
-                actionLabel = stringResource(R.string.open_library),
-                onAction = onOpenLibrary,
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.select_exercise),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(bottom = 16.dp)
             )
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(16.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.select_exercise),
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
 
-                ExercisePickList(
-                    hierarchicalData = hierarchicalData,
-                    searchResults = searchResults,
-                    searchQuery = searchQuery,
-                    onQueryChange = { searchQuery = it },
-                    collapsedGroups = collapsedGroups,
-                    onToggleGroup = { viewModel.togglePickerGroup(it) },
-                    onPick = onExerciseSelected,
-                    listState = listState,
-                    noGroupLabel = stringResource(R.string.no_group),
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            ExercisePickList(
+                hierarchicalData = hierarchicalData,
+                searchResults = searchResults,
+                searchQuery = searchQuery,
+                onQueryChange = { searchQuery = it },
+                collapsedGroups = collapsedGroups,
+                onToggleGroup = { viewModel.togglePickerGroup(it) },
+                onPick = pick,
+                listState = listState,
+                noGroupLabel = stringResource(R.string.no_group),
+                    offers = rememberCatalogueOffers(exercises),
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

@@ -10,6 +10,12 @@ from which Kalimory was forked; their version numbers are the original app's, no
 
 ## [Unreleased]
 
+## [1.6.0.8] - 2026-12-28
+
+### Changed
+
+- Wherever you choose an exercise, all 349 are there: your own first, the rest of the catalogue below, and search finds them all by name, muscle or equipment. Choosing one adds it to your exercises. This works when you start a workout, log a past one, build a program, a superset or an interval, edit a workout, and add to the To Do list.
+
 ## [1.6.0.7] - 2026-12-28
 
 ### Fixed
@@ -1082,7 +1088,8 @@ This release includes contributions from @unsealed211, @SomeTr, and @balaraz.
 - Multi-language support (Japanese, English)
 - Completely offline, privacy-focused design
 
-[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.7...HEAD
+[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.8...HEAD
+[1.6.0.8]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.8
 [1.6.0.7]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.7
 [1.6.0.6]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.6
 [1.6.0.5]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.5

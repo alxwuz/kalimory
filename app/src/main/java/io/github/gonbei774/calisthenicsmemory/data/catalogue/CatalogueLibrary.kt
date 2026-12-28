@@ -26,6 +26,30 @@ sealed interface CatalogueAddResult {
     data class NameTaken(override val exerciseId: Long) : CatalogueAddResult
 }
 
+/** The step as an exercise of the library: its chain is the group, its difficulty the level, its move-on standard the target. */
+private fun CatalogueStep.toExercise(name: String, chainName: String) = Exercise(
+    name = name,
+    type = if (kind == ExerciseKind.ISOMETRIC) "Isometric" else "Dynamic",
+    group = chainName,
+    sortOrder = difficulty,
+    laterality = if (laterality == Laterality.UNILATERAL) "Unilateral" else "Bilateral",
+    targetSets = moveOn.sets,
+    targetValue = moveOn.value,
+    // A rest that suits the step, rather than the app-wide default.
+    restInterval = recommendedRestSeconds(),
+    catalogId = id,
+)
+
+/** Below every id the library or a deleted exercise can have. */
+private const val OFFER_IDS = -(1L shl 40)
+private val places: Map<String, Int> by lazy { Catalogue.steps.withIndex().associate { (i, step) -> step.id to i } }
+
+/** The step as a picker offers it before it is in the library: an exercise like any other, with an id of its own that is never stored. */
+fun CatalogueStep.offered(name: String, chainName: String): Exercise = toExercise(name, chainName).copy(id = OFFER_IDS - places.getValue(id))
+
+/** Whether this is a step offered from the catalogue and not yet one of the person's exercises. */
+val Exercise.isOffered: Boolean get() = id <= OFFER_IDS
+
 /**
  * Adds catalogue steps to the user's library. A step becomes an ordinary exercise: its
  * chain is the group, its difficulty the level, its move-on standard the target. The user can
@@ -37,8 +61,7 @@ object CatalogueLibrary {
             val exercises = database.exerciseDao()
             exercises.getExerciseByCatalogId(step.id)?.let { return@withTransaction CatalogueAddResult.AlreadyInLibrary(it.id) }
 
-            val type = if (step.kind == ExerciseKind.ISOMETRIC) "Isometric" else "Dynamic"
-            exercises.findExerciseByNameIgnoringCase(text.name, type)?.let { existing ->
+            exercises.findExerciseByNameIgnoringCase(text.name, step.toExercise(text.name, text.chainName).type)?.let { existing ->
                 return@withTransaction if (existing.catalogId == null) {
                     exercises.updateExercise(existing.copy(catalogId = step.id))
                     val sides = if (existing.laterality == "Unilateral") Laterality.UNILATERAL else Laterality.BILATERAL
@@ -55,20 +78,7 @@ object CatalogueLibrary {
                 groups.insertGroup(ExerciseGroup(name = text.chainName, displayOrder = groups.nextGroupDisplayOrder()))
             }
             val id = exercises.insertExercise(
-                Exercise(
-                    name = text.name,
-                    type = type,
-                    group = text.chainName,
-                    sortOrder = step.difficulty,
-                    displayOrder = exercises.getMaxDisplayOrder() + 1,
-                    laterality = if (step.laterality == Laterality.UNILATERAL) "Unilateral" else "Bilateral",
-                    targetSets = step.moveOn.sets,
-                    targetValue = step.moveOn.value,
-                    // A rest that suits the step, rather than the app-wide default.
-                    restInterval = step.recommendedRestSeconds(),
-                    description = text.description,
-                    catalogId = step.id,
-                )
+                step.toExercise(text.name, text.chainName).copy(displayOrder = exercises.getMaxDisplayOrder() + 1, description = text.description)
             )
             database.workoutSessionDao().reclaimDeletedExercise(id, text.name, step.kind, step.laterality)
             CatalogueAddResult.Added(id)

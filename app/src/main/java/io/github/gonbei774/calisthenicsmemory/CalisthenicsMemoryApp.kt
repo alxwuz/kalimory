@@ -599,7 +599,6 @@ fun CalisthenicsMemoryApp(
                         RecordScreen(
                             viewModel = viewModel,
                             onNavigateBack = { currentScreen = backDestination },
-                            onOpenLibrary = { currentScreen = Screen.Create },
                             initialExerciseId = recordScreen.exerciseId,
                             fromToDo = recordScreen.fromToDo
                         )

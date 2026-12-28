@@ -49,6 +49,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.gonbei774.calisthenicsmemory.R
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.CatalogueOffers
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.catalogueOffers
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberCatalogueOffers
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberOpenChains
+import kotlinx.coroutines.launch
 import io.github.gonbei774.calisthenicsmemory.data.Exercise
 import io.github.gonbei774.calisthenicsmemory.data.ExerciseGroup
 import io.github.gonbei774.calisthenicsmemory.data.IntervalProgram
@@ -91,6 +96,19 @@ internal fun AddItemsDialog(
     val count = selectedExercises.size + selectedGroups.size + selectedPrograms.size + selectedIntervals.size
     var chosen by remember { mutableStateOf(AddKind.EXERCISES) }
     val kind = chosen
+    val offers = rememberCatalogueOffers(exercises)
+    val scope = rememberCoroutineScope()
+    var adding by remember { mutableStateOf(false) }
+
+    /** Goes on with the ids of the person's own exercises: those ticked in the catalogue are added first. */
+    fun withOwned(use: (List<Long>) -> Unit) {
+        if (selectedExercises.none { id -> offers.all.any { it.id == id } }) return use(selectedExercises.toList())
+        adding = true
+        scope.launch {
+            viewModel.owned(selectedExercises.mapNotNull { id -> exercises.find { it.id == id } ?: offers.all.find { it.id == id } })?.let { own -> use(own.map { it.id }) }
+            adding = false
+        }
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -109,7 +127,7 @@ internal fun AddItemsDialog(
                 )
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     val emptyNote = when (kind) {
-                        AddKind.EXERCISES -> if (exercises.isEmpty()) R.string.no_exercises_available else null
+                        AddKind.EXERCISES -> null
                         AddKind.GROUPS -> if (groups.isEmpty()) R.string.todo_no_groups else null
                         AddKind.PROGRAMS -> if (programs.isEmpty()) R.string.share_no_programs else null
                         AddKind.INTERVALS -> if (intervalPrograms.isEmpty()) R.string.share_no_intervals else null
@@ -119,6 +137,7 @@ internal fun AddItemsDialog(
                         AddKind.EXERCISES -> ExercisesList(
                             viewModel = viewModel,
                             available = exercises,
+                            offers = offers,
                             selectedIds = selectedExercises,
                             onToggle = { id -> selectedExercises = if (id in selectedExercises) selectedExercises - id else selectedExercises + id },
                         )
@@ -143,19 +162,23 @@ internal fun AddItemsDialog(
                     }
                 }
                 KalButton(if (count == 0) stringResource(R.string.add) else pluralStringResource(R.plurals.todo_add_count, count, count), {
-                        if (selectedExercises.isNotEmpty()) viewModel.addTodoTasks(selectedExercises.toList())
-                        if (selectedGroups.isNotEmpty()) viewModel.addTodoTaskGroups(selectedGroups.toList())
-                        if (selectedPrograms.isNotEmpty()) viewModel.addTodoTaskPrograms(selectedPrograms.toList())
-                        if (selectedIntervals.isNotEmpty()) viewModel.addTodoTaskIntervals(selectedIntervals.toList())
-                        onDismiss()
-                    }, modifier = Modifier.fillMaxWidth().padding(Spacing.l), enabled = count > 0)
+                        withOwned { own ->
+                            if (own.isNotEmpty()) viewModel.addTodoTasks(own)
+                            if (selectedGroups.isNotEmpty()) viewModel.addTodoTaskGroups(selectedGroups.toList())
+                            if (selectedPrograms.isNotEmpty()) viewModel.addTodoTaskPrograms(selectedPrograms.toList())
+                            if (selectedIntervals.isNotEmpty()) viewModel.addTodoTaskIntervals(selectedIntervals.toList())
+                            onDismiss()
+                        }
+                    }, modifier = Modifier.fillMaxWidth().padding(Spacing.l), enabled = count > 0 && !adding)
                 if (count > 1) {
                     KalOutlinedButton(stringResource(R.string.todo_add_together), {
-                            val items = selectedExercises.map { TodoTask.TYPE_EXERCISE to it } + selectedGroups.map { TodoTask.TYPE_GROUP to it } +
-                                selectedPrograms.map { TodoTask.TYPE_PROGRAM to it } + selectedIntervals.map { TodoTask.TYPE_INTERVAL to it }
-                            viewModel.addTodoTogether(items, null)
-                            onDismiss()
-                        }, modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l).padding(bottom = Spacing.l))
+                            withOwned { own ->
+                                val items = own.map { TodoTask.TYPE_EXERCISE to it } + selectedGroups.map { TodoTask.TYPE_GROUP to it } +
+                                    selectedPrograms.map { TodoTask.TYPE_PROGRAM to it } + selectedIntervals.map { TodoTask.TYPE_INTERVAL to it }
+                                viewModel.addTodoTogether(items, null)
+                                onDismiss()
+                            }
+                        }, enabled = !adding, modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l).padding(bottom = Spacing.l))
                 }
             }
         }
@@ -167,6 +190,7 @@ internal fun AddItemsDialog(
 private fun ExercisesList(
     viewModel: TrainingViewModel,
     available: List<Exercise>,
+    offers: CatalogueOffers,
     selectedIds: Set<Long>,
     onToggle: (Long) -> Unit,
 ) {
@@ -174,9 +198,11 @@ private fun ExercisesList(
     val collapsedGroups by viewModel.collapsedPickerGroups.collectAsState()
     var query by remember { mutableStateOf("") }
     val results = remember(available, query) { SearchUtils.searchExercises(available, query) }
+    val nothing = remember(offers, query, results) { results.isEmpty() && offers.search(query).isEmpty() }
+    val openChains = rememberOpenChains()
     val listState = rememberLazyListState()
     LaunchedEffect(query, results) {
-        if (query.isNotBlank() && results.isNotEmpty()) listState.scrollToItem(0)
+        if (query.isNotBlank()) listState.scrollToItem(0)
     }
     val availableIds = remember(available) { available.map { it.id }.toSet() }
     Column(Modifier.fillMaxSize()) {
@@ -193,7 +219,7 @@ private fun ExercisesList(
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
             if (query.isNotBlank()) {
-                if (results.isEmpty()) {
+                if (nothing) {
                     item { Text(stringResource(R.string.no_results), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(Spacing.l)) }
                 } else {
                     itemsIndexed(results, key = { _, e -> e.id }) { i, exercise ->
@@ -239,6 +265,9 @@ private fun ExercisesList(
                         }
                     }
                 }
+            }
+            catalogueOffers(offers, query, openChains) { exercise, shape, showGroup ->
+                ExerciseCheckRow(exercise, shape = shape, isSelected = exercise.id in selectedIds, onToggle = onToggle, showGroup = showGroup)
             }
         }
     }

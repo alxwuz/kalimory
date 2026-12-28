@@ -1,5 +1,7 @@
 package io.github.gonbei774.calisthenicsmemory.viewmodel
 
+import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
+import io.github.gonbei774.calisthenicsmemory.data.catalogue.isOffered
 import kotlinx.coroutines.async
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.CancellationException
@@ -284,6 +286,15 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
     private val exerciseMutations = ExerciseMutations(database, exercises, viewModelScope, _snackbarMessage)
 
     /** Adds a catalogue step to the library, or links the user's exercise of the same name. */
+    /** The person's own exercises for what a picker returned; steps offered from the catalogue are added first. Null when that failed. */
+    suspend fun owned(picked: List<Exercise>): List<Exercise>? {
+        if (picked.none { it.isOffered }) return picked
+        val app = getApplication<Application>()
+        return exerciseMutations.owned(picked) { step ->
+            CatalogueStepText(app.getString(step.name), app.getString(step.description), app.getString(Catalogue.chain(step.chainId)!!.name))
+        }
+    }
+
     fun addFromCatalogue(step: CatalogueStep, name: String, description: String, chainName: String) = exerciseMutations.addFromCatalogue(step, name, description, chainName)
 
     /** Adds the steps a first-run answer placed the user on, quietly: the guide closes onto Today, which shows them. */
