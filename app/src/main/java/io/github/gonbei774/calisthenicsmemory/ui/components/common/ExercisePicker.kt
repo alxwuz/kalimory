@@ -74,7 +74,7 @@ fun ExercisePicker(
     var selected by remember { mutableStateOf(listOf<Long>()) }
     var query by remember { mutableStateOf("") }
     val results = remember(exercises, query) { SearchUtils.searchExercises(exercises, query) }
-    val offers = rememberCatalogueOffers(exercises, notOffered)
+    val offers = rememberCatalogueOffers(exercises, notOffered, rememberOwnedFilter(viewModel))
     val openChains = rememberOpenChains()
     val found = rememberFound(offers, query)
     val nothing = results.isEmpty() && found.isNullOrEmpty()

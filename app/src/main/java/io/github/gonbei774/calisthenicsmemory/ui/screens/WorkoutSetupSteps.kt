@@ -17,6 +17,7 @@ import io.github.gonbei774.calisthenicsmemory.util.kgText
 import io.github.gonbei774.calisthenicsmemory.ui.design.component.KalTonalButton
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.ExercisePickList
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberCatalogueOffers
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberOwnedFilter
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberOwnedPick
 import androidx.compose.runtime.getValue
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.SwitchValueRow
@@ -93,7 +94,7 @@ fun ExerciseSelectionStep(
         listState = listState,
         noGroupLabel = stringResource(R.string.no_group_workout),
         lastDone = lastDone.exercises,
-        offers = rememberCatalogueOffers(exercises),
+        offers = rememberCatalogueOffers(exercises, filter = rememberOwnedFilter(viewModel)),
         modifier = Modifier.fillMaxSize().padding(Spacing.l),
     )
 }

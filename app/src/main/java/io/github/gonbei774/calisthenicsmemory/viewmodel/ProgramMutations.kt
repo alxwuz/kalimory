@@ -51,10 +51,11 @@ internal class ProgramMutations(
         try { programActions.removeFromRotation(programId) } catch (e: Exception) { message.value = UiMessage.ErrorOccurred }
     }
 
-    fun addStarterPrograms(name: String, days: List<ResolvedStarter>, copySuffix: String) {
+    /** [rotate] puts its days in the rotation, in order, so Today offers the next one. */
+    fun addStarterPrograms(name: String, days: List<ResolvedStarter>, copySuffix: String, rotate: Boolean = false) {
         scope.launch {
             try {
-                programActions.addStarter(days, copySuffix)
+                programActions.addStarter(days, copySuffix, rotate)
                 message.value = UiMessage.StarterAdded(name)
             } catch (e: Exception) {
                 message.value = UiMessage.ErrorOccurred

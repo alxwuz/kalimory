@@ -52,6 +52,7 @@ import io.github.gonbei774.calisthenicsmemory.R
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.CatalogueOffers
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.catalogueOffers
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberCatalogueOffers
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberOwnedFilter
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberFound
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberOpenChains
 import kotlinx.coroutines.launch
@@ -97,7 +98,7 @@ internal fun AddItemsDialog(
     val count = selectedExercises.size + selectedGroups.size + selectedPrograms.size + selectedIntervals.size
     var chosen by remember { mutableStateOf(AddKind.EXERCISES) }
     val kind = chosen
-    val offers = rememberCatalogueOffers(exercises)
+    val offers = rememberCatalogueOffers(exercises, filter = rememberOwnedFilter(viewModel))
     val scope = rememberCoroutineScope()
     var adding by remember { mutableStateOf(false) }
 

@@ -114,10 +114,11 @@ class ProgramActions(private val database: AppDatabase) {
      * A day is listed after the ones before it, so a multi-day starter reads in order. A name already used
      * gets [copySuffix], as a copy does. Returns the number of programs added.
      */
-    suspend fun addStarter(days: List<ResolvedStarter>, copySuffix: String): Int = database.withTransaction {
-        days.asReversed().forEach { day ->
+    suspend fun addStarter(days: List<ResolvedStarter>, copySuffix: String, rotate: Boolean = false): Int = database.withTransaction {
+        val firstPlace = programDao.nextRotationOrder()
+        days.withIndex().reversed().forEach { (place, day) ->
             val name = if (programDao.getProgramByName(day.name) != null) "${day.name} $copySuffix" else day.name
-            val programId = programDao.insert(Program(name = name))
+            val programId = programDao.insert(Program(name = name, rotationOrder = if (rotate) firstPlace + place else null))
             day.items.forEachIndexed { index, members ->
                 val picked = members.map { (step, text) ->
                     val exercise = database.exerciseDao().getExerciseById(CatalogueLibrary.add(database, step, text).exerciseId)!!

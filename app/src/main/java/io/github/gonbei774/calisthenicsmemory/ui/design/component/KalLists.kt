@@ -1,5 +1,8 @@
 package io.github.gonbei774.calisthenicsmemory.ui.design.component
 
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.RadioButton
 import io.github.gonbei774.calisthenicsmemory.ui.theme.enterStagger
 import androidx.compose.foundation.layout.Box
 import io.github.gonbei774.calisthenicsmemory.ui.theme.Spacing
@@ -155,6 +158,16 @@ val LocalSegmentColor = compositionLocalOf<Color?> { null }
 
 @Composable
 fun segmentColor(): Color = LocalSegmentColor.current ?: MaterialTheme.colorScheme.surfaceContainerLow
+
+/** One of several choices in a list, with a radio button; put `selectableGroup()` on the list. */
+@Composable
+fun KalRadioRow(headline: String, shapes: ListItemShapes, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, supporting: String? = null) =
+    KalListRow(
+        headline, shapes, onClick,
+        modifier = modifier.semantics { role = Role.RadioButton; this.selected = selected },
+        supporting = supporting,
+        leading = { RadioButton(selected = selected, onClick = null) },
+    )
 
 /** Rows as one segmented group: round outer corners, tight inner ones, a thin gap between. */
 @Composable

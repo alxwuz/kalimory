@@ -26,7 +26,7 @@ Match the catalogue and the schedule to how people actually train: rings, parall
 | Item | Status | Size | Why |
 |---|---|---|---|
 | Equipment that stands in for other equipment | proposed | medium | Someone who owns only rings is offered almost nothing, because rows, pull-ups and dips all want a bar. Step by step, not a blanket rule: a ring row and a bar row are not the same move. |
-| Ask what you own, and offer a plan, in the welcome guide | proposed | small | "What I own" and starter programs are only in the Library, so a new user ends the guide with a few exercises and no plan. |
+| Ask what you own, and offer a plan, in the welcome guide | shipped in 1.6.0.9 | small | "What I own" and starter programs are only in the Library, so a new user ends the guide with a few exercises and no plan. |
 | Reorder the rotation | proposed | small | The only way today is to remove a program and add it again. |
 | More catalogue steps | proposed | small each | A straight-bar dip, ring rows and possibly an elbow lever are missing. Equivalents already there are not duplicated. |
 

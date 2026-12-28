@@ -201,6 +201,7 @@ lighter session is offered when progress has stalled, and all of them can be tur
 
 The **exercise catalogue** is searched and filtered. **What I own** records the person's equipment, and the list,
 search and suggestions then leave out steps that need anything else; switching everything off shows them all again.
+In every picker, **Only what I own** does the same for the exercises not added yet; it is off until turned on.
 Adding a step makes it an ordinary exercise. If the person already has one of that name, the two are linked and
 nothing is duplicated.
 
@@ -236,9 +237,10 @@ and how many records go with it, before anything happens. Leaving an editor with
 A program holds exercises, supersets and loops, can be reordered, duplicated, printed or saved as PDF, and can join
 the rotation or be given plan days. An exercise can be replaced in its place: its loop, sets and rest stay, and its
 target too unless reps and time would be mixed up. A paused workout goes on with the exercises it was started with.
-**Starter programs** are added as ordinary, editable programs. A starter begins at the person's own step in each
+**Ready-made workouts** are listed by what they are for, with their level and time, and are added as ordinary,
+editable programs. Those that fit the answers of the welcome guide come first. One begins at the person's own step in each
 progression they have trained, or the next one if they have met its standard. The preview names every step it
-changed, and one switch keeps the starter's own steps.
+changed, and one switch keeps the workout's own steps.
 
 ### To Do
 
@@ -322,8 +324,12 @@ cool while resting. It alerts once and then updates silently.
 ## 12. First run, What's new and the tour
 
 The **welcome guide** shows the four destinations, how a workout runs and that the data stays on the phone, then
-asks for best single sets of four movements to suggest where to start. "Not yet" is an accepted answer. It ends on
-adding an exercise, opening the catalogue or going to Today. Skip is on every page, and Settings opens it again.
+asks a few questions: age, body weight and training now; goal, days a week and time; equipment; and best single sets
+of four movements. Every one is optional, and "Not yet" is an accepted answer. It ends on up to three ready-made
+workouts that fit, never one harder than the person's level or needing equipment they do not have. People under 16
+or over 64 start one level lower. A first workout joins the rotation, so Today offers it. The weight becomes an entry
+in the body weight list, and the age is kept only to suggest workouts. Skip is on every page and keeps the answers
+given, and Settings opens it again.
 
 **What's new** is a sheet that appears once after an update, with the versions since the last one seen marked new and
 older ones folded. It reads the changelog built into the app, so it needs no network. It waits behind a crash report

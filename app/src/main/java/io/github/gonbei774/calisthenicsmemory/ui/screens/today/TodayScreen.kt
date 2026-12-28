@@ -1,5 +1,6 @@
 package io.github.gonbei774.calisthenicsmemory.ui.screens.today
 
+import io.github.gonbei774.calisthenicsmemory.ui.screens.StarterProgramsSheet
 import io.github.gonbei774.calisthenicsmemory.ui.components.motion.ExercisePicture
 import io.github.gonbei774.calisthenicsmemory.ui.components.motion.StepPicture
 import io.github.gonbei774.calisthenicsmemory.data.v2.setsPerDate
@@ -140,6 +141,8 @@ fun TodayScreen(
     }
 
     var showStartSheet by remember { mutableStateOf(false) }
+    var showReadyMade by remember { mutableStateOf(false) }
+    if (showReadyMade) StarterProgramsSheet(viewModel, onDismiss = { showReadyMade = false })
     val startSheetLabel = stringResource(R.string.today_something_else)
     if (showStartSheet) {
         StartWorkoutSheet(
@@ -147,6 +150,7 @@ fun TodayScreen(
             onExercise = onStartWorkout,
             onProgram = onStartProgram,
             onInterval = onStartInterval,
+            onReadyMade = { showReadyMade = true },
             onLogPast = onLogPast,
         )
     }

@@ -11,8 +11,8 @@ import androidx.compose.material3.Icon
 import io.github.gonbei774.calisthenicsmemory.ui.icons.AppIcons
 
 /**
- * The four ways to train, in a sheet opened from Today's hero card: one exercise, a program, an
- * interval, or a workout already done. It replaces the floating button, which covered the content.
+ * The ways to train, in a sheet opened from Today's hero card: one exercise, a program, an
+ * interval, a ready-made workout to add, or a workout already done. It replaces the floating button, which covered the content.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -21,6 +21,7 @@ fun StartWorkoutSheet(
     onExercise: () -> Unit,
     onProgram: () -> Unit,
     onInterval: () -> Unit,
+    onReadyMade: () -> Unit,
     onLogPast: () -> Unit,
 ) {
     KalSheet(onDismiss = onDismiss, title = stringResource(R.string.today_start_workout), scrolls = true) {
@@ -28,6 +29,7 @@ fun StartWorkoutSheet(
             Triple(R.string.exercise, AppIcons.Exercise, onExercise),
             Triple(R.string.today_kind_program, AppIcons.Program, onProgram),
             Triple(R.string.interval_kind, AppIcons.Interval, onInterval),
+            Triple(R.string.starter_programs_title, AppIcons.Library, onReadyMade),
             Triple(R.string.home_record, AppIcons.RecordManually, onLogPast),
         )
         KalListGroup(choices.size) { index, shapes ->

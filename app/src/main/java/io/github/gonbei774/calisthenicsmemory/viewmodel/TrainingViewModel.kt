@@ -1,5 +1,8 @@
 package io.github.gonbei774.calisthenicsmemory.viewmodel
 
+import io.github.gonbei774.calisthenicsmemory.data.GuideAnswers
+import io.github.gonbei774.calisthenicsmemory.data.TrainingProfile
+import io.github.gonbei774.calisthenicsmemory.data.TrainingProfilePreferences
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.isOffered
 import kotlinx.coroutines.async
@@ -104,6 +107,29 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
     fun setOwnedEquipment(owned: Set<Equipment>?) {
         equipmentPrefs.setOwned(owned)
         _ownedEquipment.value = owned
+    }
+
+    private val profilePrefs = TrainingProfilePreferences(application)
+    private val _trainingProfile = MutableStateFlow(profilePrefs.get())
+    /** What the welcome guide asked, for suggesting ready-made workouts. */
+    val trainingProfile: StateFlow<TrainingProfile> = _trainingProfile.asStateFlow()
+
+    /** Keeps what the welcome guide was told. The weight becomes today's entry in the body weight list. */
+    fun saveGuideAnswers(answers: GuideAnswers, today: LocalDate) {
+        profilePrefs.set(answers.profile)
+        _trainingProfile.value = answers.profile
+        setWeeklyGoal(answers.days)
+        setOwnedEquipment(answers.owned)
+        answers.weightG?.let { saveBodyWeight(today, it) }
+    }
+
+    private val _onlyOwned = MutableStateFlow(equipmentPrefs.onlyOwned())
+    /** The pickers' "Only what I own" switch. Without a profile it changes nothing. */
+    val onlyOwned: StateFlow<Boolean> = _onlyOwned.asStateFlow()
+
+    fun setOnlyOwned(only: Boolean) {
+        equipmentPrefs.setOnlyOwned(only)
+        _onlyOwned.value = only
     }
 
     // Training days a week the user aims for; Today counts the week against it.
@@ -561,7 +587,7 @@ class TrainingViewModel(application: Application) : AndroidViewModel(application
     fun duplicateProgram(programId: Long, copySuffix: String) = programMutations.duplicateProgram(programId, copySuffix)
     fun addToRotation(programId: Long) = programMutations.addToRotation(programId)
     fun removeFromRotation(programId: Long) = programMutations.removeFromRotation(programId)
-    fun addStarterPrograms(name: String, days: List<ResolvedStarter>, copySuffix: String) = programMutations.addStarterPrograms(name, days, copySuffix)
+    fun addStarterPrograms(name: String, days: List<ResolvedStarter>, copySuffix: String, rotate: Boolean = false) = programMutations.addStarterPrograms(name, days, copySuffix, rotate)
 
     /** The exercise for a next step, put in the program's place when one is given; null, with the reason shown, when nothing changed. */
     suspend fun takeNextStep(step: CatalogueStep, text: CatalogueStepText, target: Int, programExerciseId: Long?): Exercise? =

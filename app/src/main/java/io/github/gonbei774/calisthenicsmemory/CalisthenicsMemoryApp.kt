@@ -1,5 +1,7 @@
 package io.github.gonbei774.calisthenicsmemory
 
+import io.github.gonbei774.calisthenicsmemory.util.AppClock
+import io.github.gonbei774.calisthenicsmemory.data.GuideAnswers
 import io.github.gonbei774.calisthenicsmemory.ui.navigation.forgetsWorkoutOrigin
 import androidx.compose.foundation.background
 import kotlinx.coroutines.launch
@@ -265,7 +267,24 @@ fun CalisthenicsMemoryApp(
         }
         // Opened again from Settings, Back returns there instead of leaving the app.
         BackHandler(enabled = onboarding.isWelcomeSeen()) { showWelcome = false }
-        WelcomeGuide(onFinish = { close(Screen.Home) }, onAddExercise = { close(Screen.Create) }, onOpenCatalogue = { close(Screen.Catalogue) }, onPlace = { viewModel.addPlacedSteps(it) })
+        val hasPrograms = viewModel.programs.collectAsState().value.isNotEmpty()
+        val initial = remember { GuideAnswers(viewModel.trainingProfile.value, days = viewModel.weeklyGoal.value, owned = viewModel.ownedEquipment.value) }
+        val finish: (GuideAnswers, Screen) -> Unit = { answers, next ->
+            viewModel.saveGuideAnswers(answers, AppClock.today())
+            close(next)
+        }
+        WelcomeGuide(
+            onFinish = { finish(it, Screen.Home) },
+            onOpenCatalogue = { finish(it, Screen.Catalogue) },
+            onAdd = { answers, plan ->
+                viewModel.addPlacedSteps(plan.placed)
+                // A first workout goes in the rotation, so Today offers it; someone with programs has their own order.
+                plan.name?.let { viewModel.addStarterPrograms(it, plan.days, plan.copySuffix, rotate = !hasPrograms) }
+                finish(answers, Screen.Home)
+            },
+            initial = initial,
+            preselect = !hasPrograms,
+        )
         return
     }
 

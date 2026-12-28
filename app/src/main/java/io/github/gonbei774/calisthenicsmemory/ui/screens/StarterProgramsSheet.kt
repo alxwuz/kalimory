@@ -28,6 +28,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.gonbei774.calisthenicsmemory.R
 import io.github.gonbei774.calisthenicsmemory.data.EquipmentPreferences
+import io.github.gonbei774.calisthenicsmemory.data.GuideAnswers
+import io.github.gonbei774.calisthenicsmemory.data.StarterDay
+import io.github.gonbei774.calisthenicsmemory.data.StarterLevel
+import io.github.gonbei774.calisthenicsmemory.data.StarterSuggestions
+import io.github.gonbei774.calisthenicsmemory.data.TrainingGoal
+import io.github.gonbei774.calisthenicsmemory.data.WorkoutPreferences
+import io.github.gonbei774.calisthenicsmemory.data.catalogue.CatalogueStep
+import io.github.gonbei774.calisthenicsmemory.util.ProgramTimeEstimator
+import io.github.gonbei774.calisthenicsmemory.util.starterMinutes
+import io.github.gonbei774.calisthenicsmemory.util.AppClock
 import io.github.gonbei774.calisthenicsmemory.data.ResolvedStarter
 import io.github.gonbei774.calisthenicsmemory.data.StarterProgram
 import io.github.gonbei774.calisthenicsmemory.data.StarterPrograms
@@ -52,6 +62,15 @@ fun StarterProgramsSheet(viewModel: TrainingViewModel, onDismiss: () -> Unit) {
     val history by viewModel.history.collectAsState()
     val unfollowed by viewModel.unfollowedChains.collectAsState()
     val progress = remember(exercises, history, unfollowed) { Progressions.chains(exercises, history, unfollowed) }
+    val profile by viewModel.trainingProfile.collectAsState()
+    val owned by viewModel.ownedEquipment.collectAsState()
+    val days by viewModel.weeklyGoal.collectAsState()
+    val countdown = rememberStartCountdown()
+    // Only for someone who said something about themselves; the rest just see the list.
+    val suggested = remember(profile, owned, days, countdown) {
+        if (profile.isEmpty) emptyList()
+        else StarterSuggestions.forPerson(GuideAnswers(profile, days = days, owned = owned), AppClock.today().year) { it.minutes(countdown) { day -> StarterPrograms.ownSteps(day, owned) } }
+    }
     val current = selected
     KalSheet(
         onDismiss = onDismiss,
@@ -63,7 +82,7 @@ fun StarterProgramsSheet(viewModel: TrainingViewModel, onDismiss: () -> Unit) {
             Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
-            if (current == null) StarterList(onPick = { selected = it }) else StarterPreview(
+            if (current == null) StarterList(suggested, onPick = { selected = it }) else StarterPreview(
                 current,
                 progress,
                 onAdd = { name, days, suffix -> viewModel.addStarterPrograms(name, days, suffix); onDismiss() },
@@ -72,12 +91,54 @@ fun StarterProgramsSheet(viewModel: TrainingViewModel, onDismiss: () -> Unit) {
     }
 }
 
+/** The longest day of a ready-made workout in minutes, with the steps [steps] chooses for each. */
+internal fun StarterProgram.minutes(countdown: Int, steps: (StarterDay) -> List<List<CatalogueStep>>): Int = days.maxOf { starterMinutes(steps(it), countdown) }
+
 @Composable
-internal fun StarterList(onPick: (StarterProgram) -> Unit) {
+internal fun rememberStartCountdown(): Int {
+    val context = LocalContext.current
+    return remember { ProgramTimeEstimator.startCountdownSeconds(WorkoutPreferences(context)) }
+}
+
+/** How hard a ready-made workout is and how long it takes, in one line. */
+@Composable
+internal fun starterFacts(starter: StarterProgram, minutes: Int): String = stringResource(
+    when (starter.level) {
+        StarterLevel.EASY -> R.string.starter_level_easy
+        StarterLevel.MEDIUM -> R.string.starter_level_medium
+        StarterLevel.HARD -> R.string.starter_level_hard
+    },
+) + " · " + stringResource(R.string.program_estimated_time, minutes)
+
+@Composable
+internal fun stepText(step: CatalogueStep) =
+    CatalogueStepText(stringResource(step.name), stringResource(step.description), stringResource(Catalogue.chain(step.chainId)!!.name))
+
+/** The days of [starter] doing [steps], with their texts, as they are added. Read where resources are available. */
+@Composable
+internal fun resolvedDays(starter: StarterProgram, steps: List<List<List<CatalogueStep>>>): List<ResolvedStarter> =
+    starter.days.mapIndexed { index, day -> ResolvedStarter(stringResource(day.name ?: starter.name), steps[index].map { members -> members.map { it to stepText(it) } }) }
+
+/** Every ready-made workout by what it is for, under the ones that fit the person's own answers. */
+@Composable
+internal fun StarterList(suggested: List<StarterProgram> = emptyList(), onPick: (StarterProgram) -> Unit) {
     Text(stringResource(R.string.starter_programs_intro), style = MaterialTheme.typography.bodyMedium)
-    KalListGroup(StarterPrograms.all.size) { index, shapes ->
-        val starter = StarterPrograms.all[index]
-        KalListRow(stringResource(starter.name), shapes, { onPick(starter) }, supporting = stringResource(starter.forWhom))
+    val owned = EquipmentPreferences(LocalContext.current).owned()
+    val countdown = rememberStartCountdown()
+    val sections = listOf(R.string.starter_suggested to suggested) + TrainingGoal.entries.map { goal ->
+        when (goal) {
+            TrainingGoal.STRENGTH -> R.string.starter_goal_strength
+            TrainingGoal.SKILLS -> R.string.starter_goal_skills
+            TrainingGoal.FITNESS -> R.string.starter_goal_fitness
+            TrainingGoal.MOBILITY -> R.string.starter_goal_mobility
+        } to StarterPrograms.all.filter { it.goal == goal }.sortedBy { it.level }
+    }
+    sections.filter { it.second.isNotEmpty() }.forEach { (title, starters) ->
+        KalListGroup(starters.size, header = stringResource(title)) { index, shapes ->
+            val starter = starters[index]
+            val minutes = remember(starter, owned, countdown) { starter.minutes(countdown) { StarterPrograms.ownSteps(it, owned) } }
+            KalListRow(stringResource(starter.name), shapes, { onPick(starter) }, supporting = stringResource(starter.forWhom) + "\n" + starterFacts(starter, minutes))
+        }
     }
 }
 
@@ -90,28 +151,17 @@ internal fun StarterPreview(
     val owned = EquipmentPreferences(LocalContext.current).owned()
     val ownsSomething = !owned.isNullOrEmpty()
     var atYourStep by remember { mutableStateOf(true) }
-    val own = starter.days.map { day -> day.items.map { item -> item.slots.map { StarterPrograms.resolve(it, owned) } } }
+    val own = starter.days.map { StarterPrograms.ownSteps(it, owned) }
     val yours = starter.days.map { StarterPrograms.atYourStep(it, owned, progress) }
     val shown = if (atYourStep) yours else own
-    val days = starter.days.mapIndexed { index, day -> stringResource(day.name ?: starter.name) to shown[index] }
-    // Resolved where resources are available, as the welcome guide does for the steps it adds.
-    val resolved = days.map { (name, items) ->
-        ResolvedStarter(
-            name,
-            items.map { steps ->
-                steps.map { step ->
-                    step to CatalogueStepText(
-                        stringResource(step.name), stringResource(step.description), stringResource(Catalogue.chain(step.chainId)!!.name),
-                    )
-                }
-            },
-        )
-    }
+    val resolved = resolvedDays(starter, shown)
     val copySuffix = stringResource(R.string.program_copy_suffix)
     val starterName = stringResource(starter.name)
     var adding by remember { mutableStateOf(false) }
 
+    val countdown = rememberStartCountdown()
     Text(stringResource(starter.forWhom), style = MaterialTheme.typography.bodyMedium)
+    Text(starterFacts(starter, shown.maxOf { starterMinutes(it, countdown) }), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     // With no profile, a step the user trains may still need something.
     if (ownsSomething || shown.flatten().flatten().all { it.equipment.isEmpty() }) Text(
         stringResource(if (ownsSomething) R.string.starter_equipment_owned else R.string.starter_equipment_none),

@@ -12,8 +12,6 @@ import io.github.gonbei774.calisthenicsmemory.data.v2.ExerciseKind
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Placement
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.CatalogueStepText
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.CatalogueStep
-import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.material3.FilterChip
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -60,6 +58,22 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.gonbei774.calisthenicsmemory.R
+import io.github.gonbei774.calisthenicsmemory.data.GuideAnswers
+import io.github.gonbei774.calisthenicsmemory.data.ResolvedStarter
+import io.github.gonbei774.calisthenicsmemory.data.StarterPrograms
+import io.github.gonbei774.calisthenicsmemory.data.StarterSuggestions
+import io.github.gonbei774.calisthenicsmemory.data.TrainingProfile
+import io.github.gonbei774.calisthenicsmemory.ui.screens.minutes
+import io.github.gonbei774.calisthenicsmemory.ui.screens.rememberStartCountdown
+import io.github.gonbei774.calisthenicsmemory.ui.screens.resolvedDays
+import io.github.gonbei774.calisthenicsmemory.ui.screens.stepText
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
+import io.github.gonbei774.calisthenicsmemory.util.AppClock
 import io.github.gonbei774.calisthenicsmemory.ui.components.workout.TimerDial
 import io.github.gonbei774.calisthenicsmemory.ui.components.workout.WorkoutTone
 import io.github.gonbei774.calisthenicsmemory.ui.icons.AppIcons
@@ -68,32 +82,68 @@ import io.github.gonbei774.calisthenicsmemory.ui.theme.Spacing
 import kotlinx.coroutines.launch
 import io.github.gonbei774.calisthenicsmemory.ui.theme.motionEnabled
 
-private const val BASE_PAGES = 4
+private const val ABOUT_PAGE = 4
+private const val TRAINING_PAGE = 5
+private const val EQUIPMENT_PAGE = 6
+private const val PLACEMENT_PAGE = 7
+private const val PLAN_PAGE = 8
+private const val PAGES = 9
 private val Decelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
+/** What the last page adds: a ready-made workout, if one was chosen, and the steps the best sets place someone on. */
+class GuidePlan(val name: String?, val days: List<ResolvedStarter>, val copySuffix: String, val placed: List<Pair<CatalogueStep, CatalogueStepText>>)
+
 /**
- * A short welcome: what the app is, its four places, how a workout runs, and that the data stays
- * on the phone. Shown once on first launch and again from Settings. It asks for nothing, and
- * Skip is always there.
+ * The welcome: what the app is, its four places, how a workout runs and that the data stays on the
+ * phone. Then a few questions about the person, and ready-made workouts that fit the answers. Shown
+ * once on first launch and again from Settings, starting from the [initial] answers. Every question can
+ * be left open, and Skip is always there; whatever way it ends, the answers go with it.
  */
 @Composable
 fun WelcomeGuide(
-    onFinish: () -> Unit,
-    onAddExercise: () -> Unit,
-    onOpenCatalogue: () -> Unit = {},
-    /** When set, a last page asks for best sets and this adds the steps they place the user on. */
-    onPlace: ((List<Pair<CatalogueStep, CatalogueStepText>>) -> Unit)? = null,
+    onFinish: (GuideAnswers) -> Unit,
+    onOpenCatalogue: (GuideAnswers) -> Unit = {},
+    onAdd: (GuideAnswers, GuidePlan) -> Unit,
+    initial: GuideAnswers = GuideAnswers(),
+    /** Whether the best match starts out chosen: not for someone who has programs already. */
+    preselect: Boolean = true,
+    startPage: Int = 0,
 ) {
-    val pageCount = BASE_PAGES + if (onPlace != null) 1 else 0
-    val pager = rememberPagerState(pageCount = { pageCount })
-    val answers = remember { mutableStateMapOf<String, Int>() }
-    // The steps the answers place the user on, with their texts read here where resources are resolved.
-    val placed = Placement.steps(answers).map { step ->
-        val chain = Catalogue.chain(step.chainId)!!
-        step to CatalogueStepText(stringResource(step.name), stringResource(step.description), stringResource(chain.name))
+    val pager = rememberPagerState(initialPage = startPage, pageCount = { PAGES })
+    val year = remember { AppClock.today().year }
+    val locale = LocalConfiguration.current.locales[0]
+    var age by rememberSaveable { mutableStateOf(initial.profile.birthYear?.let { (year - it).toString() } ?: "") }
+    var weight by rememberSaveable { mutableStateOf("") }
+    var pounds by rememberSaveable { mutableStateOf(locale.country in POUND_COUNTRIES) }
+    var now by rememberSaveable { mutableStateOf(initial.profile.now) }
+    var goal by rememberSaveable { mutableStateOf(initial.profile.goal) }
+    var days by rememberSaveable { mutableStateOf(initial.days) }
+    var minutes by rememberSaveable { mutableStateOf(initial.profile.minutes) }
+    var owned by rememberSaveable { mutableStateOf(initial.owned) }
+    var best by rememberSaveable { mutableStateOf(initial.best) }
+    val answers = remember(age, weight, pounds, now, goal, days, minutes, owned, best) {
+        GuideAnswers(TrainingProfile(ageOf(age)?.let { year - it }, now, goal, minutes), weightOf(weight, pounds), days, owned, best)
     }
+    // The steps the best sets place the user on, with their texts read here where resources are resolved.
+    val placed = Placement.steps(best).map { it to stepText(it) }
+
+    val countdown = rememberStartCountdown()
+    val suggested = remember(answers, countdown) {
+        StarterSuggestions.forPerson(answers, year) { it.minutes(countdown) { day -> StarterPrograms.atPlacedStep(day, owned, best) } }
+            .map { it to it.minutes(countdown) { day -> StarterPrograms.atPlacedStep(day, owned, best) } }
+    }
+    // The choice made by hand, "" for none; until then, the best match.
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    val chosen = suggested.map { it.first }.let { all -> if (picked == null || (picked != "" && all.none { it.id == picked })) all.first().takeIf { preselect } else all.firstOrNull { it.id == picked } }
+    val planDays = chosen?.let { starter -> resolvedDays(starter, starter.days.map { StarterPrograms.atPlacedStep(it, owned, best) }) }.orEmpty()
+    val planName = chosen?.let { stringResource(it.name) }
+    val copySuffix = stringResource(R.string.program_copy_suffix)
+
     val scope = rememberCoroutineScope()
-    val last = pager.currentPage == pageCount - 1
+    val focus = LocalFocusManager.current
+    val last = pager.currentPage == PAGES - 1
+    // The keyboard of a question does not follow to the next page.
+    LaunchedEffect(pager.currentPage) { focus.clearFocus() }
     // Back steps to the previous page; on the first page it leaves as usual.
     BackHandler(enabled = pager.currentPage > 0) {
         scope.launch { pager.animateScrollToPage(pager.currentPage - 1) }
@@ -107,44 +157,47 @@ fun WelcomeGuide(
             .padding(horizontal = Spacing.l, vertical = Spacing.m),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            if (!last) KalOutlinedButton(stringResource(R.string.guide_skip), onFinish)
+            if (!last) KalOutlinedButton(stringResource(R.string.guide_skip), { onFinish(answers) })
             else Spacer(Modifier.height(48.dp))
         }
         HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
-            val position = stringResource(R.string.guide_page_position, page + 1, pageCount)
+            val position = stringResource(R.string.guide_page_position, page + 1, PAGES)
             GuidePage(visible = pager.currentPage == page, position = position) {
                 when (page) {
                     0 -> WelcomePage()
                     1 -> PlacesPage()
                     2 -> WorkoutPage()
                     3 -> DataPage()
-                    else -> PlacementPage(answers)
+                    ABOUT_PAGE -> AboutYouPage(age, { age = it }, weight, { weight = it }, pounds, { pounds = it }, now) { now = it }
+                    TRAINING_PAGE -> TrainingPage(goal, { goal = it }, days, { days = it }, minutes) { minutes = it }
+                    EQUIPMENT_PAGE -> EquipmentPage(owned) { owned = it }
+                    PLACEMENT_PAGE -> PlacementPage(best) { chain, sets -> best = best + (chain to sets) }
+                    PLAN_PAGE -> {
+                        SuggestionPage(suggested, chosen, planDays) { picked = it?.id ?: "" }
+                        // Another way in: pick a progression such as Push-up and follow it, instead of a ready-made workout.
+                        KalTonalButton(stringResource(R.string.library_catalogue), { onOpenCatalogue(answers) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp))
+                    }
                 }
             }
         }
         // The dots keep a row of their own, clear of text scrolling above them.
         Spacer(Modifier.height(Spacing.m))
-        PageDots(pager.currentPage, pageCount)
+        PageDots(pager.currentPage, PAGES)
         Spacer(Modifier.height(Spacing.l))
         if (last) {
-            if (onPlace != null) {
-                KalButton(stringResource(R.string.placement_confirm), {
-                        onPlace(placed)
-                        onFinish()
-                    }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = placed.isNotEmpty())
-            } else {
-                KalButton(stringResource(R.string.guide_add_exercise), onAddExercise, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp))
-            }
+            KalButton(stringResource(if (chosen == null && placed.isNotEmpty()) R.string.placement_confirm else R.string.guide_plan_add), {
+                    onAdd(answers, GuidePlan(planName, planDays, copySuffix, placed))
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = chosen != null || placed.isNotEmpty())
             Spacer(Modifier.height(Spacing.s))
-            // Another way in: pick a progression such as Push-up and follow it, instead of starting from nothing.
-            KalTonalButton(stringResource(R.string.library_catalogue), onOpenCatalogue, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp))
-            Spacer(Modifier.height(Spacing.s))
-            KalOutlinedButton(stringResource(R.string.guide_go_to_today), onFinish, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp))
+            KalOutlinedButton(stringResource(R.string.guide_go_to_today), { onFinish(answers) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp))
         } else {
             KalButton(stringResource(R.string.guide_next), { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp))
         }
     }
 }
+
+/** Where people weigh themselves in pounds. */
+private val POUND_COUNTRIES = setOf("US", "LR", "MM")
 
 /** A page whose picture settles in when the page arrives; shared with the release tour. */
 @Composable
@@ -248,7 +301,7 @@ private fun DataPage() {
 
 /** Best single sets, to place the user on the matching step of four progressions; 0 means not yet. */
 @Composable
-private fun PlacementPage(answers: MutableMap<String, Int>) {
+private fun PlacementPage(answers: Map<String, Int>, onAnswer: (chainId: String, best: Int) -> Unit) {
     Title(stringResource(R.string.placement_title))
     Body(stringResource(R.string.placement_body))
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -265,14 +318,14 @@ private fun PlacementPage(answers: MutableMap<String, Int>) {
                     label = stringResource(label),
                     value = (if (notYet) 0 else answers[q.chainId] ?: 0).toString(),
                     // Typing a number answers the question; "Not yet" is an answer of its own.
-                    onValueChange = { answers[q.chainId] = it.toIntOrNull() ?: 0 },
+                    onValueChange = { onAnswer(q.chainId, it.toIntOrNull() ?: 0) },
                     range = 0..300,
                     unit = stringResource(if (q.kind == ExerciseKind.ISOMETRIC) R.string.unit_seconds else R.string.unit_reps),
                     step = if (q.kind == ExerciseKind.ISOMETRIC) 5 else 1,
                 )
                 FilterChip(
                     selected = notYet,
-                    onClick = { answers[q.chainId] = if (notYet) 0 else Placement.NOT_YET },
+                    onClick = { onAnswer(q.chainId, if (notYet) 0 else Placement.NOT_YET) },
                     label = { Text(stringResource(R.string.placement_not_yet)) },
                 )
             }

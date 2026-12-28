@@ -174,7 +174,7 @@ request that did it.
 **Later: 1.7 Fit your kit and your week**
 
 - [ ] Equipment that stands in for other equipment
-- [ ] Ask what you own, and offer a plan, in the welcome guide
+- [x] Ask what you own, and offer a plan, in the welcome guide
 - [ ] Reorder the rotation
 - [ ] More catalogue steps
 

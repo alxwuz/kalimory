@@ -10,6 +10,22 @@ from which Kalimory was forked; their version numbers are the original app's, no
 
 ## [Unreleased]
 
+## [1.6.0.9] - 2026-12-28
+
+### Added
+
+- 14 more ready-made workouts, 18 in all, for strength, skills, cardio and mobility, each with its level and time. Find them on Today under Start, or in your programs.
+- The welcome guide asks about you: age, weight, training now, goal, days a week, time and equipment. Then it offers workouts that fit. Every question is optional, and you can open it again from Settings.
+- Only what I own, a switch wherever you choose an exercise, leaves out those that need equipment you do not have.
+
+### Changed
+
+- Starter programs are now called Ready-made workouts.
+
+### Fixed
+
+- Someone who could do 12 push-ups was started on the one-arm push-up. A good best set now goes one step up and no further.
+
 ## [1.6.0.8] - 2026-12-28
 
 ### Changed
@@ -1088,7 +1104,8 @@ This release includes contributions from @unsealed211, @SomeTr, and @balaraz.
 - Multi-language support (Japanese, English)
 - Completely offline, privacy-focused design
 
-[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.8...HEAD
+[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.9...HEAD
+[1.6.0.9]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.9
 [1.6.0.8]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.8
 [1.6.0.7]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.7
 [1.6.0.6]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.6

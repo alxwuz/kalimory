@@ -30,11 +30,12 @@ class PlacementTest {
         }
     }
 
-    @Test fun `reaching every move-on standard lands on the last step of that kind`() {
+    @Test fun `however many, it goes one step past the exercise asked about and no further`() {
         Placement.questions.forEach { q ->
-            val last = Catalogue.chain(q.chainId)!!.steps.last { !it.retired && it.kind == q.kind }
-            assertEquals(last.id, place(q, 10_000).id)
+            val steps = Catalogue.chain(q.chainId)!!.steps.filter { !it.retired && it.kind == q.kind }
+            assertEquals(steps[steps.indexOfFirst { it.id == q.referenceStepId } + 1].id, place(q, 10_000).id)
         }
+        assertEquals("push.diamond", place(Placement.questions.first { it.chainId == "push" }, 12).id)
     }
 
     @Test fun `reaching a step's move-on standard moves on to the next one`() {

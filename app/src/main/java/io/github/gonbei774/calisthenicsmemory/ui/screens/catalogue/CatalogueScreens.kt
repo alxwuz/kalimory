@@ -193,7 +193,7 @@ fun CatalogueScreen(viewModel: TrainingViewModel, onNavigateBack: () -> Unit, on
 
 /** What the user owns, in one line; it opens the chooser. */
 @Composable
-private fun EquipmentProfileRow(owned: Set<Equipment>?, onClick: () -> Unit) {
+internal fun EquipmentProfileRow(owned: Set<Equipment>?, onClick: () -> Unit) {
     val labels = Equipment.entries.associateWith { equipmentLabel(it) }
     val summary = when {
         owned == null -> stringResource(R.string.equipment_profile_not_set)
@@ -212,7 +212,7 @@ private fun EquipmentProfileRow(owned: Set<Equipment>?, onClick: () -> Unit) {
 /** Choose the equipment the user has, or bodyweight only. Nothing is locked: clearing every choice shows every step again. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EquipmentSheet(
+internal fun EquipmentSheet(
     owned: Set<Equipment>?,
     onOwned: (Set<Equipment>?) -> Unit,
     onDismiss: () -> Unit,

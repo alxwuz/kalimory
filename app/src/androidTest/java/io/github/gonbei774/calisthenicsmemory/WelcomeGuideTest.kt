@@ -3,7 +3,6 @@ package io.github.gonbei774.calisthenicsmemory
 import android.content.Context
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasText
@@ -82,7 +81,7 @@ class WelcomeGuideTest {
     fun walksToTheEndAndReopensFromSettings() {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         waitForText(text(R.string.guide_welcome_title))
-        repeat(4) { rule.onNodeWithText(text(R.string.guide_next)).performClick() }
+        repeat(8) { rule.onNodeWithText(text(R.string.guide_next)).performClick() }
         rule.onNodeWithText(text(R.string.guide_go_to_today)).performClick()
         waitForText(text(R.string.nav_climb))
 
@@ -100,12 +99,14 @@ class WelcomeGuideTest {
         try {
             scenario = ActivityScenario.launch(MainActivity::class.java)
             waitForText(text(R.string.guide_welcome_title))
-            repeat(4) { rule.onNodeWithText(text(R.string.guide_next)).performClick() }
+            repeat(7) { rule.onNodeWithText(text(R.string.guide_next)).performClick() }
             waitForText(text(R.string.placement_title))
-            // Nothing entered: the button is off and nothing is added.
-            rule.onNodeWithText(text(R.string.placement_confirm)).assertIsNotEnabled()
             // Push-ups is the first row; one answered row adds only its step.
             rule.onAllNodes(hasSetTextAction())[0].performTextReplacement("5")
+            rule.onNodeWithText(text(R.string.guide_next)).performClick()
+            // The suggested workout is chosen; a tap on it leaves only the steps to add.
+            waitForText(text(R.string.guide_plan_title))
+            rule.onNode(hasText(text(R.string.starter_full_body_name), substring = true)).performClick()
             rule.onNodeWithText(text(R.string.placement_confirm)).assertIsEnabled().performClick()
             waitForText(text(R.string.nav_climb))
             val step = Placement.steps(mapOf("push" to 5)).single()

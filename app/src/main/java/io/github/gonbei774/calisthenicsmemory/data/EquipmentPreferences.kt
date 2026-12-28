@@ -18,8 +18,14 @@ class EquipmentPreferences(context: Context) {
         if (owned == null) remove(KEY_OWNED) else putStringSet(KEY_OWNED, owned.map { it.name }.toSet())
     }
 
+    /** Whether the exercise pickers leave out what needs something not owned; off until the person turns it on. */
+    fun onlyOwned(): Boolean = prefs.getBoolean(KEY_ONLY_OWNED, false)
+
+    fun setOnlyOwned(only: Boolean) = prefs.edit { putBoolean(KEY_ONLY_OWNED, only) }
+
     private companion object {
         const val PREFS_NAME = "equipment_preferences"
         const val KEY_OWNED = "owned"
+        const val KEY_ONLY_OWNED = "only_owned"
     }
 }

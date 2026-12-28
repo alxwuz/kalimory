@@ -5,10 +5,11 @@ import io.github.gonbei774.calisthenicsmemory.data.v2.ExerciseKind
 /**
  * Where a first-run answer puts someone on a progression. The rule is the catalogue's own: a step is
  * done when its move-on standard is reached, so the user starts on the first step whose move-on
- * value they have not reached, or on the last one when they have reached them all. A question names one
+ * value they have not reached. A question names one
  * exercise ("push-ups"), so an answer at or above that exercise's starting standard is placed from that
  * step on instead of from the easiest step: six push-ups start on the push-up, not the wall push-up.
- * Below it the rule runs over the whole chain, which errs towards the easier step. It only chooses
+ * Below it the rule runs over the whole chain, which errs towards the easier step. Past its move-on standard comes
+ * the very next step and no further: many push-ups say nothing about one-arm push-ups. It only chooses
  * which step to add; nothing is locked, and every other step stays one tap away.
  */
 object Placement {
@@ -37,7 +38,10 @@ object Placement {
     fun stepFor(chain: CatalogueChain, kind: ExerciseKind, best: Int, referenceStepId: String? = null): CatalogueStep? {
         val steps = chain.steps.filter { !it.retired && it.kind == kind }
         val reference = steps.indexOfFirst { it.id == referenceStepId }
-        val from = if (reference >= 0 && best >= steps[reference].working.value) reference else 0
-        return steps.drop(from).firstOrNull { best < it.moveOn.value } ?: steps.lastOrNull()
+        if (reference >= 0) {
+            if (best >= steps[reference].moveOn.value) return steps.getOrNull(reference + 1) ?: steps[reference]
+            if (best >= steps[reference].working.value) return steps[reference]
+        }
+        return steps.firstOrNull { best < it.moveOn.value } ?: steps.lastOrNull()
     }
 }

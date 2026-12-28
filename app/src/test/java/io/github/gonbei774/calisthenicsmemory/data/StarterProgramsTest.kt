@@ -2,6 +2,8 @@ package io.github.gonbei774.calisthenicsmemory.data
 
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Equipment
+import io.github.gonbei774.calisthenicsmemory.data.catalogue.Placement
+import io.github.gonbei774.calisthenicsmemory.util.starterMinutes
 import io.github.gonbei774.calisthenicsmemory.data.progression.Progressions
 import io.github.gonbei774.calisthenicsmemory.data.v2.HistorySet
 import io.github.gonbei774.calisthenicsmemory.data.v2.HistorySource
@@ -112,13 +114,30 @@ class StarterProgramsTest {
         }
     }
 
+    @Test fun `best sets place the days before anything is trained`() {
+        fun placed(id: String, owned: Set<Equipment>?, vararg best: Pair<String, Int>) =
+            StarterPrograms.atPlacedStep(StarterPrograms.all.first { it.id == id }.days[0], owned, mapOf(*best)).flatten().map { it.id }
+        assertEquals("nothing said, nothing moved", starterSteps("full_body").flatten(), placed("full_body", null))
+        assertEquals("push.diamond", placed("full_body", null, "push" to 12)[1])
+        assertEquals("push.wall", placed("full_body", null, "push" to Placement.NOT_YET)[1])
+        assertTrue("a bar is needed for any pull-up step", placed("first_pull_up", emptySet(), "pull" to 5).all { Catalogue.step(it)!!.equipment.isEmpty() })
+        assertTrue("pull.chin" in placed("first_pull_up", setOf(Equipment.PULL_UP_BAR), "pull" to 5) || "pull.full" in placed("first_pull_up", setOf(Equipment.PULL_UP_BAR), "pull" to 5))
+    }
+
+    @Test fun `every day takes a sensible time`() {
+        val times = StarterPrograms.all.associate { starter -> starter.id to starter.days.map { starterMinutes(StarterPrograms.ownSteps(it, null), 5) } }
+        println(times)
+        assertTrue("$times", times.values.flatten().all { it in 4..50 })
+        assertTrue("one fits ten minutes: $times", times.getValue("quick").single() <= 15)
+    }
+
     private val res = File("src/main/res").let { if (it.exists()) it else File("app/src/main/res") }
 
     @Test fun `every starter string exists`() {
         val keys = listOf(
             "starter_programs_title", "starter_programs_supporting", "starter_programs_intro", "starter_equipment_none",
-            "starter_equipment_owned", "starter_at_your_steps", "starter_at_your_steps_supporting", "starter_instead_of", "starter_add", "starter_added", "starter_day_push", "starter_day_pull", "starter_day_legs",
-        ) + listOf("full_body", "ppl", "superset", "mobility").flatMap { listOf("starter_${it}_name", "starter_${it}_for") }
+            "starter_equipment_owned", "starter_at_your_steps", "starter_at_your_steps_supporting", "starter_instead_of", "starter_add", "starter_added", "starter_day_push", "starter_day_pull", "starter_day_legs", "starter_day_upper", "starter_day_lower",
+        ) + StarterPrograms.all.map { it.id }.flatMap { listOf("starter_${it}_name", "starter_${it}_for") }
         val xml = File(res, "values/strings.xml").readText()
         val missing = keys.filter { !xml.contains("name=\"$it\"") }
         assertTrue("strings.xml is missing $missing", missing.isEmpty())

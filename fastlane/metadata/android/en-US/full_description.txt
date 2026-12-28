@@ -7,7 +7,7 @@ Kalimory plans your bodyweight training, runs it with you, and remembers every s
 <b>Guided workouts</b>
 • Rep counting, timers for timed sets and rests that keep going with the screen off, with optional spoken cues
 • Programs of several exercises and supersets, which you can pause and resume later
-• Starter programs, weekday or rotation schedules, and printing a program as a PDF
+• 18 ready-made workouts, weekday or rotation schedules, and printing a program as a PDF
 • A home-screen widget and a Quick Settings rest timer
 • Interval routines with timed work and rest
 • Log past workouts, with several exercises in one session

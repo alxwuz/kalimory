@@ -36,6 +36,7 @@ import io.github.gonbei774.calisthenicsmemory.data.v2.leftDistanceCm
 import io.github.gonbei774.calisthenicsmemory.data.v2.leftWeightG
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.ExercisePickList
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberCatalogueOffers
+import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberOwnedFilter
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.rememberOwnedPick
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.SetFields
 import io.github.gonbei774.calisthenicsmemory.ui.components.common.SetRow
@@ -374,7 +375,7 @@ private fun ExerciseSelectionScreen(
                 onPick = pick,
                 listState = listState,
                 noGroupLabel = stringResource(R.string.no_group),
-                    offers = rememberCatalogueOffers(exercises),
+                    offers = rememberCatalogueOffers(exercises, filter = rememberOwnedFilter(viewModel)),
                 modifier = Modifier.weight(1f),
             )
         }

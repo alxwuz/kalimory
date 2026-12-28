@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import io.github.gonbei774.calisthenicsmemory.data.Exercise
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.Catalogue
+import io.github.gonbei774.calisthenicsmemory.data.catalogue.Equipment
 import io.github.gonbei774.calisthenicsmemory.data.catalogue.isOffered
 import io.github.gonbei774.calisthenicsmemory.ui.theme.CalisthenicsMemoryTheme
 import org.junit.Assert.assertEquals
@@ -77,6 +78,31 @@ class CatalogueOffersTest {
         assertTrue(offers.all.none { it.catalogId == "squat.dragon" })
     }
 
+    @Test fun `the switch shows only what fits, and keeps what was ticked before`() {
+        lateinit var offers: CatalogueOffers
+        compose.setContent { offers = rememberCatalogueOffers(emptyList(), filter = OwnedFilter(true, emptySet(), {}, {})) }
+        compose.waitForIdle()
+        val shown = offers.groups.flatMap { it.exercises }
+        assertEquals(Catalogue.steps.count { !it.retired && it.equipment.isEmpty() }, shown.size)
+        assertTrue(offers.search("pull-up").none { it.catalogId == "pull.full" })
+        assertEquals("a ticked one is still found", total, offers.all.size)
+    }
+
+    @Test fun `turning the switch on with no equipment chosen asks for it`() {
+        var on: Boolean? = null
+        compose.setContent {
+            CalisthenicsMemoryTheme {
+                ExercisePickList(
+                    hierarchicalData = emptyList(), searchResults = emptyList(), searchQuery = "", onQueryChange = {}, collapsedGroups = emptySet(), onToggleGroup = {},
+                    onPick = {}, listState = rememberLazyListState(), noGroupLabel = "", offers = rememberCatalogueOffers(emptyList(), filter = OwnedFilter(false, null, { on = it }, {})),
+                )
+            }
+        }
+        compose.onNodeWithText("Only what I own").performClick()
+        assertEquals(true, on)
+        compose.onNodeWithText("Bodyweight only").assertExists()
+    }
+
     @Test fun `a chain opens to its exercises and a tap picks one`() {
         var picked: Exercise? = null
         compose.setContent {
@@ -105,7 +131,7 @@ class CatalogueOffersTest {
             ExercisePickList(
                 hierarchicalData = own.groupBy { it.group }.map { (name, list) -> TrainingViewModel.GroupWithExercises(name, list) }, searchResults = SearchUtils.searchExercises(own, query),
                 searchQuery = query, onQueryChange = {}, collapsedGroups = own.mapNotNull { it.group }.toSet() - "Push", onToggleGroup = {}, onPick = {}, listState = rememberLazyListState(),
-                noGroupLabel = "", offers = rememberCatalogueOffers(own), modifier = Modifier.padding(Spacing.l),
+                noGroupLabel = "", offers = rememberCatalogueOffers(own, filter = OwnedFilter(true, setOf(Equipment.PULL_UP_BAR, Equipment.WALL), {}, {})), modifier = Modifier.padding(Spacing.l),
             )
         }
     }
