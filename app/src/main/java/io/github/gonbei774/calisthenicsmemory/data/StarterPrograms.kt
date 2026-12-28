@@ -36,6 +36,10 @@ class StarterProgram(
     val needs: Set<Equipment> = emptySet(),
     /** Goes beside a main workout rather than being one. */
     val extra: Boolean = false,
+    /** Suggested only to someone whose best set of pull-ups is in this range; not answered counts as 0. */
+    val pullUps: IntRange = Int.MIN_VALUE..Int.MAX_VALUE,
+    /** Has the head below the hips, so it is not suggested to older people. */
+    val inverted: Boolean = false,
 )
 
 /** A day with its steps chosen for the equipment owned, ready to be saved as a program. */
@@ -44,6 +48,9 @@ class ResolvedStarter(val name: String, val items: List<List<Pair<CatalogueStep,
 object StarterPrograms {
     /** The softest start, offered first to older beginners. */
     const val GENTLE = "gentle"
+
+    /** The hardest step an easy workout moves up to: a full push-up or a split squat. */
+    private const val HARDEST_EASY = 3
 
     private fun one(vararg steps: String) = StarterItem(listOf(steps.toList()))
     private fun day(vararg items: StarterItem, @StringRes name: Int? = null) = StarterDay(name, items.toList())
@@ -167,6 +174,7 @@ object StarterPrograms {
             "hard_cardio", R.string.starter_hard_cardio_name, R.string.starter_hard_cardio_for, StarterLevel.HARD, TrainingGoal.FITNESS, 2..4,
             listOf(
                 day(
+                    one("cardio_timed.march"),
                     one("burpee.push_up"),
                     one("explosive.jump_squat"),
                     one("crawl.leopard"),
@@ -180,9 +188,9 @@ object StarterPrograms {
             listOf(
                 day(
                     one("push.full"),
-                    one("pull.negative", "row.horizontal", "band_pull.door_row", "floor_pull.lat_pull"),
+                    one("pull.negative", "floor_pull.lat_pull"),
+                    one("row.horizontal", "band_pull.door_row", "floor_pull.y_raise"),
                     one("vpush.pike"),
-                    one("floor_pull.y_raise"),
                     one("triceps.close_knee"),
                     name = R.string.starter_day_upper,
                 ),
@@ -233,6 +241,7 @@ object StarterPrograms {
                 ),
             ),
             needs = setOf(Equipment.PULL_UP_BAR),
+            pullUps = Int.MIN_VALUE..0,
         ),
         StarterProgram(
             "handstand", R.string.starter_handstand_name, R.string.starter_handstand_for, StarterLevel.MEDIUM, TrainingGoal.SKILLS, 2..5,
@@ -245,6 +254,7 @@ object StarterPrograms {
                     one("core.hollow_tuck"),
                 ),
             ),
+            inverted = true,
         ),
         StarterProgram(
             "strong", R.string.starter_strong_name, R.string.starter_strong_for, StarterLevel.HARD, TrainingGoal.STRENGTH, 2..4,
@@ -263,13 +273,16 @@ object StarterPrograms {
             "skills", R.string.starter_skills_name, R.string.starter_skills_for, StarterLevel.HARD, TrainingGoal.SKILLS, 2..4,
             listOf(
                 day(
+                    one("wrist_prep.circles"),
                     one("planche.lean"),
                     one("front_lever.tuck", "core.hollow"),
                     one("l_sit.tuck"),
-                    one("push.pseudo_planche"),
                     one("handstand.kick_up"),
                 ),
             ),
+            needs = setOf(Equipment.PULL_UP_BAR),
+            pullUps = 5..Int.MAX_VALUE,
+            inverted = true,
         ),
         StarterProgram(
             "morning", R.string.starter_morning_name, R.string.starter_morning_for, StarterLevel.EASY, TrainingGoal.MOBILITY, 1..7,
@@ -316,23 +329,33 @@ object StarterPrograms {
      */
     fun atYourStep(day: StarterDay, owned: Set<Equipment>?, progress: List<ChainProgress>): List<List<CatalogueStep>> {
         val trained = progress.filter { it.lastSession != null }.associateBy { it.chain.id }
-        return moved(day, owned) { chainId -> trained[chainId]?.let { yourStep(it, owned) } }
+        return moved(day, owned) { chainId, _ -> trained[chainId]?.let { yourStep(it, owned) } }
     }
 
-    /** The same for someone who told the welcome guide their [best] sets and has trained nothing here yet. */
-    fun atPlacedStep(day: StarterDay, owned: Set<Equipment>?, best: Map<String, Int>): List<List<CatalogueStep>> {
+    /**
+     * A day of [starter] for someone who told the welcome guide their [best] sets and has trained nothing here yet.
+     * An easy workout stays easy whatever they answered, and the gentle one never gets harder.
+     */
+    fun atPlacedStep(starter: StarterProgram, day: StarterDay, owned: Set<Equipment>?, best: Map<String, Int>): List<List<CatalogueStep>> {
         val placed = Placement.steps(best).associateBy { it.chainId }
-        return moved(day, owned) { chainId -> placed[chainId]?.let { upTo(it, owned ?: emptySet()) } }
+        return moved(day, owned) { chainId, own ->
+            val hardest = when {
+                starter.id == GENTLE -> own.difficulty
+                starter.level == StarterLevel.EASY -> HARDEST_EASY
+                else -> Int.MAX_VALUE
+            }
+            placed[chainId]?.let { upTo(it, owned ?: emptySet(), hardest) }
+        }
     }
 
-    private fun moved(day: StarterDay, owned: Set<Equipment>?, stepIn: (chainId: String) -> CatalogueStep?): List<List<CatalogueStep>> {
+    private fun moved(day: StarterDay, owned: Set<Equipment>?, stepIn: (chainId: String, own: CatalogueStep) -> CatalogueStep?): List<List<CatalogueStep>> {
         val taken = day.items.flatMap { it.slots }.map { resolve(it, owned) }.toMutableSet()
         return day.items.map { item ->
             item.slots.map { slot ->
                 val own = resolve(slot, owned)
                 // Only chains the starter prefers to its own choice, then that one: never a lesser alternative.
                 slot.take(slot.indexOf(own.id) + 1)
-                    .firstNotNullOfOrNull { id -> stepIn(Catalogue.step(id)!!.chainId) }
+                    .firstNotNullOfOrNull { id -> stepIn(Catalogue.step(id)!!.chainId, own) }
                     ?.takeIf { taken.add(it) } ?: own
             }
         }
@@ -345,9 +368,9 @@ object StarterPrograms {
     private fun yourStep(progress: ChainProgress, owned: Set<Equipment>?): CatalogueStep? =
         upTo(progress.next?.takeIf { progress.mastered } ?: progress.step, owned ?: progress.step.equipment)
 
-    /** [target], or the nearest easier step of its chain that can be done with [have]. */
-    private fun upTo(target: CatalogueStep, have: Set<Equipment>): CatalogueStep? {
+    /** [target], or the nearest easier step of its chain that can be done with [have] and is no harder than [hardest]. */
+    private fun upTo(target: CatalogueStep, have: Set<Equipment>, hardest: Int = Int.MAX_VALUE): CatalogueStep? {
         val steps = Catalogue.chain(target.chainId)!!.steps
-        return steps.take(steps.indexOf(target) + 1).lastOrNull { !it.retired && EquipmentFit.fits(it, have) }
+        return steps.take(steps.indexOf(target) + 1).lastOrNull { !it.retired && it.difficulty <= hardest && EquipmentFit.fits(it, have) }
     }
 }

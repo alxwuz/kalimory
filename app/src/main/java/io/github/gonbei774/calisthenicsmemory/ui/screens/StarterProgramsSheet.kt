@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -78,8 +79,11 @@ fun StarterProgramsSheet(viewModel: TrainingViewModel, onDismiss: () -> Unit) {
     ) {
         // Inside the sheet, whose own window gets Back first.
         BackHandler(enabled = selected != null) { selected = null }
+        // The list keeps its place, and a preview opens at its top.
+        val listScroll = rememberScrollState()
+        val previewScroll = key(current) { rememberScrollState() }
         Column(
-            Modifier.verticalScroll(rememberScrollState()),
+            Modifier.verticalScroll(if (current == null) listScroll else previewScroll),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             if (current == null) StarterList(suggested, onPick = { selected = it }) else StarterPreview(

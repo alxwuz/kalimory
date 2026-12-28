@@ -13,8 +13,8 @@ class StarterSuggestionsTest {
     private val bar = setOf(Equipment.PULL_UP_BAR)
 
     private fun answers(
-        now: TrainingNow? = null, goal: TrainingGoal? = null, age: Int? = null, minutes: Int? = null, days: Int? = null, owned: Set<Equipment>? = null, push: Int? = null,
-    ) = GuideAnswers(TrainingProfile(age?.let { year - it }, now, goal, minutes), days = days, owned = owned, best = push?.let { mapOf("push" to it) }.orEmpty())
+        now: TrainingNow? = null, goal: TrainingGoal? = null, age: Int? = null, minutes: Int? = null, days: Int? = null, owned: Set<Equipment>? = null, push: Int? = null, pull: Int? = null,
+    ) = GuideAnswers(TrainingProfile(age?.let { year - it }, now, goal, minutes, listOfNotNull(push?.let { "push" to it }, pull?.let { "pull" to it }).toMap()), days = days, owned = owned)
 
     private fun suggest(answers: GuideAnswers) =
         StarterSuggestions.forPerson(answers, year) { starter -> starter.days.maxOf { starterMinutes(StarterPrograms.ownSteps(it, answers.owned), 5) } }
@@ -43,11 +43,20 @@ class StarterSuggestionsTest {
         assertTrue(suggest(skills.copy(owned = bar)).any { it.id == "first_pull_up" })
     }
 
+    @Test fun `skills wait for the pull-ups and the age they need`() {
+        val strong = answers(TrainingNow.OFTEN, TrainingGoal.SKILLS, push = 25, owned = bar)
+        assertTrue(suggest(strong).none { it.id == "skills" })
+        assertEquals("skills", first(answers(TrainingNow.OFTEN, TrainingGoal.SKILLS, push = 25, pull = 8, owned = bar)))
+        assertTrue("already does pull-ups", suggest(answers(TrainingNow.SOMETIMES, TrainingGoal.SKILLS, pull = 3, owned = bar)).none { it.id == "first_pull_up" })
+        assertTrue("no head-down work", suggest(answers(TrainingNow.OFTEN, TrainingGoal.SKILLS, push = 25, pull = 8, owned = bar, age = 70)).none { it.inverted })
+    }
+
     @Test fun `the young, the older and those still far from it start lower`() {
-        assertEquals(StarterLevel.HARD, StarterSuggestions.level(answers(TrainingNow.OFTEN, age = 30), year))
-        assertEquals(StarterLevel.MEDIUM, StarterSuggestions.level(answers(TrainingNow.OFTEN, age = 14), year))
-        assertEquals(StarterLevel.MEDIUM, StarterSuggestions.level(answers(TrainingNow.OFTEN, age = 70), year))
+        assertEquals(StarterLevel.HARD, StarterSuggestions.level(answers(TrainingNow.OFTEN, age = 30, push = 20), year))
+        assertEquals(StarterLevel.MEDIUM, StarterSuggestions.level(answers(TrainingNow.OFTEN, age = 14, push = 20), year))
+        assertEquals(StarterLevel.MEDIUM, StarterSuggestions.level(answers(TrainingNow.OFTEN, age = 70, push = 20), year))
         assertEquals(StarterLevel.MEDIUM, StarterSuggestions.level(answers(TrainingNow.OFTEN, push = 6), year))
+        assertEquals("nothing said about push-ups", StarterLevel.MEDIUM, StarterSuggestions.level(answers(TrainingNow.OFTEN), year))
         assertEquals(StarterLevel.EASY, StarterSuggestions.level(answers(TrainingNow.OFTEN, push = Placement.NOT_YET), year))
         assertEquals("gentle", first(answers(TrainingNow.RARELY, TrainingGoal.FITNESS, age = 72)))
     }

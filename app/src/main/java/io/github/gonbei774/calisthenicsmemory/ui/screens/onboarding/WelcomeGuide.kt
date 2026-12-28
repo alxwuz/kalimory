@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import io.github.gonbei774.calisthenicsmemory.R
 import io.github.gonbei774.calisthenicsmemory.data.GuideAnswers
 import io.github.gonbei774.calisthenicsmemory.data.ResolvedStarter
+import io.github.gonbei774.calisthenicsmemory.data.StarterProgram
 import io.github.gonbei774.calisthenicsmemory.data.StarterPrograms
 import io.github.gonbei774.calisthenicsmemory.data.StarterSuggestions
 import io.github.gonbei774.calisthenicsmemory.data.TrainingProfile
@@ -122,20 +123,20 @@ fun WelcomeGuide(
     var owned by rememberSaveable { mutableStateOf(initial.owned) }
     var best by rememberSaveable { mutableStateOf(initial.best) }
     val answers = remember(age, weight, pounds, now, goal, days, minutes, owned, best) {
-        GuideAnswers(TrainingProfile(ageOf(age)?.let { year - it }, now, goal, minutes), weightOf(weight, pounds), days, owned, best)
+        GuideAnswers(TrainingProfile(ageOf(age)?.let { year - it }, now, goal, minutes, best), weightOf(weight, pounds), days, owned)
     }
     // The steps the best sets place the user on, with their texts read here where resources are resolved.
     val placed = Placement.steps(best).map { it to stepText(it) }
 
     val countdown = rememberStartCountdown()
     val suggested = remember(answers, countdown) {
-        StarterSuggestions.forPerson(answers, year) { it.minutes(countdown) { day -> StarterPrograms.atPlacedStep(day, owned, best) } }
-            .map { it to it.minutes(countdown) { day -> StarterPrograms.atPlacedStep(day, owned, best) } }
+        fun minutesOf(starter: StarterProgram) = starter.minutes(countdown) { StarterPrograms.atPlacedStep(starter, it, owned, best) }
+        StarterSuggestions.forPerson(answers, year, minutesOf = ::minutesOf).map { it to minutesOf(it) }
     }
     // The choice made by hand, "" for none; until then, the best match.
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     val chosen = suggested.map { it.first }.let { all -> if (picked == null || (picked != "" && all.none { it.id == picked })) all.first().takeIf { preselect } else all.firstOrNull { it.id == picked } }
-    val planDays = chosen?.let { starter -> resolvedDays(starter, starter.days.map { StarterPrograms.atPlacedStep(it, owned, best) }) }.orEmpty()
+    val planDays = chosen?.let { starter -> resolvedDays(starter, starter.days.map { StarterPrograms.atPlacedStep(starter, it, owned, best) }) }.orEmpty()
     val planName = chosen?.let { stringResource(it.name) }
     val copySuffix = stringResource(R.string.program_copy_suffix)
 

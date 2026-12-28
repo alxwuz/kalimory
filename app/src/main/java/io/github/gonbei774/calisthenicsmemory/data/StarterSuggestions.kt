@@ -10,7 +10,7 @@ import io.github.gonbei774.calisthenicsmemory.data.catalogue.Placement
 object StarterSuggestions {
     private const val YOUNGEST_FOR_FULL_LEVEL = 16
     private const val OLDEST_FOR_FULL_LEVEL = 64
-    /** Below this many push-ups in one set, the hardest workouts wait. */
+    /** The hardest workouts wait until someone says they can do this many push-ups in one set. */
     private const val PUSH_UPS_FOR_HARD = 15
     /** An estimate may run this much over the time someone has. */
     private const val MINUTES_OVER = 5
@@ -24,7 +24,7 @@ object StarterSuggestions {
         }
         val shown = when {
             push == Placement.NOT_YET -> StarterLevel.EASY
-            said == StarterLevel.HARD && push in 1 until PUSH_UPS_FOR_HARD -> StarterLevel.MEDIUM
+            said == StarterLevel.HARD && push < PUSH_UPS_FOR_HARD -> StarterLevel.MEDIUM
             else -> said
         }
         val age = answers.profile.birthYear?.let { year - it }
@@ -38,9 +38,11 @@ object StarterSuggestions {
         val level = level(answers, year)
         val goal = answers.profile.goal ?: TrainingGoal.STRENGTH
         val age = answers.profile.birthYear?.let { year - it }
-        val gentle = age != null && age > OLDEST_FOR_FULL_LEVEL && level == StarterLevel.EASY
+        val older = age != null && age > OLDEST_FOR_FULL_LEVEL
+        val gentle = older && level == StarterLevel.EASY
+        val pullUps = answers.best["pull"] ?: 0
         return StarterPrograms.all
-            .filter { it.level <= level && answers.owned.orEmpty().containsAll(it.needs) }
+            .filter { it.level <= level && answers.owned.orEmpty().containsAll(it.needs) && pullUps in it.pullUps && !(older && it.inverted) }
             .sortedByDescending { starter ->
                 var score = 0
                 if (starter.goal == goal) score += 6

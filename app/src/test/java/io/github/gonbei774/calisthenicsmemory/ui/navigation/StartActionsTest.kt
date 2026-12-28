@@ -14,10 +14,10 @@ class StartActionsTest {
     @get:Rule val compose = createComposeRule()
 
     /** The first action is the one nearest the thumb. */
-    @Test fun `the Start menu offers exercise, program, interval, then a past workout`() {
+    @Test fun `the Start menu offers exercise, program, interval, a ready-made workout, then a past workout`() {
         var labels = emptyList<String>()
-        compose.setContent { labels = startActions({}, {}, {}, {}).map { it.label } }
+        compose.setContent { labels = startActions({}, {}, {}, {}, {}).map { it.label } }
         compose.waitForIdle()
-        assertEquals(listOf("Exercise", "Program", "Interval", "Log a past workout"), labels)
+        assertEquals(listOf("Exercise", "Program", "Interval", "Ready-made workouts", "Log a past workout"), labels)
     }
 }

@@ -95,12 +95,13 @@ fun rememberWidthClass(): WidthClass {
     }
 }
 
-/** What the Start menu offers, in the order of the design: exercise, program, interval, a past workout. */
+/** What the Start menu offers, in the order of the design: exercise, program, interval, a ready-made workout, a past workout. */
 @Composable
-fun startActions(onExercise: () -> Unit, onProgram: () -> Unit, onInterval: () -> Unit, onLogPast: () -> Unit): List<KalFabAction> = listOf(
+fun startActions(onExercise: () -> Unit, onProgram: () -> Unit, onInterval: () -> Unit, onReadyMade: () -> Unit, onLogPast: () -> Unit): List<KalFabAction> = listOf(
     KalFabAction(stringResource(R.string.exercise), AppIcons.Exercise, onExercise),
     KalFabAction(stringResource(R.string.today_kind_program), AppIcons.Program, onProgram),
     KalFabAction(stringResource(R.string.interval_kind), AppIcons.Interval, onInterval),
+    KalFabAction(stringResource(R.string.starter_programs_title), AppIcons.Library, onReadyMade),
     KalFabAction(stringResource(R.string.home_record), AppIcons.RecordManually, onLogPast),
 )
 

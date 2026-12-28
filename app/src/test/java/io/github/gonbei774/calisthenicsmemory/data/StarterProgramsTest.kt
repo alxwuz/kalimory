@@ -115,13 +115,16 @@ class StarterProgramsTest {
     }
 
     @Test fun `best sets place the days before anything is trained`() {
-        fun placed(id: String, owned: Set<Equipment>?, vararg best: Pair<String, Int>) =
-            StarterPrograms.atPlacedStep(StarterPrograms.all.first { it.id == id }.days[0], owned, mapOf(*best)).flatten().map { it.id }
+        fun placed(id: String, owned: Set<Equipment>?, vararg best: Pair<String, Int>): List<String> {
+            val starter = StarterPrograms.all.first { it.id == id }
+            return StarterPrograms.atPlacedStep(starter, starter.days[0], owned, mapOf(*best)).flatten().map { it.id }
+        }
         assertEquals("nothing said, nothing moved", starterSteps("full_body").flatten(), placed("full_body", null))
-        assertEquals("push.diamond", placed("full_body", null, "push" to 12)[1])
+        assertEquals("an easy workout goes to the push-up", "push.full", placed("full_body", null, "push" to 30)[1])
         assertEquals("push.wall", placed("full_body", null, "push" to Placement.NOT_YET)[1])
+        assertEquals("push.diamond", placed("ppl", null, "push" to 30)[0])
+        assertEquals("the gentle one never gets harder", starterSteps("gentle").flatten(), placed("gentle", null, "push" to 30, "squat" to 100))
         assertTrue("a bar is needed for any pull-up step", placed("first_pull_up", emptySet(), "pull" to 5).all { Catalogue.step(it)!!.equipment.isEmpty() })
-        assertTrue("pull.chin" in placed("first_pull_up", setOf(Equipment.PULL_UP_BAR), "pull" to 5) || "pull.full" in placed("first_pull_up", setOf(Equipment.PULL_UP_BAR), "pull" to 5))
     }
 
     @Test fun `every day takes a sensible time`() {

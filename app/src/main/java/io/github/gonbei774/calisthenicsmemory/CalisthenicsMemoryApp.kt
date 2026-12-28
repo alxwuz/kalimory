@@ -1,5 +1,6 @@
 package io.github.gonbei774.calisthenicsmemory
 
+import io.github.gonbei774.calisthenicsmemory.ui.screens.StarterProgramsSheet
 import io.github.gonbei774.calisthenicsmemory.util.AppClock
 import io.github.gonbei774.calisthenicsmemory.data.GuideAnswers
 import io.github.gonbei774.calisthenicsmemory.ui.navigation.forgetsWorkoutOrigin
@@ -376,11 +377,13 @@ fun CalisthenicsMemoryApp(
             stringResource(R.string.interval_kind), intervalPrograms.map { it.id to it.name },
             { currentScreen = Screen.IntervalExecution(it, fromToday = true) }, { picking = null },
         )
+        "ready_made" -> StarterProgramsSheet(viewModel, onDismiss = { picking = null })
     }
     val startActions = startActions(
         onExercise = { leaveGuard.leave { currentScreen = Screen.Workout(fromToday = true) } },
         onProgram = { leaveGuard.leave { pickProgram() } },
         onInterval = { leaveGuard.leave { pickInterval() } },
+        onReadyMade = { picking = "ready_made" },
         onLogPast = { leaveGuard.leave { currentScreen = Screen.Record() } },
     )
     val widthClass = rememberWidthClass()
@@ -481,6 +484,7 @@ fun CalisthenicsMemoryApp(
                                     onStartWorkout = { currentScreen = Screen.Workout(fromToday = true) },
                                     onStartProgram = pickProgram,
                                     onStartInterval = pickInterval,
+                                    onReadyMade = { picking = "ready_made" },
                                     onLogPast = { currentScreen = Screen.Record() },
                                     onStartExercise = { id, target -> currentScreen = Screen.Workout(exerciseId = id, fromToday = true, suggestedTarget = target) },
                                     onOpenChain = { chainId -> currentScreen = Screen.CatalogueChain(chainId, fromHome = true) },

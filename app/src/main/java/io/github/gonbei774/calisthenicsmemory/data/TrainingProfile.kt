@@ -18,6 +18,8 @@ data class TrainingProfile(
     val goal: TrainingGoal? = null,
     /** How long a workout may take. */
     val minutes: Int? = null,
+    /** The best single set by chain, for [Placement]. */
+    val best: Map<String, Int> = emptyMap(),
 ) {
     val isEmpty: Boolean get() = this == TrainingProfile()
 }
@@ -30,9 +32,9 @@ data class GuideAnswers(
     val days: Int? = null,
     /** Null until chosen; empty means no equipment. */
     val owned: Set<Equipment>? = null,
-    /** The best single set by chain, for [Placement]. */
-    val best: Map<String, Int> = emptyMap(),
-)
+) {
+    val best: Map<String, Int> get() = profile.best
+}
 
 class TrainingProfilePreferences(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -42,6 +44,7 @@ class TrainingProfilePreferences(context: Context) {
         now = TrainingNow.entries.firstOrNull { it.name == prefs.getString(KEY_NOW, null) },
         goal = TrainingGoal.entries.firstOrNull { it.name == prefs.getString(KEY_GOAL, null) },
         minutes = prefs.getInt(KEY_MINUTES, 0).takeIf { it > 0 },
+        best = Placement.questions.map { it.chainId }.filter { prefs.contains(KEY_BEST + it) }.associateWith { prefs.getInt(KEY_BEST + it, 0) },
     )
 
     fun set(profile: TrainingProfile) = prefs.edit {
@@ -51,6 +54,8 @@ class TrainingProfilePreferences(context: Context) {
         profile.now?.let { putString(KEY_NOW, it.name) }
         profile.goal?.let { putString(KEY_GOAL, it.name) }
         profile.minutes?.let { putInt(KEY_MINUTES, it) }
+        // A row left at 0 says nothing.
+        profile.best.filterValues { it != 0 }.forEach { (chain, sets) -> putInt(KEY_BEST + chain, sets) }
     }
 
     private companion object {
@@ -59,5 +64,6 @@ class TrainingProfilePreferences(context: Context) {
         const val KEY_NOW = "now"
         const val KEY_GOAL = "goal"
         const val KEY_MINUTES = "minutes"
+        const val KEY_BEST = "best_"
     }
 }
