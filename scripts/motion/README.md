@@ -7,9 +7,8 @@ What each step should look like is written in `scripts/catalogue/form/`: text an
 ```bash
 python3 scripts/motion/preview.py out.png push.full pull      # draw the key poses as the app does (needs Pillow)
 python3 scripts/motion/preview.py out.png push.full --frames 12   # or moments through one repetition
-python3 scripts/motion/check.py push                          # play every frame: nothing jumps or sinks
+python3 scripts/motion/check.py push                          # play every frame: nothing jumps, sinks or slides
 python3 scripts/motion/generate.py                            # write res/raw/exercise_motions.json
-python3 scripts/motion/check.py --slides                      # hands and feet that slide along the floor, in every exercise
 ```
 
 A new catalogue step needs an entry here, or `generate.py`, CI and `ExerciseMotionTest` fail. The app does the same sums:

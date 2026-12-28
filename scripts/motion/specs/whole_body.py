@@ -1,7 +1,7 @@
 """Animations: the whole body group."""
 import math
 
-from rig import angles, motion, polar, pose
+from rig import angles, motion, polar, pose, rolled
 
 MOTIONS = {}
 
@@ -220,17 +220,21 @@ def _knf(hip, torso, hand, hand2=None, knee=_K2, **kw):
 
 _elbows = (_SXF + 27.0, 3)
 _all4 = (_SXF + 3, 2)
+# A hand on its way from one to the other.
+_reach = (_SXF + 15, 12)
 _line = math.degrees(math.asin((32 - 6) / 92))
 _hip_line = polar(_K2, _line, 42)
 _start_knee = (_SXF - 50, 6)
 _hip0 = (_start_knee[0], 48)
 add("plank_ramp.knee_forearm",
-    _knf(_hip0, 8, _all4, knee=_start_knee, hold=300, move=500),
-    _knf((_start_knee[0], 44), 3, _elbows, _all4, knee=_start_knee, move=500),
+    _knf(_hip0, 8, _all4, knee=_start_knee, hold=300, move=280),
+    _knf((_start_knee[0], 46), 5, _reach, _all4, knee=_start_knee, move=280),
+    _knf((_start_knee[0], 44), 3, _elbows, _all4, knee=_start_knee, move=280),
+    _knf((_start_knee[0], 43), -4, _elbows, _reach, knee=_start_knee, move=280),
     _knf((_start_knee[0] + 1, 42), -10, _elbows, knee=_start_knee, hold=80, move=500),
     _knf((_start_knee[0] - 6, 34), -1, _elbows, move=700),
     _knf(_hip_line, _line, _elbows, hold=2600, move=900),
-    yaw=32)
+    yaw=32, steps=True)
 
 # The full plank and what grows from it.
 _TOES = (-84, 9)
@@ -441,7 +445,7 @@ def _one(foot, toe, hip=(-18, 62), torso=188, **kw):
 
 add("bridge.one_leg",
     _one((27, 4), 0, hold=500, move=600),
-    _one((20, 4), 0, hip=(-15, 62), hold=200, move=600),
+    _one((27, 4), 0, hip=(-14, 62), hold=200, move=600),
     _one(angles(62, -20), 40, hip=(-15, 63), move=700),
     _one(rod(87), 100, hip=(-15, 63), hold=2600, move=900),
     yaw=30)
@@ -540,7 +544,7 @@ add("burpee.tuck_jump",
 # ------------------------------------------------------------------ explosive
 
 _flat = (-2, 4)
-_ball = (-7.5, 14.3)  # the same ball of the foot with the heel raised
+_ball = rolled(_flat, 0, -60)  # the same ball of the foot with the heel raised
 
 
 def _snap_arms(hip, torso, arm, foot, toe, **kw):
@@ -548,8 +552,8 @@ def _snap_arms(hip, torso, arm, foot, toe, **kw):
 
 
 add("explosive.snap_down",
-    _snap_arms((-5, 97), 90, (80, 86), _ball, -60, hold=350, move=140),
-    _snap_arms((-12, 84), 76, (352, 8), (-4, 9), -30, move=140),
+    _snap_arms((-4, 93.5), 90, (80, 86), _ball, -60, hold=350, move=140),
+    _snap_arms((-12, 84), 76, (352, 8), rolled(_flat, 0, -30), -30, move=140),
     _snap_arms((-23, 62), 52, (222, 232), _flat, 0, head=20, hold=1100, move=700),
     _snap_arms((-2, 87), 90, (272, 280), _flat, 0, hold=250, move=700),
     loop="round", yaw=28)
@@ -561,9 +565,9 @@ def _sq(**kw):
 
 add("explosive.jump_squat",
     _sq(hold=120, move=280),
-    pose((1, 96), 87, angles(20, 42), (-4, 12), elbow=-1, toe=-55, move=240),
+    pose((1, 96), 87, angles(20, 42), rolled(_flat, 0, -55), elbow=-1, toe=-55, move=240),
     pose((1, 122), 90, angles(84, 90), (-1, 41), elbow=-1, toe=-72, hold=40, move=240),
-    pose((0, 94), 84, angles(20, 42), (-3, 11), elbow=-1, toe=-52, move=220),
+    pose((0, 94), 84, angles(20, 42), rolled(_flat, 0, -52), elbow=-1, toe=-52, move=220),
     loop="round", yaw=30)
 
 
@@ -574,12 +578,12 @@ def _box(hip, torso, arm, near, far=None, toe=0, toe2=None, **kw):
 
 add("explosive.box_jump",
     _box((-26, 54), 52, angles(212, 222), (-2, 4), head=18, hold=150, move=260),
-    _box((-2, 95), 80, angles(15, 40), (-4, 12), toe=-55, move=220),
+    _box((-2, 95), 80, angles(15, 40), rolled(_flat, 0, -55), toe=-55, move=220),
     _box((12, 116), 68, angles(40, 62), (22, 62), toe=-20, move=260),
     _box((30, 82), 58, angles(350, 5), (47, 39), head=12, hold=500, move=700),
     _box((47, 122), 90, angles(268, 276), (47, 39), hold=350, move=600),
     _box((30, 108), 84, angles(285, 300), (20, 48), (47, 39), toe=-20, toe2=0, move=450),
-    _box((15, 80), 76, angles(290, 310), (2, 4), (47, 39), move=500),
+    _box((15, 80), 76, angles(290, 310), (-2, 4), (47, 39), move=500),
     _box((0, 84), 84, angles(270, 280), (-2, 4), (22, 56), toe=0, toe2=-20, move=400),
     props=[("bench", 34, 86, 0, 35)], loop="round", yaw=28)
 

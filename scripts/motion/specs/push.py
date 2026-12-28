@@ -29,7 +29,7 @@ def plank(th, x, *, y=2, z=20, z2=None, x2=None, ankle=(0, 9), toe=-65, feet=5, 
     kw.setdefault("nod", -8)
     z2 = -z if z2 is None else z2
     return pose(polar(ankle, th, LEG), th, (x, y, z), (ankle[0], ankle[1], feet),
-                hand2=(x if x2 is None else x2, y, z2), foot2=(ankle[0], ankle[1], -feet), toe=toe, flare=flare, **kw)
+                hand2=(x if x2 is None else x2, y, z2), foot2=(ankle[0], ankle[1], -feet), toe=toe, toe2=toe, flare=flare, **kw)
 
 
 def knees(th, x, *, z=20, x2=None, flare=45, **kw):
@@ -48,9 +48,10 @@ def wall_push(th, **kw):
 def wide(th, shift, *, x=126, hand_z=43, y=2, ankle=(0, 9), over=0, **kw):
     """A wide push-up: the chest moves `shift` to the near (+) or far (-) hand while the feet stay."""
     tilt = math.degrees(math.asin(max(-1, min(1, shift * 0.76 / 50))))
-    hip = polar(ankle, th, LEG - 0.2)
+    # A little nearer than the length of the legs, as the hips move sideways too.
+    hip = polar(ankle, th, LEG - 1.2)
     return pose((hip[0], hip[1], shift * 0.15 + over), th, (x, y, hand_z), (ankle[0], ankle[1], 10), hand2=(x, y, -hand_z),
-                foot2=(ankle[0], ankle[1], -10), toe=-65, elbow=-1, tilt=tilt,
+                foot2=(ankle[0], ankle[1], -10), toe=-65, toe2=-65, elbow=-1, tilt=tilt,
                 flare=55 if shift > 0 else 40, flare2=55 if shift < 0 else 40, nod=-8, **kw)
 
 
@@ -64,8 +65,11 @@ def one_hand(th, x, *, y=2, z=8, ankle=(0, 9), feet=28, **kw):
     """A plank on the near hand, the other resting on the lower back, feet wide."""
     hip = polar(ankle, th, LEG)
     return pose(hip, th, (x, y, z), (ankle[0], ankle[1], feet), hand2=back_hand(hip, th),
-                foot2=(ankle[0], ankle[1], -feet), elbow=-1, elbow2=1, toe=-65, flare=22, flare2=75, nod=-8, **kw)
+                foot2=(ankle[0], ankle[1], -feet), elbow=-1, elbow2=1, toe=-65, toe2=-65, flare=22, flare2=75, nod=-8, **kw)
 
+
+# Leaning far forward the feet stand on their toes.
+TIPTOE = (9.5, 10.5)
 
 PUSH = {
     "push.wall": motion(
@@ -117,10 +121,10 @@ PUSH = {
     ),
     # Shoulders roll forward past the hands on the toes, then stay there down and up.
     "push.pseudo_planche": motion(
-        plank(20.3, 108, z=17, flare=15, ankle=(-3, 9), toe=-55, hold=300, move=900),
-        plank(16.9, 108, z=17, flare=15, ankle=(9.5, 10.5), toe=-102, curve=4, hold=300, move=1400),
-        plank(4.4, 108, z=17, flare=18, ankle=(9.5, 10.5), toe=-102, curve=3, hold=300, move=1100),
-        plank(16.9, 108, z=17, flare=15, ankle=(9.5, 10.5), toe=-102, curve=4, hold=300, move=900),
+        plank(18.6, 108, z=17, flare=15, ankle=rig.rolled(TIPTOE, -102, -55), toe=-55, hold=300, move=900),
+        plank(16.9, 108, z=17, flare=15, ankle=TIPTOE, toe=-102, curve=4, hold=300, move=1400),
+        plank(4.4, 108, z=17, flare=18, ankle=TIPTOE, toe=-102, curve=3, hold=300, move=1100),
+        plank(16.9, 108, z=17, flare=15, ankle=TIPTOE, toe=-102, curve=4, hold=300, move=900),
         loop="round", yaw=28,
     ),
     "push.one_arm": motion(
@@ -136,7 +140,14 @@ def pike(hip, torso, x, *, y=2, z=17, ankle=(0, 9), toe=-52, flare=40, **kw):
     kw.setdefault("elbow", -1)
     kw.setdefault("head", 6)
     return pose(hip, torso, (x, y, z), (ankle[0], ankle[1], 7), hand2=(x, y, -z), foot2=(ankle[0], ankle[1], -7),
-                toe=toe, flare=flare, **kw)
+                toe=toe, toe2=toe, flare=flare, **kw)
+
+
+def pike_step(at, lift, thigh, torso, **kw):
+    """Feet walking in under a pike: `at` is the x of the near and far ankle, `lift` how high each is off the floor."""
+    middle = polar((sum(at) / 2, 9), thigh, LEG - 3)
+    return pose(middle, torso, (108, 2, 17), (at[0], 9 + lift[0], 7), hand2=(108, 2, -17), foot2=(at[1], 9 + lift[1], -7), elbow=-1,
+                toe=-52, toe2=-52, flare=30, **kw)
 
 
 def hs(hip, torso, legs, feet_z=4, *, x=0, z=17, flare=30, toe=None, **kw):
@@ -256,9 +267,13 @@ def heels_stand(**kw):
 VPUSH = {
     # Feet walk in until arms and back make one line, then stay.
     "vpush.pike_hold": motion(
-        pike(polar((-18, 9), 40, LEG), -14, 108, ankle=(-18, 9), head=14, hold=250, move=1600),
+        pike_step((-18, -18), (0, 0), 40, -14, head=14, hold=250, move=380),
+        pike_step((-9, -18), (9, 0), 47, -26, head=12, move=380),
+        pike_step((0, -18), (0, 0), 51, -33, head=10, move=380),
+        pike_step((0, -9), (0, 9), 56, -41, head=8, move=700),
         pike(polar((0, 9), 62, LEG), -49.6, 108, hold=1400, move=1200, flare=20),
         pike(polar((0, 9), 61.3, LEG), -49.2, 108, hold=1400, move=1200, flare=20),
+        steps=True,
     ),
     "vpush.bench_pike": motion(
         pike((26, 90), -26.5, 118, y=42, ankle=(43, 9), head=0, hold=350, move=1500),
@@ -359,7 +374,7 @@ DIP = {
     # Slowly down, feet to the floor, back up to straight arms without pressing.
     "dip.negative": motion(
         dip((-5.5, 117.8), 80, 281, 277, hold=500, move=4000),
-        dip((1.5, 89.5), 65, 268, 264, head=8, flare=20, hold=400, move=600),
+        dip((1.5, 89.5), 65, 278, 236, head=8, flare=20, hold=400, move=600),
         stand_between(hold=400, move=700),
         loop="round", props=BARS, yaw=30,
     ),
@@ -378,6 +393,10 @@ DIP = {
 
 
 # ---------------------------------------------------------------- handstands
+# The feet of the crow on their toes, before they float.
+PERCH = (-34, 11)
+
+
 def crow(hip, torso, near, far, **kw):
     kw.setdefault("head", 26)
     return pose(hip, torso, (0, 2, 16), near, hand2=(0, 2, -16), foot2=far, elbow=-1, flare=12,
@@ -408,9 +427,9 @@ def one_arm(neck, torso, free, spread, **kw):
 HANDSTAND = {
     # Squat, hips up with the knees on the arms, lean, one foot floats and then the other.
     "handstand.crow": motion(
-        crow((-31, 40), 16, (-37, 9, 7), (-37, 9, -7), toe=-62, head=16, hold=300, move=1300),
-        crow((-29, 53), -9, (-34, 11, 7), (-34, 11, -7), toe=-80, move=1100),
-        crow((-28, 58), -22, angles(-31, 200, 10), (-34, 11, -7), toe=200, toe2=-95, hold=200, move=800),
+        crow((-31, 40), 16, (*rig.rolled(PERCH, -80, -62), 7), (*rig.rolled(PERCH, -80, -62), -7), toe=-62, toe2=-62, head=16, hold=300, move=1300),
+        crow((-29, 53), -9, (*PERCH, 7), (*PERCH, -7), toe=-80, toe2=-80, move=1100),
+        crow((-28, 58), -22, angles(-31, 200, 10), (*rig.rolled(PERCH, -80, -95), -7), toe=200, toe2=-95, hold=200, move=800),
         crow((-28, 58), -23, angles(-31, 199, 10), angles(-31, 199, 10), toe=200, hold=2400, move=1100),
         yaw=20,
     ),
@@ -468,7 +487,7 @@ def pl(neck, torso, thigh, shin, *, spread=0, toe=None, curve=0, z=16, flare=10,
 
 
 def lean(th, **kw):
-    return plank(th, 112, z=17, flare=8, ankle=(9.5, 10.5), toe=-102, **kw)
+    return plank(th, 112, z=17, flare=8, ankle=TIPTOE, toe=-102, **kw)
 
 
 def squat_in(**kw):
@@ -490,7 +509,7 @@ def straddle(neck=(24, 51), **kw):
 
 PLANCHE = {
     "planche.lean": motion(
-        plank(21.0, 112, z=17, flare=8, ankle=(-2, 9), toe=-55, hold=300, move=1500),
+        plank(19.3, 112, z=17, flare=8, ankle=rig.rolled(TIPTOE, -102, -55), toe=-55, hold=300, move=1500),
         lean(18.3, curve=5, hold=1500, move=1100),
         lean(18.0, curve=4.4, hold=1100, move=1100),
     ),
@@ -591,7 +610,7 @@ TRICEPS = {
 # ---------------------------------------------------------------- towards one arm
 def both_hands(th, **kw):
     hip = polar((0, 9), th, LEG)
-    return pose(hip, th, (123, 2, 8), (0, 9, 28), hand2=(123, 2, -18), foot2=(0, 9, -28), elbow=-1, toe=-65,
+    return pose(hip, th, (123, 2, 8), (0, 9, 28), hand2=(123, 2, -18), foot2=(0, 9, -28), elbow=-1, toe=-65, toe2=-65,
                 flare=22, flare2=45, nod=-8, **kw)
 
 

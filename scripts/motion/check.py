@@ -39,7 +39,11 @@ def slides(name, m):
             if hand[1] <= 3.5: out[f"hand{i + 1}"] = hand
             ankle, toe = s["legs"][i][2], s["legs"][i][4]
             # The ball of the foot: it stays when the heel lifts.
-            ball = rig.add(rig.add(ankle, toe, 10), rig.square((0, -1, 0), toe) if abs(toe[1]) < .95 else (0, 0, 0), 3.5)
+            along = math.hypot(toe[0], toe[2])
+            way = (toe[0] / along, toe[2] / along) if along > .3 else (1, 0)
+            # Seen from the side a foot on its toes may lean a little past upright: it still points forward.
+            along = toe[0] * way[0] + toe[2] * way[1]
+            ball = (ankle[0] + toe[0] * 10 + way[0] * toe[1] * 3.5, ankle[1] + toe[1] * 10 - along * 3.5, ankle[2] + toe[2] * 10 + way[1] * toe[1] * 3.5)
             if ball[1] <= 1.5 and toe[1] < .3: out[f"foot{i + 1}"] = ball
         return out
     bad = {}
@@ -52,8 +56,5 @@ def slides(name, m):
 
 
 if __name__ == "__main__":
-    # An exercise that crosses the floor never slides; --slides lists it for every other one too, where some of it is meant.
-    everywhere = "--slides" in sys.argv
-    if everywhere: sys.argv.remove("--slides")
-    out = [x for n, m in load().items() if n.split(".")[0] in sys.argv[1:] or n in sys.argv[1:] or not sys.argv[1:] for x in check(n, m) + (slides(n, m) if m["steps"] or n.startswith("crawl.") or everywhere else [])]
+    out = [x for n, m in load().items() if n.split(".")[0] in sys.argv[1:] or n in sys.argv[1:] or not sys.argv[1:] for x in check(n, m) + slides(n, m) + rig.problems(n, m)]
     print("\n".join(out) or "clean"); print(len({x.split(":")[0] for x in out}), "with problems")

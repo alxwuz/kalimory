@@ -133,19 +133,27 @@ add("flex_lower.compression",
     loop="round", yaw=30)
 
 
-def _straddle(torso, hands, hold, move, head=0, nod=0, curve=0):
-    """Legs straight and wide, knees and toes up."""
+def _straddle(torso, hands, hold, move, head=0, nod=0, curve=0, far=None):
+    """Legs straight and wide, knees and toes up. far = the other hand, when the two are not level."""
     x, y, z = hands
-    return pose((0, 9), torso, (x, y, z), (43, 5, 78), hand2=(x, y, -z), foot2=(43, 5, -78), toe=92, toe2=92, elbow=1,
+    u, v, w = far or hands
+    return pose((0, 9), torso, (x, y, z), (43, 5, 78), hand2=(u, v, -w), foot2=(43, 5, -78), toe=92, toe2=92, elbow=1,
                 flare=55, head=head, nod=nod, curve=curve, hold=hold, move=move, splay=4)
 
 
 add("flex_lower.pancake",
-    _straddle(71, (28, 2, 15), 300, 1400),
-    _straddle(46, (66, 2, 17), 0, 1400, head=10),
-    _straddle(12, (99, 2, 19), 1500, 1600, head=28),
-    _straddle(9, (101, 2, 19), 1500, 1600, head=30),
-    yaw=42)
+    # The hands walk out one after the other as the chest goes down.
+    _straddle(71, (28, 2, 17), 300, 300),
+    _straddle(66, (39, 10, 17), 0, 300, far=(28, 2, 17), head=3),
+    _straddle(60, (50, 2, 17), 0, 300, far=(28, 2, 17), head=5),
+    _straddle(52, (50, 2, 17), 0, 300, far=(49, 11, 17), head=8),
+    _straddle(44, (50, 2, 17), 0, 300, far=(70, 2, 17), head=11),
+    _straddle(35, (70, 11, 17), 0, 300, far=(70, 2, 17), head=16),
+    _straddle(27, (91, 2, 17), 0, 300, far=(70, 2, 17), head=20),
+    _straddle(19, (91, 2, 17), 0, 300, far=(86, 9, 17), head=24),
+    _straddle(12, (91, 2, 17), 1500, 1600, far=(100, 2, 17), head=28),
+    _straddle(9, (91, 2, 17), 1500, 1600, far=(100, 2, 17), head=30),
+    yaw=42, steps=True)
 
 
 def _front_split(hip, torso, front, back, hands, hold, move, toe=90, toe2=180, knee_back=None):
@@ -172,10 +180,10 @@ def _middle_split(y, x, hand_z, hand_x, tilt, hold, move):
 
 
 add("flex_lower.middle_split",
-    _middle_split(39, 83.5, 46, 17, 74, 300, 1600),
-    _middle_split(27, 88, 42, 16, 56, 0, 1600),
-    _middle_split(12, 90.7, 35, 15, 30, 1500, 1700),
-    _middle_split(11, 90.8, 35, 15, 33, 1500, 1700),
+    _middle_split(39, 83.5, 38, 16, 74, 300, 1600),
+    _middle_split(27, 88, 38, 16, 56, 0, 1600),
+    _middle_split(12, 90.7, 38, 16, 32, 1500, 1700),
+    _middle_split(11, 90.8, 38, 16, 35, 1500, 1700),
     view="front", yaw=26)
 
 
@@ -232,11 +240,11 @@ def _puppy(torso, hand, hand2, hold, move, head=0):
 
 add("flex_upper.puppy",
     _puppy(10, (28, 2), (28, 2), 300, 700),
-    _puppy(2, (50, 7), (30, 2), 0, 600),
-    _puppy(-6, (68, 2), (48, 7), 0, 600, head=4),
+    _puppy(2, (50, 9), (28, 2), 0, 600),
+    _puppy(-13, (71, 2), (50, 9), 0, 600, head=6),
     _puppy(-31, (71, 2), (71, 2), 1500, 1500, head=12),
     _puppy(-34, (71, 2), (71, 2), 1500, 1500, head=14),
-    yaw=30)
+    yaw=30, steps=True)
 
 
 # ---- mobility_prep_upper ----------------------------------------------------------------------------------------
@@ -403,19 +411,21 @@ add("stretch_upper.cross_body",
     view="front", yaw=-14)
 
 
-def _doorway(z, twist, look, hold, move):
+def _doorway(z, twist, look, hold, move, foot=(4, 22)):
     """The forearm upright on the frame; the body steps through and turns away from that arm."""
-    p = pose((0, 85, z), 90, (44.5, 165, 0), (10, 4, 4 + z * 1.6), hand2=(-21, 84, z + 2), foot2=(-10, 4, -6),
+    p = pose((0, 85, z), 90, (44.5, 165, 0), (10, *foot), hand2=(-21, 84, z + 2), foot2=(-10, 4, -6),
              twist=twist, look=look, knee=1, knee2=-1, toe=None, hold=hold, move=move, knee_flare=90,
              knee_flare2=-90 if False else 90)
     return fit(p, "front", e0=(44, 137, 0), e1=(-25, 111, z - 3))
 
 
 add("stretch_upper.doorway_chest",
-    _doorway(0, 0, 0, 400, 1500),
+    _doorway(0, 0, 0, 400, 450, foot=(4, 4)),
+    _doorway(5, 5, -5, 0, 450, foot=(12, 13)),
+    _doorway(9, 9, -8, 0, 900),
     _doorway(11, 16, -12, 1600, 1600),
     _doorway(12.5, 19, -14, 1600, 1600),
-    view="front", props=[("pole", 47)], yaw=50)
+    view="front", props=[("pole", 47)], yaw=50, steps=True)
 
 
 def _wrist(palm, thumb, helper, helper_elbow, palm2, thumb2, grip, hold, move, nod=6):

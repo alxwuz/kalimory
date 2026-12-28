@@ -177,6 +177,16 @@ def polar(origin, angle, length):
     return (origin[0] + math.cos(a) * length, origin[1] + math.sin(a) * length)
 
 
+def rolled(ankle, toe, to):
+    """Where the ankle goes when the foot turns from pointing at `toe` to pointing at `to` over its own ball, as when the heel lifts."""
+    def ball(angle):
+        t = math.radians(angle)
+        # Ten along the foot and a sole's thickness below it, as the foot is drawn.
+        return math.cos(t) * 10 + math.sin(t) * 3.5, math.sin(t) * 10 - math.cos(t) * 3.5
+    (x, y), (u, v) = ball(toe), ball(to)
+    return ankle[0] + x - u, ankle[1] + y - v
+
+
 def chord_of(curve):
     return 2 * math.sqrt(max((TORSO / 2) ** 2 - abs(curve) ** 2 * 0.9, 1))
 

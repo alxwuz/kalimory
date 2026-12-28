@@ -10,6 +10,12 @@ from which Kalimory was forked; their version numbers are the original app's, no
 
 ## [Unreleased]
 
+## [1.6.0.7] - 2026-12-28
+
+### Fixed
+
+- Hands and feet no longer slide along the floor in any exercise: they step, or roll over the ball of the foot. The last 19 to change include the pancake, the pike hold, the planche lean and the forearm plank from the knees.
+
 ## [1.6.0.6] - 2026-12-28
 
 ### Fixed
@@ -1076,7 +1082,8 @@ This release includes contributions from @unsealed211, @SomeTr, and @balaraz.
 - Multi-language support (Japanese, English)
 - Completely offline, privacy-focused design
 
-[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.6...HEAD
+[Unreleased]: https://github.com/alxwuz/kalimory/compare/v1.6.0.7...HEAD
+[1.6.0.7]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.7
 [1.6.0.6]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.6
 [1.6.0.5]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.5
 [1.6.0.4]: https://github.com/alxwuz/kalimory/releases/tag/v1.6.0.4
